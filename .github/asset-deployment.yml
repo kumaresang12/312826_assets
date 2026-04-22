@@ -1,31 +1,13 @@
-name: Canvas Backend Build and Deploy
-run-name: Canvas Backend Build and Deploy | env=${{ github.event.inputs.environment || 'n/a' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
+name: "[Placeholder] Tools API Build and Deploy"
+run-name: "[Placeholder] Tools API Build and Deploy | env=${{ github.event.inputs.environment || 'n/a' }}"
+
+# Placeholder workflow to enable Run Workflow button in GitHub Actions.
+# Replace with api.yml content when ready to configure the real pipeline.
 on:
-  # Uncomment this section when you are ready for a full automated build+deploy
-  #push:
-  # branches:
-  #   - feat/RIAI-001-filtered-files-from-mono-repo
-  #     - main
-  #     - dev
-  #   paths:
-  #     - 'backend/**'
-  #     - '!**.md'
-  #     - '!docs/**'
-  #   tags:
-  #     - 'v*'
-
-  # pull_request:
-  #   branches:
-  #     - dev
-  #   paths:
-  #     - 'backend/**'
-  #     - '!**.md'
-  #     - '!docs/**'
-
   workflow_dispatch:
     inputs:
       environment:
-        description: "Target environment for Deployment"
+        description: "Target environment for deployment"
         required: true
         type: choice
         options:
@@ -36,45 +18,21 @@ on:
           - uat01
           - demo02
         default: "devops11"
-
       deploy:
         description: "Deploy to Kubernetes after build"
         required: false
         type: boolean
-        default: false
-
+        default: true
       dry-run:
         description: "Dry-run deployment (preview only)"
         required: false
         type: boolean
         default: false
 
-# =============================================================================
-# Required Permissions for GITHUB_TOKEN
-# =============================================================================
-permissions:
-  contents: write
-  id-token: write
-  actions: read
-
 jobs:
-  build:
+  placeholder:
+    name: Placeholder
     runs-on: ubuntu-latest
     steps:
-      - name: Print info
-        run: |
-          echo "Repo: ${{ github.repository }}"
-          echo "Branch: ${{ github.ref }}"
-          echo "Commit: ${{ github.sha }}"
-  # ============================================
-  # JOB: BUILD AND DEPLOY (Reusable Workflow)
-  # ============================================
-  # This job invokes the centralized app-build-deploy reusable workflow
-  # from the Infrastructure repository. The workflow handles:
-  #   1. Python test & lint
-  #   2. Docker image build & push to ECR
-  #   3. Kubernetes deployment (optional)
-  # ============================================
-  build-and-deploy:
-    name: Build & Deploy
-    
+      - name: Not yet configured
+        run: echo "API workflow is a placeholder. Full configuration coming soon."
