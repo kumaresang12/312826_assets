@@ -142,20 +142,4 @@ spec:
     - port: 8000
       targetPort: 8000
       protocol: TCP
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: ih-agent-service
-  namespace: ih-agent
-  labels:
-    app: ih-agent
-spec:
-  type: ClusterIP
-  selector:
-    app: ih-agent
-  ports:
-    - name: http
-      port: 8000
-      targetPort: 8000
-      protocol: TCP
+

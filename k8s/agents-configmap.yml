@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: agent-build-deploy
+  name: agent-build-deploy-0
   namespace: ih-agent
   labels:
     app: agent-build-deploy
@@ -28,6 +28,7 @@ data:
   OUTPUT_FORMAT: "both"
   S3_BUCKET_NAME: "builder-agent-artefacts"
   S3_BUILDS_PREFIX: "builds"
+
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -44,3 +45,52 @@ data:
   SKILLS_PATH: "/skills"
   USE_PROMPT_COMPRESSION: "false"
   USE_SKILL_BUILDER: "true"
+
+--- 
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-build-deploy
+  namespace: jegapoc
+  labels:
+    app: agent-build-deploy
+data:
+  # AWS Configuration
+  AWS_REGION: "us-east-1"
+
+  # Model Configuration
+  MODEL_ID: "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+  MAX_TOKENS: "16384"
+
+  # Agent Type Configuration
+  AGENT_TYPE: "ui_developer"
+  AGENT_SKILLS_PATH: "./skills/agents"
+
+  # Output Format: md (default), html, both
+  OUTPUT_FORMAT: "both"
+
+  # --- Coding Agent (Build) Configuration ---
+  BUILD_MAX_TOKENS: "65536"
+  S3_BUCKET_NAME: "builder-agent-artefacts"
+  S3_BUILDS_PREFIX: "builds"
+  BUILDS_BASE_DIR: "./builds"
+
+  # --- Deployment Target ---
+  DEPLOY_TARGET: "lambda"
+
+  # --- Lambda Deployment Configuration ---
+  LAMBDA_FUNCTION_NAME: "agent-deployed-app"
+  LAMBDA_ROLE_ARN: ""
+  LAMBDA_RUNTIME: "python3.11"
+  LAMBDA_MEMORY: "512"
+  LAMBDA_TIMEOUT: "60"
+
+  # --- Bedrock Timeout Configuration ---
+  BEDROCK_READ_TIMEOUT: "600"
+  BEDROCK_CONNECT_TIMEOUT: "10"
+
+  # --- GitLab Configuration ---
+  GITLAB_ENABLED: "true"
+  GITLAB_URL: "https://gitlab.com"
+  GITLAB_NAMESPACE: "code-builder2"
+
