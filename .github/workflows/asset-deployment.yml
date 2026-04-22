@@ -107,7 +107,7 @@ jobs:
       # Needs to be defined in the calling workflow repository and contain properties AWS_ACCOUNT_ID and AWS_REGION
       # This is a temporal workaround that will not be needed in the future
       # environment: ${{ inputs.environment }}
-      environment: 'demo01'
+      environment: "demo01"
 
       skip-tests: true
       # ─────────────────────────────────────────────────────────────────────────
