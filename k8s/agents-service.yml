@@ -1,0 +1,161 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-architect
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: architect
+spec:
+  type: ClusterIP
+  selector:
+    app: agent
+    agent-type: architect
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-build-deploy
+  namespace: jegapoc
+  labels:
+    app: agent-build-deploy
+    agent-type: ui-developer
+spec:
+  type: ClusterIP
+  selector:
+    app: agent-build-deploy
+    agent-type: ui-developer
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-business-analyst
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: business-analyst
+spec:
+  type: ClusterIP
+  selector:
+    app: agent
+    agent-type: business-analyst
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-developer
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: developer
+spec:
+  type: ClusterIP
+  selector:
+    app: agent
+    agent-type: developer
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-scrum-master
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: scrum-master
+spec:
+  type: ClusterIP
+  selector:
+    app: agent
+    agent-type: scrum-master
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-tester
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: tester
+spec:
+  type: ClusterIP
+  selector:
+    app: agent
+    agent-type: tester
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-ui-developer
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: ui-developer
+spec:
+  type: ClusterIP
+  selector:
+    app: agent
+    agent-type: ui-developer
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-ux-expert
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: ux-expert
+spec:
+  type: ClusterIP
+  selector:
+    app: agent
+    agent-type: ux-expert
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ih-agent-service
+  namespace: jegapoc
+  labels:
+    app: ih-agent
+spec:
+  type: ClusterIP
+  selector:
+    app: ih-agent
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
