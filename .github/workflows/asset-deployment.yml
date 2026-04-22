@@ -58,7 +58,8 @@ on:
           - demo01
           - uat01
           - perf01
-        default: "demo01"
+          - demo02
+        default: "demo02"
 
       deploy:
         description: "Deploy to Kubernetes after build"
@@ -107,7 +108,7 @@ jobs:
       # Needs to be defined in the calling workflow repository and contain properties AWS_ACCOUNT_ID and AWS_REGION
       # This is a temporal workaround that will not be needed in the future
       # environment: ${{ inputs.environment }}
-      environment: "demo01"
+      environment: "demo02"
 
       skip-tests: true
       # ─────────────────────────────────────────────────────────────────────────
