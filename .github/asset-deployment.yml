@@ -2,7 +2,7 @@ name: RIAI ASEET
 run-name: RIAI ASEET | env=${{ github.event.inputs.environment || 'n/a' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
 on:
   # Uncomment this section when you are ready for a full automated build+deploy
-  #push:
+  push:
   # branches:
   #   - feat/RIAI-001-filtered-files-from-mono-repo
   #     - main
@@ -35,7 +35,7 @@ on:
           - demo01
           - uat01
           - demo02
-        default: "devops11"
+        default: "demo01"
 
       deploy:
         description: "Deploy to Kubernetes after build"
