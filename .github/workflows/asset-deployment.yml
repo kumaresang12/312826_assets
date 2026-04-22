@@ -1,14 +1,36 @@
-name: RIAI ASEET
-run-name: RIAI ASEET | env=${{ github.event.inputs.environment || 'n/a' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
+# =============================================================================
+# GitHub Actions Workflow for Integration Hub
+# =============================================================================
+# This workflow builds, tests, and deploys the Integration Hub application
+# to ECR and EKS.
+#
+# It uses reusable actions from the 312826_ci-cd repository for:
+# - AWS OIDC authentication
+# - Docker build and ECR push
+# - Kubernetes deployment
+#
+# Prerequisites:
+# 1. GitHub Environments must be configured (devops03, prod01, etc.)
+# 2. Environment variables: AWS_ACCOUNT_ID, AWS_REGION
+# 3. IAM role must allow this repository
+#
+# Deployment Flow:
+# 1. Run tests with coverage gate
+# 2. Build Docker image
+# 3. Push to ECR
+# 4. Deploy to EKS (on main branch or manual trigger)
+# =============================================================================
+name: Integration Hub Build and Deploy
+run-name: Integration Hub Build and Deploy | env=${{ github.event.inputs.environment || 'n/a' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
 on:
   # Uncomment this section when you are ready for a full automated build+deploy
-  push:
-    branches:
-    - feat/RIAI-0000-demo-agents-deploy
+  # push:
+  #   branches:
   #     - main
   #     - dev
   #   paths:
-  #     - 'backend/**'
+  #     - 'packages/canvas/web/**'
+  #     - 'packages/canvas/library/**'
   #     - '!**.md'
   #     - '!docs/**'
   #   tags:
@@ -18,14 +40,15 @@ on:
   #   branches:
   #     - dev
   #   paths:
-  #     - 'backend/**'
+  #     - 'packages/canvas/web/**'
+  #     - 'packages/canvas/library/**'
   #     - '!**.md'
   #     - '!docs/**'
 
   workflow_dispatch:
     inputs:
       environment:
-        description: "Target environment for Deployment"
+        description: "Target environment for deployment"
         required: true
         type: choice
         options:
@@ -34,14 +57,14 @@ on:
           - dev01
           - demo01
           - uat01
-          - demo02
-        default: "demo01"
+          - perf01
+        default: "devops11"
 
       deploy:
         description: "Deploy to Kubernetes after build"
         required: false
         type: boolean
-        default: true
+        default: false
 
       dry-run:
         description: "Dry-run deployment (preview only)"
@@ -73,7 +96,7 @@ jobs:
     with:
       # Working directory where the application source code is located
       # Prefixed automatically to dockerfile, docker-context, and k8s-manifests-path
-      working-directory: .
+      working-directory: "."
 
       # ─────────────────────────────────────────────────────────────────────────
       # ENVIRONMENT CONFIGURATION
@@ -83,15 +106,15 @@ jobs:
       # and which AWS account/region the deployment targets
       # Needs to be defined in the calling workflow repository and contain properties AWS_ACCOUNT_ID and AWS_REGION
       # This is a temporal workaround that will not be needed in the future
-      environment: demo01
-      #environment: devops11
+      # environment: ${{ inputs.environment }}
+      environment: ${{ inputs.environment }}
 
+      skip-tests: true
       # ─────────────────────────────────────────────────────────────────────────
       # TEST & LINT CONFIGURATION
       # ─────────────────────────────────────────────────────────────────────────
       # Python version for running tests and linting
       python-version: "3.11"
-      skip-tests: true
 
       # Dependency installation method:
       #   - 'requirements': Install from requirements.txt (default)
@@ -117,7 +140,7 @@ jobs:
       # ─────────────────────────────────────────────────────────────────────────
       # ECR repository name (without the full URI), containing namespace if applicable
       # The full URI is constructed as: <account>.dkr.ecr.<region>.amazonaws.com/<namespace><repo>
-      ecr-repository: "reinvention-ai/ih-agents"
+      ecr-repository: "reinvention-ai/integration-hub"
 
       # Path to the Dockerfile relative to the repository root
       dockerfile: Dockerfile
@@ -136,11 +159,10 @@ jobs:
       # Whether to deploy to Kubernetes after successful build
       # Controlled via workflow_dispatch input
       deploy: ${{ inputs.deploy }}
-      #deploy: false
 
       # Kubernetes namespace where the application will be deployed
       # The namespace could already exist in the cluster, if not include a manifest to create it in the k8s-manifests-path
-      k8s-namespace: "jegapoc"
+      k8s-namespace: "ih-agents"
 
       # Path to Kubernetes manifests (relative to repository root)
       # Contains deployment.yaml, service.yaml, ingress.yaml, etc.
@@ -148,10 +170,10 @@ jobs:
 
       # Name of the Kubernetes Deployment resource to update
       # Used to verify rollout status after deployment
-      k8s-deployment-name: agent-architect
+      k8s-deployment-name: ih-agents
 
       # Placeholder string in manifests to replace with the full ECR image URI
-      # The workflow will replace 'golden-fastapi-template' with the actual
+      # The workflow will replace 'ih-agents' with the actual
       # ECR URI like: 123456789.dkr.ecr.us-east-1.amazonaws.com/reinvention-ai/ih-agents:abc123
       image-placeholder: reinvention-ai/ih-agents:latest
 
@@ -168,7 +190,7 @@ jobs:
       # How it works:
       #   1. The workflow reads each parameter from SSM using the path: /{environment}{ssm_path}
       #      For example, with environment=devops11 and path=/riai/keycloak/external_url,
-      #      it reads from: /devops11/riai/keycloak/external_url
+      #      it reads from: /riai/keycloak/external_url
       #   2. The value is exported as an environment variable (e.g., KEYCLOAK_URL)
       #   3. All YAML files in k8s-manifests-path containing ${VAR_NAME} placeholders
       #      are processed with envsubst to replace them with actual values
@@ -181,49 +203,35 @@ jobs:
       # ─────────────────────────────────────────────────────────────────────────
       # AVAILABLE SSM PARAMETERS (from Infrastructure)
       # ─────────────────────────────────────────────────────────────────────────
-      # ssm-parameters: |
-      #   ENVIRONMENT_URL=/riai/environment/base_url
-      #   KEYCLOAK_URL=/riai/canvas/keycloak/url
-      #   KEYCLOAK_REALM=/riai/canvas/keycloak/realm
-      #   KEYCLOAK_CLIENT_ID=/riai/canvas/keycloak/backend_client_id
-      #   KEYCLOAK_ADMIN_CLIENT_ID=/riai/canvas/keycloak/backend_client_id
-      #   KEYCLOAK_CLIENT_AUDIENCE=/riai/canvas/keycloak/backend_client_id
-      #   KEYCLOAK_CLIENT_SECRET=/riai/canvas/keycloak/backend_client_secret
-      #   REDIRECT_URI=/riai/canvas/external_url
-      #   POST_LOGOUT_REDIRECT_URI=/riai/canvas/external_url
-      #   DB_HOST=/riai/aurora/cluster_endpoint
-      #   DB_NAME=/riai/aurora/database_name
-      #   DB_USER=/riai/aurora/master_username
-      #   DB_PASSWORD=/riai/aurora/master_password
-      #   DB_PORT=/riai/aurora/port
-      #   MINIO_ENDPOINT=/riai/minio/api_subdomain
-      #   #MINIO_BUCKET_NAME=/riai/minio/s3_bucket
-      #   MINIO_ACCESS_KEY=/riai/minio/access_key
-      #   MINIO_SECRET_KEY=/riai/minio/secret_key
-      #   MINIO_ROOT_USER=/riai/minio/root_user
-      #   MINIO_ROOT_PASSWORD=/riai/minio/root_password
-      #   IH_URL=/riai/integration_hub/external_url
-      #   IH_AUDIENCE=/riai/integration_hub/keycloak/backend_client_id
-      #   #IH_TENANT_ID=/riai/integration-hub/tenant_id
-      #   #EM_TENANT_ID=/riai/enterprise-memory/tenant_id
-      #   EM_AUDIENCE=/riai/enterprise_memory/keycloak/backend_client_id
-      #   EM_API_URL=/riai/enterprise_memory/external_url
-      #   TOOLS_REGION=/riai/environment/aws_region
-      #   TOOLS_SERVICE_URL=/riai/tools/service_url
-      #   LLM_PROXY_API_KEY=/riai/litellm/keys/key-canvas-tenant1
-      #   LLM_DB_URL=/riai/litellm/host
-      #   LLM_PROXY_URL=/riai/litellm/external_url
-      #   MP_CLIENT_SECRET=/riai/marketplace/keycloak/backend_client_secret
-      #   MP_CLIENT_ID=/riai/marketplace/keycloak/backend_client_id
-
+      ssm-parameters: |
+        ENVIRONMENT_URL=/riai/environment/base_url
+        KEYCLOAK_URL=/riai/integration_hub/keycloak/url
+        KEYCLOAK_REALM=/riai/integration_hub/keycloak/realm
+        REDIRECT_URI=/riai/integration_hub/external_url
+        POST_LOGOUT_REDIRECT_URI=/riai/integration_hub/external_url
+        POSTGRES_HOST=/riai/aurora/cluster_endpoint
+        POSTGRES_DB=/riai/aurora/database_name
+        POSTGRES_USER=/riai/aurora/master_username
+        POSTGRES_PASSWORD=/riai/aurora/master_password
+        POSTGRES_PORT=/riai/aurora/port
+        IH_TENANT_ID=/riai/integration_hub/tenant_id
+        EM_TENANT_ID=/riai/enterprise_memory/tenant_id
+        TOOLS_REGION=/riai/tools/region
+        TOOLS_SERVICE_URL=/riai/tools/service_url
+        TEMPORAL_ADDRESS=/riai/temporal/host
+        TEMPORAL_NAMESPACE=/riai/temporal/namespace
+        KEYCLOAK_CLIENT_ID=/riai/canvas/keycloak/backend_client_id
+        KEYCLOAK_TOKEN_AUDIENCE=/riai/integration_hub/keycloak/backend_client_id
+        TOKEN_EXCHANGE_AUDIENCES=/riai/enterprise_memory/keycloak/backend_client_id
+        KEYCLOAK_CLIENT_SECRET=/riai/canvas/keycloak/backend_client_secret
       # Whether to fail the workflow if an SSM parameter is not found
       # Default: false (missing parameters are skipped with a warning)
       # ssm-fail-on-missing: false
 
       # Dry-run mode - preview deployment without making actual changes
       # Useful for validating manifests and seeing what would be deployed
+
       dry-run: ${{ inputs.dry-run }}
-      #dry-run: false
 
     # Inherit all secrets from the calling workflow
     # This passes credentials or other secrets to the reusable workflow
