@@ -4,7 +4,7 @@ on:
   # Uncomment this section when you are ready for a full automated build+deploy
   push:
     branches:
-    - feat/RIAI-0000-demo-agents-deploy
+      - feat/RIAI-0000-demo-agents-deploy
   #     - main
   #     - dev
   #   paths:
@@ -135,8 +135,8 @@ jobs:
       # ─────────────────────────────────────────────────────────────────────────
       # Whether to deploy to Kubernetes after successful build
       # Controlled via workflow_dispatch input
-      deploy: ${{ inputs.deploy }}
-      #deploy: false
+      #deploy: ${{ inputs.deploy }}
+      deploy: false
 
       # Kubernetes namespace where the application will be deployed
       # The namespace could already exist in the cluster, if not include a manifest to create it in the k8s-manifests-path
@@ -222,8 +222,8 @@ jobs:
 
       # Dry-run mode - preview deployment without making actual changes
       # Useful for validating manifests and seeing what would be deployed
-      dry-run: ${{ inputs.dry-run }}
-      #dry-run: false
+      #dry-run: ${{ inputs.dry-run }}
+      dry-run: false
 
     # Inherit all secrets from the calling workflow
     # This passes credentials or other secrets to the reusable workflow
