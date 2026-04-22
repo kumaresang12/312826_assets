@@ -24,8 +24,8 @@ name: Integration Hub Build and Deploy
 run-name: Integration Hub Build and Deploy | env=${{ github.event.inputs.environment || 'n/a' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
 on:
   # Uncomment this section when you are ready for a full automated build+deploy
-  # push:
-  #   branches:
+  push:
+    branches:
   #     - main
   #     - dev
   #   paths:
@@ -58,7 +58,7 @@ on:
           - demo01
           - uat01
           - perf01
-        default: "devops11"
+        default: "demo01"
 
       deploy:
         description: "Deploy to Kubernetes after build"
@@ -140,7 +140,7 @@ jobs:
       # ─────────────────────────────────────────────────────────────────────────
       # ECR repository name (without the full URI), containing namespace if applicable
       # The full URI is constructed as: <account>.dkr.ecr.<region>.amazonaws.com/<namespace><repo>
-      ecr-repository: "reinvention-ai/integration-hub"
+      ecr-repository: "reinvention-ai/ih-agents"
 
       # Path to the Dockerfile relative to the repository root
       dockerfile: Dockerfile
