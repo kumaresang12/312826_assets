@@ -3,7 +3,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: agent-build-deploy
-  namespace: jegapoc
+  namespace: ih-agent
   labels:
     app: agent-build-deploy
 data:
@@ -33,7 +33,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: ih-agent-config
-  namespace: jegapoc
+  namespace: ih-agent
 data:
   AWS_REGION: "us-east-1"
   COMPRESSION_DEVICE: "cpu"

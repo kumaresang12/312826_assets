@@ -3,7 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: agent-ingress
-  namespace: jegapoc
+  namespace: ih-agent
   labels:
     app: agent
   annotations:
