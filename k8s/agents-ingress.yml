@@ -9,9 +9,9 @@ metadata:
   annotations:
     "nginx.ingress.kubernetes.io/backend-protocol": "HTTP"
     "nginx.ingress.kubernetes.io/client-body-buffer-size": "10m"
-    "nginx.ingress.kubernetes.io/limit-connections": "50"
+    "nginx.ingress.kubernetes.io/limit-connections": "10"
     "nginx.ingress.kubernetes.io/limit-rps": "100"
-    "nginx.ingress.kubernetes.io/load-balance": "round_robin"
+    "nginx.ingress.kubernetes.io/load-balance": "least_conn"
     "nginx.ingress.kubernetes.io/proxy-body-size": "10m"
     "nginx.ingress.kubernetes.io/proxy-buffer-size": "128k"
     "nginx.ingress.kubernetes.io/proxy-read-timeout": "300"
