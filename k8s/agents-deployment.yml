@@ -8,7 +8,7 @@ metadata:
     app: agent
     agent-type: architect
 spec:
-  replicas: 1
+  replicas: 5
   selector:
     matchLabels:
       app: agent
@@ -55,7 +55,7 @@ metadata:
     app: agent-build-deploy
     agent-type: ui-developer
 spec:
-  replicas: 1
+  replicas: 5
   selector:
     matchLabels:
       app: agent-build-deploy
@@ -104,7 +104,7 @@ metadata:
     app: agent
     agent-type: business-analyst
 spec:
-  replicas: 1
+  replicas: 5
   selector:
     matchLabels:
       app: agent
@@ -151,7 +151,7 @@ metadata:
     app: agent
     agent-type: developer
 spec:
-  replicas: 1
+  replicas: 5
   selector:
     matchLabels:
       app: agent
@@ -198,7 +198,7 @@ metadata:
     app: agent
     agent-type: scrum-master
 spec:
-  replicas: 1
+  replicas: 5
   selector:
     matchLabels:
       app: agent
@@ -245,7 +245,7 @@ metadata:
     app: agent
     agent-type: tester
 spec:
-  replicas: 1
+  replicas: 5
   selector:
     matchLabels:
       app: agent
@@ -292,7 +292,7 @@ metadata:
     app: agent
     agent-type: ui-developer
 spec:
-  replicas: 1
+  replicas: 5
   selector:
     matchLabels:
       app: agent
@@ -339,7 +339,7 @@ metadata:
     app: agent
     agent-type: ux-expert
 spec:
-  replicas: 1
+  replicas: 5
   selector:
     matchLabels:
       app: agent
@@ -385,7 +385,7 @@ metadata:
   labels:
     app: ih-agent
 spec:
-  replicas: 1
+  replicas: 5
   selector:
     matchLabels:
       app: ih-agent
