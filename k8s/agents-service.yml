@@ -142,4 +142,21 @@ spec:
     - port: 8000
       targetPort: 8000
       protocol: TCP
-
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-deploy
+  namespace: ih-agent
+  labels:
+    app: agent-build-deploy
+    agent-type: ui-developer
+spec:
+  type: ClusterIP
+  selector:
+    app: agent-build-deploy
+    agent-type: ui-developer
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP

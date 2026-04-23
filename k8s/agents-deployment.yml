@@ -331,7 +331,56 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: agent-build-deploy
+  name: agent-build
+  namespace: ih-agent
+  labels:
+    app: agent-build-deploy
+    agent-type: ui-developer
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: agent-build-deploy
+      agent-type: ui-developer
+  template:
+    metadata:
+      labels:
+        app: agent-build-deploy
+        agent-type: ui-developer
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+      containers:
+        - name: agent
+          image: reinvention-ai/ih-agents:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: AGENT_TYPE
+              value: "ui_developer"
+            - name: UVICORN_LOG_LEVEL
+              value: "debug"
+              
+          envFrom:
+            - secretRef:
+                name: agent-build-deploy
+            - configMapRef:
+                name: agent-build-deploy
+          resources:
+            requests:
+              cpu: "1"        # guaranteed CPU
+              memory: "2Gi"   # guaranteed RAM
+            limits:
+              cpu: "2"        # max CPU
+              memory: "4Gi"
+      restartPolicy: Always
+---              
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-deploy
   namespace: ih-agent
   labels:
     app: agent-build-deploy
