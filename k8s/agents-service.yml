@@ -24,12 +24,12 @@ metadata:
   namespace: ih-agent
   labels:
     app: agent-build-deploy
-    agent-type: ui-developer
+    agent-type: deployer
 spec:
   type: ClusterIP
   selector:
     app: agent-build-deploy
-    agent-type: ui-developer
+    agent-type: deployer
   ports:
     - port: 8000
       targetPort: 8000

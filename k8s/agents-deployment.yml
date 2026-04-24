@@ -335,18 +335,18 @@ metadata:
   namespace: ih-agent
   labels:
     app: agent-build-deploy
-    agent-type: ui-developer
+    agent-type: deployer
 spec:
   replicas: 10
   selector:
     matchLabels:
       app: agent-build-deploy
-      agent-type: ui-developer
+      agent-type: deployer
   template:
     metadata:
       labels:
         app: agent-build-deploy
-        agent-type: ui-developer
+        agent-type: deployer
     spec:
       topologySpreadConstraints:
         - maxSkew: 1
