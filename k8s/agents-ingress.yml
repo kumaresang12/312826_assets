@@ -81,10 +81,10 @@ spec:
                 name: agent-ux-expert
                 port:
                   number: 8000
-          - path: /riai/agent/deploy(/|$)(.*)
+          - path: /riai/agent/builder(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: agent-deploy
+                name: agent-builder
                 port:
                   number: 8000
