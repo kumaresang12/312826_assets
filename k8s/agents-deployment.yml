@@ -8,7 +8,7 @@ metadata:
     app: agent
     agent-type: architect
 spec:
-  replicas: 5
+  replicas: 1
   selector:
     matchLabels:
       app: agent
@@ -28,6 +28,7 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -40,8 +41,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "500m"
-              memory: 1Gi
+              cpu: "250m"
+              memory: 512Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -55,7 +56,7 @@ metadata:
     app: agent
     agent-type: business-analyst
 spec:
-  replicas: 5
+  replicas: 1
   selector:
     matchLabels:
       app: agent
@@ -75,6 +76,7 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -87,8 +89,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "500m"
-              memory: 1Gi
+              cpu: "250m"
+              memory: 512Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -102,7 +104,7 @@ metadata:
     app: agent
     agent-type: developer
 spec:
-  replicas: 5
+  replicas: 1
   selector:
     matchLabels:
       app: agent
@@ -122,6 +124,7 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -134,8 +137,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "500m"
-              memory: 1Gi
+              cpu: "250m"
+              memory: 512Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -149,7 +152,7 @@ metadata:
     app: agent
     agent-type: scrum-master
 spec:
-  replicas: 5
+  replicas: 1
   selector:
     matchLabels:
       app: agent
@@ -169,6 +172,7 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -181,8 +185,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "500m"
-              memory: 1Gi
+              cpu: "250m"
+              memory: 512Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -196,7 +200,7 @@ metadata:
     app: agent
     agent-type: tester
 spec:
-  replicas: 5
+  replicas: 1
   selector:
     matchLabels:
       app: agent
@@ -216,6 +220,7 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -228,8 +233,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "500m"
-              memory: 1Gi
+              cpu: "250m"
+              memory: 512Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -243,7 +248,7 @@ metadata:
     app: agent
     agent-type: ui-developer
 spec:
-  replicas: 5
+  replicas: 1
   selector:
     matchLabels:
       app: agent
@@ -263,6 +268,7 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -275,8 +281,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "500m"
-              memory: 1Gi
+              cpu: "250m"
+              memory: 512Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -290,7 +296,7 @@ metadata:
     app: agent
     agent-type: ux-expert
 spec:
-  replicas: 5
+  replicas: 1
   selector:
     matchLabels:
       app: agent
@@ -310,6 +316,7 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -322,8 +329,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "500m"
-              memory: 1Gi
+              cpu: "250m"
+              memory: 512Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -331,22 +338,22 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: agent-build
+  name: agent-build-deploy
   namespace: ih-agent
   labels:
     app: agent-build-deploy
-    agent-type: ui-developer
+    agent-type: deployer
 spec:
-  replicas: 5
+  replicas: 1
   selector:
     matchLabels:
       app: agent-build-deploy
-      agent-type: ui-developer
+      agent-type: deployer
   template:
     metadata:
       labels:
         app: agent-build-deploy
-        agent-type: ui-developer
+        agent-type: deployer
     spec:
       topologySpreadConstraints:
         - maxSkew: 1
@@ -355,6 +362,7 @@ spec:
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -370,8 +378,8 @@ spec:
                 name: agent-build-deploy
           resources:
             requests:
-              cpu: "1"        # guaranteed CPU
-              memory: "2Gi"   # guaranteed RAM
+              cpu: "250m"
+              memory: 512Mi   # guaranteed RAM
             limits:
               cpu: "2"        # max CPU
               memory: "4Gi"
@@ -380,22 +388,22 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: agent-deploy
+  name: agent-builder
   namespace: ih-agent
   labels:
-    app: agent-build-deploy
-    agent-type: ui-developer
+    app: agent-build
+    agent-type: agent-build
 spec:
-  replicas: 5
+  replicas: 1
   selector:
     matchLabels:
-      app: agent-build-deploy
-      agent-type: ui-developer
+      app: agent-build
+      agent-type: agent-build
   template:
     metadata:
       labels:
-        app: agent-build-deploy
-        agent-type: ui-developer
+        app: agent-build
+        agent-type: agent-build
     spec:
       topologySpreadConstraints:
         - maxSkew: 1
@@ -404,6 +412,7 @@ spec:
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -419,9 +428,10 @@ spec:
                 name: agent-build-deploy
           resources:
             requests:
-              cpu: "1"        # guaranteed CPU
-              memory: "2Gi"   # guaranteed RAM
+              cpu: "250m"
+              memory: 512Mi   # guaranteed RAM
             limits:
               cpu: "2"        # max CPU
               memory: "4Gi"
       restartPolicy: Always
+
