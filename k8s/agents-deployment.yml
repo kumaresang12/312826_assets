@@ -28,6 +28,12 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn"]
+          args:
+            - "main:app"
+            - "--host=0.0.0.0"
+            - "--port=8000"
+            - "--workers=4"
           ports:
             - containerPort: 8000
           env:
@@ -75,6 +81,12 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn"]
+          args:
+            - "main:app"
+            - "--host=0.0.0.0"
+            - "--port=8000"
+            - "--workers=4"
           ports:
             - containerPort: 8000
           env:
@@ -122,6 +134,12 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn"]
+          args:
+            - "main:app"
+            - "--host=0.0.0.0"
+            - "--port=8000"
+            - "--workers=4"
           ports:
             - containerPort: 8000
           env:
@@ -169,6 +187,12 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn"]
+          args:
+            - "main:app"
+            - "--host=0.0.0.0"
+            - "--port=8000"
+            - "--workers=4"
           ports:
             - containerPort: 8000
           env:
@@ -216,6 +240,12 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn"]
+          args:
+            - "main:app"
+            - "--host=0.0.0.0"
+            - "--port=8000"
+            - "--workers=4"
           ports:
             - containerPort: 8000
           env:
@@ -263,6 +293,12 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn"]
+          args:
+            - "main:app"
+            - "--host=0.0.0.0"
+            - "--port=8000"
+            - "--workers=4"
           ports:
             - containerPort: 8000
           env:
@@ -310,6 +346,12 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn"]
+          args:
+            - "main:app"
+            - "--host=0.0.0.0"
+            - "--port=8000"
+            - "--workers=4"
           ports:
             - containerPort: 8000
           env:
@@ -355,6 +397,12 @@ spec:
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
+          command: ["uvicorn"]
+          args:
+            - "main:app"
+            - "--host=0.0.0.0"
+            - "--port=8000"
+            - "--workers=4"
           ports:
             - containerPort: 8000
           env:

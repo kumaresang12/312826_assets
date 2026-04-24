@@ -657,7 +657,7 @@ if __name__ == "__main__":
     print("\nPress Ctrl+C to stop\n")
     
     uvicorn.run(
-        app, 
+        "app:app", 
         host="0.0.0.0", 
         port=8000,
         timeout_keep_alive=Config.UVICORN_TIMEOUT_KEEP_ALIVE,
