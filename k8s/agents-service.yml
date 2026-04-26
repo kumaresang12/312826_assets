@@ -2,15 +2,15 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: agent-build-deploy
+  name: agent-deployer
   namespace: ih-agent
   labels:
-    app: agent-build-deploy
+    app: agent-deployer
     agent-type: deployer
 spec:
   type: ClusterIP
   selector:
-    app: agent-build-deploy
+    app: agent-deployer
     agent-type: deployer
   ports:
     - port: 8000

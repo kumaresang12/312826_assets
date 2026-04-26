@@ -2,7 +2,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: agent-ingress
+  name: agent-ingress-builder-deployer
   namespace: ih-agent
   labels:
     app: agent
@@ -29,7 +29,7 @@ spec:
             pathType: ImplementationSpecific
             backend:
               service:
-                name: agent-build-deploy
+                name: agent-deployer
                 port:
                   number: 8000
           - path: /riai/agent/builder(/|$)(.*)

@@ -2,21 +2,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: agent-build-deploy
+  name: agent-deployer
   namespace: ih-agent
   labels:
-    app: agent-build-deploy
+    app: agent-builder
     agent-type: deployer
 spec:
   replicas: 10
   selector:
     matchLabels:
-      app: agent-build-deploy
+      app: agent-deployer
       agent-type: deployer
   template:
     metadata:
       labels:
-        app: agent-build-deploy
+        app: agent-deployer
         agent-type: deployer
     spec:
       topologySpreadConstraints:
