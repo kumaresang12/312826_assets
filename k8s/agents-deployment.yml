@@ -24,10 +24,12 @@ spec:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
           whenUnsatisfiable: ScheduleAnyway
+
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -71,10 +73,12 @@ spec:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
           whenUnsatisfiable: ScheduleAnyway
+
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -118,10 +122,12 @@ spec:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
           whenUnsatisfiable: ScheduleAnyway
+
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -165,10 +171,12 @@ spec:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
           whenUnsatisfiable: ScheduleAnyway
+
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -212,10 +220,12 @@ spec:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
           whenUnsatisfiable: ScheduleAnyway
+
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -259,10 +269,12 @@ spec:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
           whenUnsatisfiable: ScheduleAnyway
+
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
@@ -306,10 +318,12 @@ spec:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
           whenUnsatisfiable: ScheduleAnyway
+
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           ports:
             - containerPort: 8000
           env:
