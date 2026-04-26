@@ -1009,15 +1009,22 @@ class AWSLambdaDeployer(CloudDeploymentProvider):
                 timestamp=timestamp,
             )
 
-    def get_deployment_status(self, deployment_id: str) -> DeploymentResult:
-        """Check Lambda function state and return the Function URL."""
+    def get_deployment_status(self, deployment_id: str, function_name: str = "") -> DeploymentResult:
+        """Check Lambda function state and return the Function URL.
+
+        Args:
+            deployment_id: Opaque deployment ID returned by deploy().
+            function_name: Per-app Lambda function name (from deploy result's
+                service_name).  Falls back to the instance default when omitted.
+        """
         timestamp = datetime.now(timezone.utc).isoformat()
+        name = function_name or self.function_name
         try:
-            resp  = self.lambda_client.get_function(FunctionName=self.function_name)
+            resp  = self.lambda_client.get_function(FunctionName=name)
             state = resp["Configuration"].get("State", "Unknown")
             app_url = ""
             try:
-                url_resp = self.lambda_client.get_function_url_config(FunctionName=self.function_name)
+                url_resp = self.lambda_client.get_function_url_config(FunctionName=name)
                 app_url = url_resp.get("FunctionUrl", "")
             except ClientError:
                 pass
@@ -1027,7 +1034,7 @@ class AWSLambdaDeployer(CloudDeploymentProvider):
                 deployment_id=deployment_id,
                 build_number="",
                 cloud_provider="aws-lambda",
-                service_name=self.function_name,
+                service_name=name,
                 app_url=app_url,
                 status=state.upper(),
                 health_check="passed" if state == "Active" else "pending",

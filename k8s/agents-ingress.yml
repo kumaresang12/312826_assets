@@ -9,7 +9,7 @@ metadata:
   annotations:
     "nginx.ingress.kubernetes.io/backend-protocol": "HTTP"
     "nginx.ingress.kubernetes.io/client-body-buffer-size": "10m"
-    "nginx.ingress.kubernetes.io/limit-connections": "10"
+    "nginx.ingress.kubernetes.io/limit-connections": "100"
     "nginx.ingress.kubernetes.io/limit-rps": "100"
     "nginx.ingress.kubernetes.io/load-balance": "least_conn"
     "nginx.ingress.kubernetes.io/proxy-body-size": "10m"
@@ -30,55 +30,6 @@ spec:
             backend:
               service:
                 name: agent-build-deploy
-                port:
-                  number: 8000
-          - path: /riai/agent/ui-developer(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-ui-developer
-                port:
-                  number: 8000
-          - path: /riai/agent/developer(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-developer
-                port:
-                  number: 8000
-          - path: /riai/agent/tester(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-tester
-                port:
-                  number: 8000
-          - path: /riai/agent/business-analyst(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-business-analyst
-                port:
-                  number: 8000
-          - path: /riai/agent/architect(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-architect
-                port:
-                  number: 8000
-          - path: /riai/agent/scrum-master(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-scrum-master
-                port:
-                  number: 8000
-          - path: /riai/agent/ux-expert(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-ux-expert
                 port:
                   number: 8000
           - path: /riai/agent/builder(/|$)(.*)

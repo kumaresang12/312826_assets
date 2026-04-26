@@ -6,6 +6,7 @@ metadata:
   namespace: ih-agent
   labels:
     app: agent-build-deploy
+    agent-type: deployer
 data:
   AGENT_SKILLS_PATH: "./skills/agents"
   AGENT_TYPE: "ui_developer"
@@ -28,21 +29,4 @@ data:
   OUTPUT_FORMAT: "both"
   S3_BUCKET_NAME: "builder-agent-artefacts"
   S3_BUILDS_PREFIX: "builds"
-
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: ih-agent-config
-  namespace: ih-agent
-data:
-  AWS_REGION: "us-east-1"
-  COMPRESSION_DEVICE: "cpu"
-  COMPRESSION_MODEL: "microsoft/phi-2"
-  COMPRESSION_RATE_FAST: "0.45"
-  COMPRESSION_RATE_RICH: "0.65"
-  MODEL_ID: "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
-  SKILLS_PATH: "/skills"
-  USE_PROMPT_COMPRESSION: "false"
-  USE_SKILL_BUILDER: "true"
 

@@ -455,12 +455,16 @@ async def get_build_presigned_url(build_path: str, expiry: int = 3600):
 
 
 @app.get("/api/deploy/{deployment_id}/status", response_model=DeployResponse)
-async def deployment_status(deployment_id: str):
-    """Check the status of a running deployment."""
+async def deployment_status(deployment_id: str, service_name: str = ""):
+    """Check the status of a running deployment.
+
+    For Lambda deployments, pass the ``service_name`` returned by the deploy
+    response so the correct per-app Lambda function is queried.
+    """
     if deployer_service is None:
         raise HTTPException(status_code=503, detail="Deployer service not initialized.")
 
-    result = deployer_service.get_status(deployment_id)
+    result = deployer_service.get_status(deployment_id, service_name=service_name)
     return DeployResponse(
         success=result.success,
         deployment_id=result.deployment_id,
@@ -657,7 +661,7 @@ if __name__ == "__main__":
     print("\nPress Ctrl+C to stop\n")
     
     uvicorn.run(
-        "app:app", 
+        app, 
         host="0.0.0.0", 
         port=8000,
         timeout_keep_alive=Config.UVICORN_TIMEOUT_KEEP_ALIVE,

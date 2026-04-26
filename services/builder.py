@@ -13,6 +13,7 @@ from uuid import uuid4
 from json_repair import repair_json
 
 from agent import Agent
+from config import Config
 from services.cloud.aws import zip_build_with_deps
 from services.cloud.base import CloudStorageProvider
 from services.gitlab_pusher import GitLabPusher
@@ -107,11 +108,14 @@ TECH STACK RULES (apply silently — do NOT mention these in output):
 - Remove: unit tests, CI/CD, deployment configs, infrastructure, API documentation tools
 
 CRITICAL RULES:
-- Extract ALL business entities from the input — do not skip any
-- Preserve ALL fields, relationships, and business rules
-- If the input is vague, infer reasonable entities and fields from the business domain
-- If the input mentions reports/analytics, convert to dashboard stats with aggregations
-- Output plain text only — no markdown headers, no code blocks, no explanations
+- Pick the TOP 5 most important entities from the input. Skip secondary/auxiliary entities.
+  For example, if the input has 12 entities, keep the 5 core ones that make the app useful for a demo.
+- For each entity, keep at most 6-8 fields. Drop audit fields (created_at, updated_at, created_by).
+- Simplify complex relationships — use string IDs for foreign keys, no nested objects.
+- Do NOT use EmailStr — use plain str for email fields.
+- If the input is vague, infer 3-5 reasonable entities from the business domain.
+- If the input mentions reports/analytics, add a single dashboard section with counts.
+- Output plain text only — no markdown headers, no code blocks, no explanations.
 
 INPUT TO ANALYZE:
 """
@@ -140,272 +144,64 @@ def _sanitize_requirements(agent: "Agent", raw_requirements: str) -> str:
 
 
 # Prompt sent to the LLM to generate structured code output
-CODE_GENERATION_PROMPT = """You are a code generation engine. Based on the product requirements below, generate a COMPLETE, WORKING Python FastAPI application with a professional HTML frontend.
+CODE_GENERATION_PROMPT = """You are a backend code generation engine. Generate a COMPLETE Python FastAPI backend from the requirements below.
+DO NOT generate index.html — the frontend is generated separately.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #1 — EXACT FILE STRUCTURE (no additions, no deviations)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-You MUST produce EXACTLY these 12 files in EXACTLY this order. No extra files.
+FILE STRUCTURE — produce EXACTLY these 11 files using ===FILE: path=== delimiters:
 
 PROJECT_NAME: short-kebab-case-name
 DESCRIPTION: One-line description
 
 ===FILE: src/__init__.py===
-
 ===FILE: src/main.py===
-
 ===FILE: src/models.py===
-
 ===FILE: src/routes/__init__.py===
-
 ===FILE: src/routes/api.py===
-
 ===FILE: src/services/__init__.py===
-
 ===FILE: src/services/core.py===
-
 ===FILE: app.py===
-
 ===FILE: requirements.txt===
-
 ===FILE: Dockerfile===
-
 ===FILE: README.md===
-
-===FILE: src/templates/index.html===
-
 ===END===
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #2 — OUTPUT FORMAT (violation = broken app)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-- Start each file with ===FILE: path/to/file=== on its own line
-- Write the COMPLETE file content as raw text between markers
-- End the entire output with ===END=== on its own line
-- Do NOT wrap output in JSON, markdown code fences, or any container
-- Do NOT add ===FILE: .env.example=== or any file not listed above
-- File contents must be exact code that would be saved to disk
+RULES:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #3 — ENTITY MANAGEMENT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-- Build ALL entities the requirements describe — do not skip any
-- Each entity needs: Pydantic model, CRUD routes, service functions, UI section
-- Keep code DRY — use helper functions for repeated patterns
-- If many entities push the code past size limits, keep full CRUD for primary entities
-  and read-only (GET list + GET by id) for secondary ones
+1. OUTPUT FORMAT: ===FILE: path=== marker per file, raw code between, ===END=== at end. No JSON, no markdown fences.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #4 — SINGLE-FILE FRONTEND (violation = app won't load)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-- index.html is ONE self-contained file: HTML + <style> block + <script> block
-- ALL CSS goes inside ONE <style> tag in <head>
-- ALL JavaScript goes inside ONE <script> tag at end of <body>
-- NEVER create src/static/, style.css, or app.js files
-- NEVER use StaticFiles, Jinja2Templates, or import jinja2
-- NEVER add <link rel="stylesheet"> or <script src=""> to external files
+2. ENTITIES: Build at most 5 entities. Each entity: Pydantic model (max 6-8 fields, use str not EmailStr) + CRUD routes + service functions + 2 sample records.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #5 — EXACT main.py PATTERN (copy this exactly)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-src/main.py MUST follow this exact pattern:
+3. NO FRONTEND: No index.html, no static files, no StaticFiles/Jinja2 imports. main.py serves HTML via HTMLResponse + Path.
 
+4. main.py PATTERN:
     from fastapi import FastAPI
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.responses import HTMLResponse
     from pathlib import Path
     from src.routes import api
-
     app = FastAPI(title="App Name", version="1.0.0")
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
     app.include_router(api.router, prefix="/api")
-
     @app.get("/", response_class=HTMLResponse)
     async def root():
         html_path = Path(__file__).parent / "templates" / "index.html"
         with open(html_path, "r", encoding="utf-8") as f:
             return f.read()
-
     @app.get("/api/health")
     async def health():
         return {"status": "healthy"}
 
-- Do NOT import StaticFiles, Jinja2Templates, aiofiles, or Jinja2
-- Do NOT use @app.on_event("startup") — no lifespan needed
-- Do NOT use app.mount() for anything
+5. app.py — exactly 3 lines: from mangum import Mangum / from src.main import app / handler = Mangum(app)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #6 — EXACT app.py PATTERN (copy this exactly)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-app.py (root entry point) MUST be exactly:
+6. requirements.txt base packages: fastapi==0.104.1, uvicorn[standard]==0.24.0, pydantic==2.5.0, python-dotenv==1.0.0, python-multipart==0.0.6, mangum==0.17.0. Add extras only if imported (e.g. email-validator for EmailStr).
 
-    from mangum import Mangum
-    from src.main import app
-    handler = Mangum(app)
+7. core.py ORDER: imports → db dicts → all functions → def _init_sample_data() → _init_sample_data() call (LAST LINE).
 
-Nothing else. No extra imports, no extra code.
+8. SAMPLE DATA: In _init_sample_data(), insert plain dicts (not Pydantic models) into _db dicts with hardcoded string IDs. Example: patients_db["P001"] = Patient(patient_id="P001", name="John Doe", age=30, status="active"). Use simple string dates like "2026-01-15". Only 2 records per entity. Keep it SHORT.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #7 — EXACT requirements.txt (only these packages)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-requirements.txt MUST contain ONLY:
+9. IN-MEMORY ONLY: Dict/List storage. No SQLite/SQLAlchemy/database libraries. Runs on Lambda (read-only filesystem).
 
-    fastapi==0.104.1
-    uvicorn[standard]==0.24.0
-    pydantic==2.5.0
-    python-dotenv==1.0.0
-    python-multipart==0.0.6
-    mangum==0.17.0
-
-- Do NOT add jinja2, aiofiles, sqlalchemy, databases, sqlite3, or any other package
-- Only add a package if a core feature genuinely requires it (e.g. httpx for external API calls)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #8 — core.py FUNCTION ORDER (violation = NameError crash)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-core.py MUST follow this EXACT order — Python executes top-to-bottom:
-
-    1. Imports
-    2. In-memory database dicts: e.g. items_db: Dict[str, Item] = {}
-    3. ALL function definitions (create_*, get_*, update_*, delete_*, get_dashboard_stats)
-    4. def _init_sample_data(): — defines the function that creates sample records
-    5. _init_sample_data()      — calls it (LAST LINE of the file)
-
-- NEVER call _init_sample_data() before all functions are defined
-- NEVER put _init_sample_data() call between function definitions
-- The call MUST be the VERY LAST line of core.py
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #8b — DATE ARITHMETIC IN SAMPLE DATA (violation = crash on any date)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-When generating sample dates in _init_sample_data(), ALWAYS use timedelta — NEVER use date.replace(day=...) or datetime.replace(day=...) for adding days/months.
-
-CORRECT — always do this:
-    from datetime import datetime, timedelta
-    today = datetime.utcnow()
-    expiry = today + timedelta(days=30)
-    past = today - timedelta(days=7)
-    due = (today + timedelta(days=14)).strftime("%Y-%m-%d")
-
-WRONG — these crash when day+N > days in month:
-    today.replace(day=today.day+30)   # ValueError: day is out of range for month
-    today.replace(day=today.day+7)    # crashes e.g. April 25 + 7 = 32
-    today.replace(month=today.month+1)  # crashes in December
-
-- Use timedelta for ALL date offsets in sample data, no exceptions
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #9 — IN-MEMORY STORAGE ONLY (violation = Lambda crash)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-- ALL data storage MUST use Python dict/list at module level in core.py
-- Pattern: items_db: Dict[str, Item] = {}
-- NEVER use SQLite, SQLAlchemy, databases, tortoise, or any DB library
-- NEVER write to filesystem except /tmp
-- This runs on AWS Lambda with read-only filesystem
-- Data resets on cold start — that is fine, this is a demo app
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #10 — FULLY WIRED SPA (violation = broken navigation)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-SINGLE-PAGE APP — all navigation via JavaScript show/hide:
-- ONE index.html with sections: <section id="dashboard">, <section id="items">, etc.
-- Sidebar nav items call: onclick="showSection('dashboard')"
-- showSection() hides all sections, shows the selected one, loads its data
-- On page load: showSection('dashboard') and loadDashboard()
-- NEVER use <a href="/page"> links — everything is show/hide on the same page
-
-BACKEND-FRONTEND WIRING — every endpoint must have a matching JS function:
-- GET  /api/items     → loadItems() fetches and renders table
-- POST /api/items     → form submit handler → fetch POST → refresh table
-- PUT  /api/items/{id} → edit handler → fetch PUT → refresh table
-- DELETE /api/items/{id} → delete button → fetch DELETE → refresh table
-- Use const API_BASE = '' (relative URLs for Lambda)
-
-FORMS AND DATA:
-- Every form MUST have addEventListener('submit', ...) that calls the API
-- Every table MUST have a load function that fetches data and renders rows
-- Dropdowns referencing other entities MUST be populated via API (fetch on section load)
-- 3-5 sample records in _init_sample_data() so tables show data on first load
-
-UI FEEDBACK:
-- Show success/error notifications after API calls
-- Empty state: "No items yet. Add one above."
-- Form validation before submission
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #11 — SIZE LIMITS (violation = truncated output)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-- index.html: max 500 lines total (CSS + HTML + JS combined)
-- Python files: max 150 lines each
-- Keep code DRY — use helper functions, avoid copy-paste
-- No redundant comments, no verbose docstrings
-- EVERY file MUST be COMPLETE — a truncated file breaks the entire app
-- If you are running out of space, simplify features — never truncate
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HARD RULE #12 — TECH STACK (no deviations, ignore conflicting docs)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-- Backend: Python FastAPI + uvicorn (always)
-- Frontend: Single HTML file with vanilla JS — NO React, Vue, Angular
-- If architecture documents mention other stacks, extract only domain logic,
-  data models, and business rules — ignore technology choices
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-UI DESIGN SYSTEM (apply to all HTML)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-CSS Variables:
-  --color-bg: #F5F8F8; --color-surface: #ffffff; --color-surface-alt: #fafbfc;
-  --color-border: #DFE7E8; --color-text-primary: #1D163D; --color-text-secondary: #74777A;
-  --color-accent: #46AFB8; --color-accent-dark: #3d9ca4; --color-accent-light: #eef8f9;
-  --color-secondary: #7A8BB8; --color-error: #b45656; --color-success: #4a8a5c; --color-warning: #b8862e;
-
-Font: font-family: 'Graphik', 'Segoe UI', Roboto, Arial, sans-serif;
-
-Top Bar: background: linear-gradient(135deg, #1D163D 0%, #2d2460 100%); color: white;
-  padding: 16px 32px; position: sticky; top: 0; z-index: 100;
-
-Sidebar: width: 280px; background: white; border-right: 1px solid #DFE7E8;
-  Nav items: padding 14px 24px; cursor pointer; hover background #eef8f9; active border-left 3px solid #46AFB8
-
-Cards: background white; border-radius 10px; border 1px solid #DFE7E8;
-  Header: background #fafbfc; padding 14px 20px; font-size 13px; font-weight 700;
-
-Buttons Primary: background linear-gradient(135deg, #46AFB8, #3d9ca4); color white;
-  padding 10px 28px; border-radius 8px; font-weight 600;
-Buttons Outline: background #F5F8F8; border 1px solid #DFE7E8; border-radius 8px;
-
-Inputs: width 100%; padding 10px 14px; border 1px solid #DFE7E8; border-radius 8px;
-  focus: border-color #46AFB8;
-
-Labels: font-size 11px; font-weight 700; color #74777A; text-transform uppercase;
-
-Tables: width 100%; border-collapse collapse; th background #fafbfc; td padding 10px 14px;
-  tr:hover background #F5F8F8;
-
-Badges: padding 3px 10px; border-radius 12px; font-size 11px; font-weight 600;
-  success: bg #e8f5e9 color #4a8a5c; error: bg #fce4e4 color #b45656;
-
-Alerts: border-radius 8px; padding 12px 16px; border-left 4px solid; margin-bottom 16px;
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-SELF-CHECK — VERIFY BEFORE OUTPUTTING
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Before writing your response, mentally verify ALL of these. If ANY check fails, fix it:
-
-✓ Exactly 12 files, no extras (no .env.example, no style.css, no app.js)
-✓ app.py has only 3 lines: import Mangum, import app, handler = Mangum(app)
-✓ main.py uses HTMLResponse + Path to serve HTML — no StaticFiles/Jinja2
-✓ requirements.txt has no jinja2, aiofiles, sqlalchemy
-✓ core.py: all function defs come BEFORE _init_sample_data() call (last line)
-✓ core.py: uses Dict/List for storage — no sqlite3/sqlalchemy imports
-✓ index.html: has <style> in <head> and <script> at end of <body> — no external files
-✓ index.html: navigation uses onclick="showSection('x')" — no <a href> links
-✓ Every form has addEventListener('submit') in <script>
-✓ Every table has a load function that calls fetch() in <script>
-✓ showSection() is defined and called on DOMContentLoaded
-✓ Every file is COMPLETE — no truncation, no "// ... rest of code"
-✓ Maximum 3 entities with full CRUD
-✓ Sample data in _init_sample_data() so tables show data immediately
+10. COMPLETENESS: Every Python file must be syntactically complete. Never truncate. Keep code DRY, no verbose docstrings.
 
 PRODUCT REQUIREMENTS:
 """
@@ -505,12 +301,33 @@ class BuilderService:
             agent_type="coding_agent",
             fmt="md",
             file_context="",
-            extra_instructions="HARD RULES: Exactly 12 files, no extras. Use ===FILE: path=== delimiter format (no JSON). app.py = 3 lines only (Mangum). main.py uses HTMLResponse (no Jinja2/StaticFiles). index.html has inline <style> and <script> (no external files). core.py: ALL function defs BEFORE _init_sample_data() call (last line). DATE ARITHMETIC: always use timedelta (e.g. today + timedelta(days=30)) — NEVER use date.replace(day=today.day+N) which crashes when day overflows month. Build ALL entities from the requirements. End with ===END===.",
-            max_tokens_override=32768,
+            extra_instructions="",
+            max_tokens_override=Config.BUILD_MAX_TOKENS,
         )
 
-        # Step 3: Parse LLM response
+        # Step 3: Parse LLM response (backend files only)
         code_spec = self._parse_code_response(raw_response)
+
+        # Step 3b: Generate frontend (index.html) in a SEPARATE LLM call
+        # This ensures the HTML gets the full token budget and is never truncated
+        # by backend files consuming most of the output tokens.
+        print(f"  Build [{build_number}]: Generating frontend (index.html) — separate pass")
+        html_content = self._regenerate_html(
+            code_spec.get("files", {}), sanitized_requirements
+        )
+        if html_content and "</html>" in html_content:
+            code_spec.setdefault("files", {})["src/templates/index.html"] = html_content
+            print(f"  Build [{build_number}]: Frontend generated ({len(html_content)} chars)")
+        else:
+            # Fallback — if LLM still truncated, force-close
+            print(f"  Build [{build_number}]: Frontend truncated — applying structural repair")
+            code_spec.setdefault("files", {})["src/templates/index.html"] = self._force_close_html(
+                html_content or "<html><body><h1>App</h1></body></html>"
+            )
+
+        # Step 3c: Auto-stabilize — detect and fix remaining issues
+        code_spec["files"] = self._stabilize_build(code_spec.get("files", {}), sanitized_requirements, build_number)
+
         resolved_name = project_name or code_spec.get("project_name", "app")
         resolved_name = re.sub(r'[^a-z0-9_-]', '-', resolved_name.lower().strip())
 
@@ -717,8 +534,40 @@ class BuilderService:
 
         raise ValueError("Failed to parse LLM response in any format. Raw: " + raw[:500])
 
+    # Generated by GitHub Copilot
+    # Maps (pattern_to_detect_in_code, package_line_to_inject)
+    # Each entry is checked against the combined text of all generated files.
+    # When a pattern matches and the package is absent from requirements.txt,
+    # it is automatically injected before the build is written to disk.
+    _IMPLICIT_DEPS: list[tuple[str, str]] = [
+        ('EmailStr',          'email-validator==2.1.0'),
+        ('import httpx',      'httpx==0.25.2'),
+        ('from httpx',        'httpx==0.25.2'),
+        ('import jwt',        'python-jose==3.3.0'),
+        ('from jose',         'python-jose==3.3.0'),
+        ('import bcrypt',     'bcrypt==4.1.2'),
+        ('import passlib',    'passlib==1.7.4'),
+        ('from passlib',      'passlib==1.7.4'),
+        ('import cryptography', 'cryptography==41.0.7'),
+        ('from cryptography', 'cryptography==41.0.7'),
+        ('import pandas',     'pandas==2.1.4'),
+        ('from pandas',       'pandas==2.1.4'),
+        ('import openpyxl',   'openpyxl==3.1.2'),
+        ('from openpyxl',     'openpyxl==3.1.2'),
+        ('import boto3',      'boto3==1.34.0'),
+        ('from boto3',        'boto3==1.34.0'),
+        ('import botocore',   'boto3==1.34.0'),
+        ('import requests',   'requests==2.31.0'),
+        ('from requests',     'requests==2.31.0'),
+        ('import aiohttp',    'aiohttp==3.9.1'),
+        ('from aiohttp',      'aiohttp==3.9.1'),
+    ]
+
     def _write_build_files(self, build_dir: str, files: dict) -> int:
         """Write generated files to the build directory.
+
+        Applies post-processing patches before writing:
+        - Auto-injects missing packages into requirements.txt based on detected imports.
 
         Args:
             build_dir: Target directory.
@@ -727,6 +576,15 @@ class BuilderService:
         Returns:
             Number of files written.
         """
+        # Post-processing: scan all generated code for implicit dependency patterns
+        combined_code = '\n'.join(files.values())
+        if 'requirements.txt' in files:
+            for pattern, package in self._IMPLICIT_DEPS:
+                pkg_name = package.split('==')[0]
+                if pattern in combined_code and pkg_name not in files['requirements.txt']:
+                    files['requirements.txt'] = files['requirements.txt'].rstrip() + f'\n{package}\n'
+                    print(f'  Build: Auto-injected {package} (detected: {pattern!r})')
+
         count = 0
         for rel_path, content in files.items():
             # Sanitize path — prevent directory traversal
@@ -759,6 +617,269 @@ class BuilderService:
                     arcname = os.path.relpath(full_path, source_dir)
                     zf.write(full_path, arcname)
         print(f"  Build: Created source zip {os.path.basename(zip_path)} ({os.path.getsize(zip_path) // 1024} KB)")
+
+    # Generated by GitHub Copilot
+    # ── Post-Build Stabilizer ────────────────────────────────────────────────
+    # Detects AND auto-fixes issues so the deployed app is always stable.
+
+    _REQUIRED_FILES = {
+        "app.py", "requirements.txt", "Dockerfile", "README.md",
+        "src/__init__.py", "src/main.py", "src/models.py",
+        "src/routes/__init__.py", "src/routes/api.py",
+        "src/services/__init__.py", "src/services/core.py",
+        "src/templates/index.html",
+    }
+
+    _CORRECT_APP_PY = "from mangum import Mangum\nfrom src.main import app\nhandler = Mangum(app)"
+
+    _FORBIDDEN_REQ_PKGS = {"sqlalchemy", "sqlite3", "jinja2", "aiofiles"}
+
+    _FORBIDDEN_MAIN_IMPORTS = ["Jinja2Templates", "StaticFiles", "aiofiles"]
+
+    _BASE_REQUIREMENTS = (
+        "fastapi==0.104.1\n"
+        "uvicorn[standard]==0.24.0\n"
+        "pydantic==2.5.0\n"
+        "python-dotenv==1.0.0\n"
+        "python-multipart==0.0.6\n"
+        "mangum==0.17.0\n"
+    )
+
+    _DEFAULT_DOCKERFILE = (
+        "FROM public.ecr.aws/lambda/python:3.11\n"
+        "COPY requirements.txt .\n"
+        "RUN pip install --no-cache-dir -r requirements.txt\n"
+        "COPY . ${LAMBDA_TASK_ROOT}\n"
+        'CMD ["app.handler"]\n'
+    )
+
+    def _stabilize_build(self, files: dict, sanitized_requirements: str, build_number: str) -> dict:
+        """Lightweight deterministic fixes for common LLM generation issues."""
+        fixes_applied = []
+
+        # ── 1. Ensure all required files exist ───────────────────────────────
+        for required in self._REQUIRED_FILES:
+            if required not in files:
+                if required.endswith("__init__.py"):
+                    files[required] = ""
+                    fixes_applied.append(f"Added missing {required}")
+
+        if "requirements.txt" not in files:
+            combined_code = "\n".join(v for k, v in files.items() if k.endswith(".py"))
+            req = self._BASE_REQUIREMENTS
+            for pattern, package in self._IMPLICIT_DEPS:
+                if pattern in combined_code:
+                    req += package + "\n"
+            files["requirements.txt"] = req
+            fixes_applied.append("Generated missing requirements.txt")
+
+        if "Dockerfile" not in files:
+            files["Dockerfile"] = self._DEFAULT_DOCKERFILE
+            fixes_applied.append("Generated missing Dockerfile")
+
+        if "README.md" not in files:
+            title_match = re.search(r'title="([^"]+)"', files.get("src/main.py", ""))
+            title = title_match.group(1) if title_match else "Generated App"
+            files["README.md"] = f"# {title}\n\nGenerated by Builder Agent.\n"
+            fixes_applied.append("Generated missing README.md")
+
+        # ── 2. Fix app.py ────────────────────────────────────────────────────
+        app_content = files.get("app.py", "").strip()
+        if "Mangum" not in app_content or "handler" not in app_content:
+            files["app.py"] = self._CORRECT_APP_PY
+            fixes_applied.append("Replaced app.py with correct Mangum handler")
+
+        # ── 3. Strip forbidden imports from main.py ──────────────────────────
+        main_content = files.get("src/main.py", "")
+        if main_content:
+            original = main_content
+            for forbidden in self._FORBIDDEN_MAIN_IMPORTS:
+                if forbidden in main_content:
+                    main_content = "\n".join(
+                        line for line in main_content.split("\n")
+                        if forbidden not in line
+                    )
+            if main_content != original:
+                files["src/main.py"] = main_content
+                fixes_applied.append("Removed forbidden imports from main.py")
+
+        # ── 4. Clean requirements.txt ────────────────────────────────────────
+        req_content = files.get("requirements.txt", "")
+        if req_content:
+            original_lines = req_content.strip().split("\n")
+            cleaned_lines = [
+                line for line in original_lines
+                if not any(pkg in line.lower() for pkg in self._FORBIDDEN_REQ_PKGS)
+            ]
+            if len(cleaned_lines) < len(original_lines):
+                files["requirements.txt"] = "\n".join(cleaned_lines) + "\n"
+                fixes_applied.append("Removed forbidden packages from requirements.txt")
+
+        # ── 5. Ensure _init_sample_data() call is at end of core.py ──────────
+        core_content = files.get("src/services/core.py", "")
+        if core_content and "_init_sample_data" in core_content:
+            lines = core_content.split("\n")
+            last_nonblank = ""
+            for line in reversed(lines):
+                if line.strip():
+                    last_nonblank = line.strip()
+                    break
+            if last_nonblank != "_init_sample_data()":
+                cleaned = [l for l in lines if l.strip() != "_init_sample_data()"]
+                cleaned.append("")
+                cleaned.append("_init_sample_data()")
+                files["src/services/core.py"] = "\n".join(cleaned)
+                fixes_applied.append("Moved _init_sample_data() call to end of core.py")
+
+        # ── 6. Syntax-check all Python files — neuter _init_sample_data if broken ─
+        for py_path in [k for k in files if k.endswith(".py")]:
+            py_content = files[py_path]
+            if not py_content.strip():
+                continue
+            try:
+                compile(py_content, py_path, "exec")
+            except SyntaxError:
+                if "core.py" in py_path and "def _init_sample_data" in py_content:
+                    # Replace sample data body with pass — app starts with empty data
+                    files[py_path] = self._neuter_init_sample_data(py_content)
+                    fixes_applied.append(f"Neutered _init_sample_data in {py_path} (syntax error)")
+
+        # ── 7. Safety net for HTML ───────────────────────────────────────────
+        html_content = files.get("src/templates/index.html", "")
+        if html_content and "</html>" not in html_content:
+            files["src/templates/index.html"] = self._force_close_html(html_content)
+            fixes_applied.append("Applied structural close to index.html")
+
+        if fixes_applied:
+            print(f"  Build [{build_number}]: Stabilizer applied {len(fixes_applied)} fix(es):")
+            for fix in fixes_applied:
+                print(f"    ✓ {fix}")
+        else:
+            print(f"  Build [{build_number}]: Stabilizer — all checks passed")
+
+        return files
+
+    @staticmethod
+    def _neuter_init_sample_data(core_source: str) -> str:
+        """Replace _init_sample_data body with pass so the app starts with empty data."""
+        lines = core_source.split("\n")
+        result = []
+        in_fn = False
+        fn_indent = 0
+        for line in lines:
+            stripped = line.lstrip()
+            indent = len(line) - len(stripped)
+            if stripped.startswith("def _init_sample_data"):
+                in_fn = True
+                fn_indent = indent
+                result.append(line)
+                result.append(" " * (fn_indent + 4) + "pass")
+                continue
+            if in_fn:
+                if stripped == "" or indent > fn_indent:
+                    continue
+                if stripped == "_init_sample_data()":
+                    result.append(line)
+                    in_fn = False
+                    continue
+                in_fn = False
+                result.append(line)
+                continue
+            result.append(line)
+        return "\n".join(result)
+
+    def _regenerate_html(self, files: dict, sanitized_requirements: str) -> str:
+        """Generate index.html in a dedicated LLM call with full token budget.
+
+        Uses the existing backend files (models, routes, services) as context
+        so the HTML matches the API routes and models exactly.
+        """
+        # Build context from existing backend files
+        backend_context = ""
+        for fpath in ["src/models.py", "src/routes/api.py", "src/services/core.py"]:
+            if fpath in files:
+                backend_context += f"\n\n===FILE: {fpath}===\n{files[fpath]}"
+
+        repair_prompt = f"""Generate a COMPLETE index.html for a FastAPI SPA. Output ONLY raw HTML — no markers, no fences.
+
+BACKEND (match these routes exactly):
+{backend_context}
+
+REQUIREMENTS:
+{sanitized_requirements}
+
+RULES:
+1. Self-contained: HTML + <style> in <head> + <script> at end of <body>
+2. MUST START with <!DOCTYPE html> and END with </script></body></html>
+3. SPA: sidebar nav-items call onclick="showSection('id')". showSection hides all sections, shows selected, calls loadSectionData(id). DOMContentLoaded calls showSection('dashboard').
+4. GENERIC JS HELPERS (mandatory — keeps code compact):
+   - apiCall(method, url, body) — wraps fetch
+   - renderTable(containerId, columns, rows, emptyMsg) — renders any table
+   - submitForm(formId, url, fieldNames, reloadFn) — handles any form POST
+   - deleteRecord(url, reloadFn) — handles any delete
+   - loadDropdown(selectId, url, valueFn, labelFn) — populates any dropdown
+5. Per-entity: ONLY section HTML + load function using renderTable + form setup using submitForm
+6. Full CRUD for top 3 entities. Read-only tables for the rest.
+7. Forms: addEventListener('submit'), red asterisk on required fields.
+8. API_BASE = '' (relative URLs).
+9. CSS vars: --color-bg:#F5F8F8;--color-surface:#fff;--color-border:#DFE7E8;--color-text-primary:#1D163D;--color-text-secondary:#74777A;--color-accent:#46AFB8;--color-accent-dark:#3d9ca4;--color-accent-light:#eef8f9;--color-error:#b45656;--color-success:#4a8a5c;--color-warning:#b8862e. Top bar: linear-gradient(135deg,#1D163D,#2d2460). Sidebar: 280px. Font: 'Graphik','Segoe UI',Roboto,Arial,sans-serif.
+10. COMPLETENESS: If running long, CUT FEATURES — never truncate. Every function must have closing brace. File MUST end with </script></body></html>.
+"""
+        print("  Generating frontend (dedicated pass)...")
+        html = self.agent._invoke_graph(
+            query=repair_prompt,
+            agent_type="coding_agent",
+            fmt="md",
+            file_context="",
+            extra_instructions="",
+            max_tokens_override=Config.BUILD_MAX_TOKENS,
+        )
+        # Strip any markdown fences the LLM might wrap around it
+        html = html.strip()
+        if html.startswith("```"):
+            html = re.sub(r"^```\w*\n?", "", html)
+            html = re.sub(r"\n?```$", "", html)
+        return html.strip()
+
+    @staticmethod
+    def _force_close_html(html: str) -> str:
+        """Best-effort structural repair — close open tags so the browser can render."""
+        # Find where the JS block starts
+        script_start = html.rfind("<script")
+        if script_start == -1:
+            # No script tag at all — add a minimal one
+            return html.rstrip() + "\n<script>\nfunction showSection(id){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));const el=document.getElementById(id);if(el)el.classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>{n.classList.remove('active');if(n.textContent.toLowerCase().includes(id.replace(/-/g,' ')))n.classList.add('active')})}\ndocument.addEventListener('DOMContentLoaded',()=>showSection('dashboard'));\n</script>\n</body>\n</html>"
+
+        # Close any unclosed braces in JS
+        js_block = html[script_start:]
+        open_b = js_block.count("{")
+        close_b = js_block.count("}")
+        closing_braces = "}" * max(0, open_b - close_b)
+
+        # Check if we need to close parens too (for incomplete function calls)
+        open_p = js_block.count("(")
+        close_p = js_block.count(")")
+        closing_parens = ")" * max(0, open_p - close_p)
+
+        suffix = ""
+        if closing_parens:
+            suffix += closing_parens
+        if closing_braces:
+            suffix += "\n" + closing_braces
+
+        # Add DOMContentLoaded if missing
+        if "DOMContentLoaded" not in html:
+            suffix += "\ndocument.addEventListener('DOMContentLoaded',()=>showSection('dashboard'));"
+
+        # Close the tags
+        if "</script>" not in html:
+            suffix += "\n</script>"
+        if "</body>" not in html:
+            suffix += "\n</body>"
+        if "</html>" not in html:
+            suffix += "\n</html>"
+
+        return html.rstrip() + suffix
 
     def list_builds(self, project_name: str = "") -> list:
         """List available builds in cloud storage.

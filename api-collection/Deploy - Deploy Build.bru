@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: http://localhost:8000/api/deploy
+  url: https://demo02.riai-le.accenture.com/riai/agent/build-deploy
   body: json
   auth: none
 }
@@ -13,6 +13,7 @@ post {
 headers {
   accept: application/json
   content-type: application/json
+  X-API-KEY: ihagentkey123
 }
 
 body:json {

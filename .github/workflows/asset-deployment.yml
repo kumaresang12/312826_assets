@@ -141,7 +141,7 @@ jobs:
       # ─────────────────────────────────────────────────────────────────────────
       # ECR repository name (without the full URI), containing namespace if applicable
       # The full URI is constructed as: <account>.dkr.ecr.<region>.amazonaws.com/<namespace><repo>
-      ecr-repository: "reinvention-ai/ih-agents"
+      ecr-repository: "reinvention-ai/ih-agents-builder-and-deployer"
 
       # Path to the Dockerfile relative to the repository root
       dockerfile: Dockerfile
@@ -176,7 +176,7 @@ jobs:
       # Placeholder string in manifests to replace with the full ECR image URI
       # The workflow will replace 'ih-agents' with the actual
       # ECR URI like: 123456789.dkr.ecr.us-east-1.amazonaws.com/reinvention-ai/ih-agents:abc123
-      image-placeholder: reinvention-ai/ih-agents:latest
+      image-placeholder: reinvention-ai/ih-agents-builder-and-deployer
 
       # Whether to use kustomize for manifest generation
       # When true, runs 'kustomize build' on the manifests path

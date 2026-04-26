@@ -27,6 +27,7 @@ class Config:
     OUTPUT_FORMAT: str = os.getenv("OUTPUT_FORMAT", "md").lower().strip()
     
     # Build Configuration (Coding Agent)
+    BUILD_MAX_TOKENS: int = int(os.getenv("BUILD_MAX_TOKENS", "65536"))
     BUILDS_BASE_DIR: str = os.getenv("BUILDS_BASE_DIR", "./builds")
     S3_BUCKET_NAME: str = os.getenv("S3_BUCKET_NAME", "")
     S3_BUILDS_PREFIX: str = os.getenv("S3_BUILDS_PREFIX", "builds")
