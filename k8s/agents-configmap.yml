@@ -2,10 +2,10 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: agent-build-deploy
+  name: agent-deployer
   namespace: ih-agent
   labels:
-    app: agent-build-deploy
+    app: agent-deployer
     agent-type: deployer
 data:
   AGENT_SKILLS_PATH: "./skills/agents"

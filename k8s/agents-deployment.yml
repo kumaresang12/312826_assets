@@ -34,13 +34,12 @@ spec:
             - name: AGENT_TYPE
               value: "ui_developer"
             - name: UVICORN_LOG_LEVEL
-              value: "debug"
-              
+              value: "debug"   
           envFrom:
             - secretRef:
-                name: agent-build-deploy
+              name: agent-deployer
             - configMapRef:
-                name: agent-build-deploy
+              name: agent-deployer
           resources:
             requests:
               cpu: "250m"
