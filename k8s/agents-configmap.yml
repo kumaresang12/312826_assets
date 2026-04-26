@@ -2,39 +2,10 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: agent-build-deploy
-  namespace: ih-agent
-  labels:
-    app: agent-build-deploy
-data:
-  AGENT_SKILLS_PATH: "./skills/agents"
-  AGENT_TYPE: "ui_developer"
-  AWS_REGION: "us-east-1"
-  BEDROCK_CONNECT_TIMEOUT: "10"
-  BEDROCK_READ_TIMEOUT: "600"
-  BUILD_MAX_TOKENS: "65536"
-  BUILDS_BASE_DIR: "./builds"
-  DEPLOY_TARGET: "lambda"
-  GITLAB_ENABLED: "true"
-  GITLAB_NAMESPACE: "code-builder2"
-  GITLAB_URL: "https://gitlab.com"
-  LAMBDA_FUNCTION_NAME: "agent-deployed-app"
-  LAMBDA_MEMORY: "512"
-  LAMBDA_ROLE_ARN: ""
-  LAMBDA_RUNTIME: "python3.11"
-  LAMBDA_TIMEOUT: "60"
-  MAX_TOKENS: "16384"
-  MODEL_ID: "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
-  OUTPUT_FORMAT: "both"
-  S3_BUCKET_NAME: "builder-agent-artefacts"
-  S3_BUILDS_PREFIX: "builds"
-
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
   name: ih-agent-config
   namespace: ih-agent
+  labels:
+    app: agent
 data:
   AWS_REGION: "us-east-1"
   COMPRESSION_DEVICE: "cpu"

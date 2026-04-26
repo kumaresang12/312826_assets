@@ -20,24 +20,6 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: agent-build-deploy
-  namespace: ih-agent
-  labels:
-    app: agent-build-deploy
-    agent-type: deployer
-spec:
-  type: ClusterIP
-  selector:
-    app: agent-build-deploy
-    agent-type: deployer
-  ports:
-    - port: 8000
-      targetPort: 8000
-      protocol: TCP
----
-apiVersion: v1
-kind: Service
-metadata:
   name: agent-business-analyst
   namespace: ih-agent
   labels:
@@ -138,24 +120,6 @@ spec:
   selector:
     app: agent
     agent-type: ux-expert
-  ports:
-    - port: 8000
-      targetPort: 8000
-      protocol: TCP
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: agent-builder
-  namespace: ih-agent
-  labels:
-    app: agent-build
-    agent-type: agent-build
-spec:
-  type: ClusterIP
-  selector:
-    app: agent-build
-    agent-type: agent-build
   ports:
     - port: 8000
       targetPort: 8000

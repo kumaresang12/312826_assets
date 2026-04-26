@@ -25,13 +25,6 @@ spec:
   rules:
     - http:
         paths:
-          - path: /riai/agent/build-deploy(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-build-deploy
-                port:
-                  number: 8000
           - path: /riai/agent/ui-developer(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
@@ -79,12 +72,5 @@ spec:
             backend:
               service:
                 name: agent-ux-expert
-                port:
-                  number: 8000
-          - path: /riai/agent/builder(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-builder
                 port:
                   number: 8000
