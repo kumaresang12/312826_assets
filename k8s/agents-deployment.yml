@@ -37,9 +37,9 @@ spec:
               value: "debug"   
           envFrom:
             - secretRef:
-              name: agent-deployer
+                name: agent-build-deploy
             - configMapRef:
-              name: agent-deployer
+                name: agent-build-deploy
           resources:
             requests:
               cpu: "250m"

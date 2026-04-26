@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: agent-deployer
+  name: agent-build-deploy
   namespace: ih-agent
   labels:
     app: agent-deployer
