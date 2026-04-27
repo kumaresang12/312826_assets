@@ -8,7 +8,7 @@ metadata:
     app: agent-builder
     agent-type: deployer
 spec:
-  replicas: 10
+  replicas: 20
   selector:
     matchLabels:
       app: agent-deployer
@@ -26,7 +26,6 @@ spec:
       containers:
         - name: agent
           image: reinvention-ai/ih-agents-builder-and-deployer:latest
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
@@ -58,7 +57,7 @@ metadata:
     app: agent-builder
     agent-type: agent-builder
 spec:
-  replicas: 10
+  replicas: 20
   selector:
     matchLabels:
       app: agent-build
@@ -76,7 +75,6 @@ spec:
       containers:
         - name: agent
           image: reinvention-ai/ih-agents-builder-and-deployer
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
