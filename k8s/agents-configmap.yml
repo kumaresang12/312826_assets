@@ -12,7 +12,7 @@ data:
   COMPRESSION_MODEL: "microsoft/phi-2"
   COMPRESSION_RATE_FAST: "0.45"
   COMPRESSION_RATE_RICH: "0.65"
-  MODEL_ID: "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+  MODEL_ID: "us.anthropic.claude-haiku-4-5-20251001-v1:0"
   SKILLS_PATH: "/skills"
   USE_PROMPT_COMPRESSION: "false"
   USE_SKILL_BUILDER: "true"
