@@ -74,3 +74,10 @@ spec:
                 name: agent-ux-expert
                 port:
                   number: 8000
+          - path: /riai/agent/test-iamrole-agent(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: test-iamrole-agent
+                port:
+                  number: 8000
