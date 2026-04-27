@@ -203,6 +203,8 @@ RULES:
 
 10. COMPLETENESS: Every Python file must be syntactically complete. Never truncate. Keep code DRY, no verbose docstrings.
 
+11. TYPE ANNOTATIONS: Always import `Any` from `typing` and use `Any` (capital A) for generic type annotations. NEVER use the built-in `any` as a type (e.g. write `Dict[str, Any]` not `Dict[str, any]`).
+
 PRODUCT REQUIREMENTS:
 """
 
@@ -731,7 +733,45 @@ class BuilderService:
                 files["src/services/core.py"] = "\n".join(cleaned)
                 fixes_applied.append("Moved _init_sample_data() call to end of core.py")
 
-        # ── 6. Syntax-check all Python files — neuter _init_sample_data if broken ─
+        # ── 6. Fix `any` used as a type annotation (built-in, not typing.Any) ──
+        # The LLM occasionally emits `Dict[str, any]` or `List[any]` which causes
+        # Pydantic v2 to raise PydanticSchemaGenerationError at import time.
+        for py_path in [k for k in files if k.endswith(".py")]:
+            py_content = files[py_path]
+            if not py_content.strip():
+                continue
+            # Only touch files that actually use `any` as a type
+            if re.search(r'[\[,\s]any[\],\s]', py_content):
+                original = py_content
+                # Replace every occurrence of `any` used as a generic type arg
+                py_content = re.sub(
+                    r'(?<!["\'\w])any(?!["\'\w(])',
+                    'Any',
+                    py_content,
+                )
+                # Ensure `Any` is imported from typing
+                if py_content != original and 'Any' in py_content:
+                    # If there is already a `from typing import ...` line, add Any to it
+                    def _add_any_to_typing_import(m: re.Match) -> str:
+                        imports = m.group(1)
+                        if 'Any' not in imports.split(','):
+                            imports = imports.rstrip() + ', Any'
+                        return f'from typing import {imports}'
+                    patched = re.sub(
+                        r'from typing import ([^\n]+)',
+                        _add_any_to_typing_import,
+                        py_content,
+                        count=1,
+                    )
+                    if patched == py_content:
+                        # No existing typing import — prepend one
+                        py_content = 'from typing import Any\n' + py_content
+                    else:
+                        py_content = patched
+                    files[py_path] = py_content
+                    fixes_applied.append(f"Fixed bare `any` type annotations → `Any` in {py_path}")
+
+        # ── 7. Syntax-check all Python files — neuter _init_sample_data if broken ─
         for py_path in [k for k in files if k.endswith(".py")]:
             py_content = files[py_path]
             if not py_content.strip():
@@ -744,7 +784,7 @@ class BuilderService:
                     files[py_path] = self._neuter_init_sample_data(py_content)
                     fixes_applied.append(f"Neutered _init_sample_data in {py_path} (syntax error)")
 
-        # ── 7. Safety net for HTML ───────────────────────────────────────────
+        # ── 8. Safety net for HTML ───────────────────────────────────────────
         html_content = files.get("src/templates/index.html", "")
         if html_content and "</html>" not in html_content:
             files["src/templates/index.html"] = self._force_close_html(html_content)
