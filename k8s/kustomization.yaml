@@ -12,3 +12,4 @@ resources:
   - agents-deployment.yml
   - agents-service.yml
   - agents-ingress.yml
+  - agents-serviceaccount.yml
