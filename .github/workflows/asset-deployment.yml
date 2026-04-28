@@ -19,8 +19,8 @@
 # 3. Push to ECR
 # 4. Deploy to EKS (on main branch or manual trigger)
 # =============================================================================
-name: Integration Hub Build and Deploy
-run-name: Integration Hub Build and Deploy | env=${{ github.event.inputs.environment || 'n/a' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
+name: IH Agents Build and Deploy
+run-name: IH Agents Build and Deploy | env=${{ github.event.inputs.environment || env.environment }} | deploy=${{ github.event.inputs.deploy || 'false' }}
 on:
   # Uncomment this section when you are ready for a full automated build+deploy
   push:
@@ -58,7 +58,7 @@ on:
           - uat01
           - perf01
           - demo02
-        default: "demo02"
+        default: "demo01"
 
       deploy:
         description: "Deploy to Kubernetes after build"
@@ -107,7 +107,7 @@ jobs:
       # Needs to be defined in the calling workflow repository and contain properties AWS_ACCOUNT_ID and AWS_REGION
       # This is a temporal workaround that will not be needed in the future
       # environment: ${{ inputs.environment }}
-      environment: "demo02"
+      environment: "demo01"
 
       skip-tests: true
       # ─────────────────────────────────────────────────────────────────────────
@@ -170,7 +170,7 @@ jobs:
 
       # Name of the Kubernetes Deployment resource to update
       # Used to verify rollout status after deployment
-      k8s-deployment-name: ih-agents
+      k8s-deployment-name: ih-agent
 
       # Placeholder string in manifests to replace with the full ECR image URI
       # The workflow will replace 'ih-agents' with the actual
