@@ -20,8 +20,8 @@
 # 3. Push to ECR
 # 4. Deploy to EKS (on main branch or manual trigger)
 # =============================================================================
-name: Integration Hub Build and Deploy
-run-name: Integration Hub Build and Deploy | env=${{ github.event.inputs.environment || 'n/a' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
+name: IH Agents Build and Deploy
+run-name: IH Agents Build and Deploy | env=${{ github.event.inputs.environment || 'demo01' }} | deploy=${{ github.event.inputs.deploy || 'false' }}
 on:
   # Uncomment this section when you are ready for a full automated build+deploy
   push:
