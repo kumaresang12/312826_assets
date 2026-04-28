@@ -28,7 +28,17 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          command:
+            [
+              "uvicorn",
+              "app:app",
+              "--host",
+              "0.0.0.0",
+              "--port",
+              "8000",
+              "--workers",
+              "4",
+            ]
           ports:
             - containerPort: 8000
           env:
@@ -41,8 +51,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi
+              cpu: "100m"
+              memory: 256Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -76,7 +86,17 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          command:
+            [
+              "uvicorn",
+              "app:app",
+              "--host",
+              "0.0.0.0",
+              "--port",
+              "8000",
+              "--workers",
+              "4",
+            ]
           ports:
             - containerPort: 8000
           env:
@@ -89,8 +109,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi
+              cpu: "100m"
+              memory: 256Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -124,7 +144,17 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          command:
+            [
+              "uvicorn",
+              "app:app",
+              "--host",
+              "0.0.0.0",
+              "--port",
+              "8000",
+              "--workers",
+              "4",
+            ]
           ports:
             - containerPort: 8000
           env:
@@ -137,8 +167,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi
+              cpu: "100m"
+              memory: 256Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -172,7 +202,17 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          command:
+            [
+              "uvicorn",
+              "app:app",
+              "--host",
+              "0.0.0.0",
+              "--port",
+              "8000",
+              "--workers",
+              "4",
+            ]
           ports:
             - containerPort: 8000
           env:
@@ -185,8 +225,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi
+              cpu: "100m"
+              memory: 256Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -220,7 +260,17 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          command:
+            [
+              "uvicorn",
+              "app:app",
+              "--host",
+              "0.0.0.0",
+              "--port",
+              "8000",
+              "--workers",
+              "4",
+            ]
           ports:
             - containerPort: 8000
           env:
@@ -233,8 +283,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi
+              cpu: "100m"
+              memory: 256Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -268,7 +318,17 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          command:
+            [
+              "uvicorn",
+              "app:app",
+              "--host",
+              "0.0.0.0",
+              "--port",
+              "8000",
+              "--workers",
+              "4",
+            ]
           ports:
             - containerPort: 8000
           env:
@@ -281,8 +341,8 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi
+              cpu: "100m"
+              memory: 256Mi
             limits:
               cpu: "2"
               memory: 4Gi
@@ -316,7 +376,17 @@ spec:
         - name: agent
           image: reinvention-ai/ih-agents:latest
           imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          command:
+            [
+              "uvicorn",
+              "app:app",
+              "--host",
+              "0.0.0.0",
+              "--port",
+              "8000",
+              "--workers",
+              "4",
+            ]
           ports:
             - containerPort: 8000
           env:
@@ -329,12 +399,12 @@ spec:
                 name: agent-env
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi
+              cpu: "100m"
+              memory: 256Mi
             limits:
               cpu: "2"
               memory: 4Gi
----              
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -362,7 +432,17 @@ spec:
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          command:
+            [
+              "uvicorn",
+              "app:app",
+              "--host",
+              "0.0.0.0",
+              "--port",
+              "8000",
+              "--workers",
+              "4",
+            ]
           ports:
             - containerPort: 8000
           env:
@@ -370,7 +450,7 @@ spec:
               value: "ui_developer"
             - name: UVICORN_LOG_LEVEL
               value: "debug"
-              
+
           envFrom:
             - secretRef:
                 name: agent-build-deploy
@@ -378,13 +458,13 @@ spec:
                 name: agent-build-deploy
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi   # guaranteed RAM
+              cpu: "100m"
+              memory: 256Mi
             limits:
-              cpu: "2"        # max CPU
+              cpu: "2" # max CPU
               memory: "4Gi"
       restartPolicy: Always
----              
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -412,7 +492,17 @@ spec:
       containers:
         - name: agent
           image: reinvention-ai/ih-agents:latest
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          command:
+            [
+              "uvicorn",
+              "app:app",
+              "--host",
+              "0.0.0.0",
+              "--port",
+              "8000",
+              "--workers",
+              "4",
+            ]
           ports:
             - containerPort: 8000
           env:
@@ -420,7 +510,7 @@ spec:
               value: "ui_developer"
             - name: UVICORN_LOG_LEVEL
               value: "debug"
-              
+
           envFrom:
             - secretRef:
                 name: agent-build-deploy
@@ -428,10 +518,9 @@ spec:
                 name: agent-build-deploy
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi   # guaranteed RAM
+              cpu: "100m"
+              memory: 256Mi
             limits:
-              cpu: "2"        # max CPU
+              cpu: "2" # max CPU
               memory: "4Gi"
       restartPolicy: Always
-

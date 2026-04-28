@@ -171,7 +171,7 @@ jobs:
 
       # Name of the Kubernetes Deployment resource to update
       # Used to verify rollout status after deployment
-      k8s-deployment-name: ih-agents
+      k8s-deployment-name: agent-builder
 
       # Placeholder string in manifests to replace with the full ECR image URI
       # The workflow will replace 'ih-agents' with the actual
