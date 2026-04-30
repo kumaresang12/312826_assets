@@ -1,3 +1,22 @@
+# ...existing code...
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-iamrole-agent
+  namespace: ih-agent
+  labels:
+    app: agent
+    agent-type: test-agent
+spec:
+  type: ClusterIP
+  selector:
+    app: agent
+    agent-type: test-agent
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
 ---
 apiVersion: v1
 kind: Service
@@ -102,6 +121,24 @@ spec:
   selector:
     app: agent
     agent-type: ui-developer
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-ux-expert
+  namespace: ih-agent
+  labels:
+    app: agent
+    agent-type: ux-expert
+spec:
+  type: ClusterIP
+  selector:
+    app: agent
+    agent-type: ux-expert
   ports:
     - port: 8000
       targetPort: 8000

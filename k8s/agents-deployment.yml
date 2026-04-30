@@ -334,3 +334,61 @@ spec:
             limits:
               cpu: "2"
               memory: 4Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-iamrole-agent
+  namespace: ih-agent
+  labels:
+    app: agent
+    agent-type: test-agent
+spec:
+  replicas: 20
+  selector:
+    matchLabels:
+      app: agent
+      agent-type: ux-expert
+  template:
+    metadata:
+      labels:
+        app: agent
+        agent-type: ux-expert
+    spec:
+      restartPolicy: Always
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+      serviceAccountName: agents-serviceaccount
+      containers:
+        - name: agent
+          image: reinvention-ai/ih-agents:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+          ports:
+            - containerPort: 8000
+          env:
+            - name: UVICORN_LOG_LEVEL
+              value: debug
+            - name: AGENT_SKILLS_PATH
+              value: ./skills/agents
+            - name: AWS_REGION
+              value: us-east-1
+            - name: BEDROCK_AUTH_MODE
+              value: role
+            - name: MAX_TOKENS
+              value: "8192"
+            - name: MODEL_ID
+              value: us.anthropic.claude-haiku-4-5-20250929-v1:0
+            - name: OUTPUT_FORMAT
+              value: md
+            - name: BEDROCK_AUTH_MODE
+              value: role
+          resources:
+            requests:
+              cpu: "250m"
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 4Gi
