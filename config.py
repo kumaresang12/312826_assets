@@ -15,9 +15,9 @@ class Config:
     #   "role" — require an IAM role (instance profile / ECS task role / IRSA); keys are ignored
     #   "auto" — (default) use keys if present, fall back to IAM role automatically
     BEDROCK_AUTH_MODE: str = os.getenv("BEDROCK_AUTH_MODE", "auto").lower().strip()
-    AWS_ACCESS_KEY_ID: str = os.getenv("AWS_ACCESS_KEY_ID", "")
-    AWS_SECRET_ACCESS_KEY: str = os.getenv("AWS_SECRET_ACCESS_KEY", "")
-    AWS_REGION: str = os.getenv("AWS_REGION", "us-east-1")
+    AWS_ACCESS_KEY_ID: str = os.getenv("AWS_ACCESS_KEY_ID", "").strip()
+    AWS_SECRET_ACCESS_KEY: str = os.getenv("AWS_SECRET_ACCESS_KEY", "").strip()
+    AWS_REGION: str = os.getenv("AWS_REGION", "us-east-1").strip()
 
     # Model Configuration
     MODEL_ID: str = os.getenv(

@@ -24,35 +24,76 @@ from services.gitlab_pusher import GitLabPusher
 
 _BLOCKED_PATTERNS: list[tuple[re.Pattern, str]] = [
     # Infrastructure destruction
-    (re.compile(r"\b(delete|destroy|drop|remove|wipe|purge|nuke)\b.*\b(database|db|table|schema|infra|infrastructure|server|cluster|vpc|subnet|bucket|stack)\b", re.I),
-     "Destructive infrastructure operations (delete/destroy database, infra, etc.) are not allowed."),
-    (re.compile(r"\b(drop|truncate)\s+(table|database|schema|collection)\b", re.I),
-     "Database destruction commands (DROP/TRUNCATE) are not allowed."),
+    (
+        re.compile(
+            r"\b(delete|destroy|drop|remove|wipe|purge|nuke)\b.*\b(database|db|table|schema|infra|infrastructure|server|cluster|vpc|subnet|bucket|stack)\b",
+            re.I,
+        ),
+        "Destructive infrastructure operations (delete/destroy database, infra, etc.) are not allowed.",
+    ),
+    (
+        re.compile(r"\b(drop|truncate)\s+(table|database|schema|collection)\b", re.I),
+        "Database destruction commands (DROP/TRUNCATE) are not allowed.",
+    ),
     # Credential / secret harvesting
-    (re.compile(r"\b(steal|exfiltrate|harvest|dump|extract)\b.*\b(credentials?|secrets?|passwords?|tokens?|keys?|api.?keys?)\b", re.I),
-     "Credential harvesting or exfiltration is not allowed."),
-    (re.compile(r"\b(keylog|screen.?capture|clipboard.?capture)\b", re.I),
-     "Surveillance or keylogging functionality is not allowed."),
+    (
+        re.compile(
+            r"\b(steal|exfiltrate|harvest|dump|extract)\b.*\b(credentials?|secrets?|passwords?|tokens?|keys?|api.?keys?)\b",
+            re.I,
+        ),
+        "Credential harvesting or exfiltration is not allowed.",
+    ),
+    (
+        re.compile(r"\b(keylog|screen.?capture|clipboard.?capture)\b", re.I),
+        "Surveillance or keylogging functionality is not allowed.",
+    ),
     # Malware / exploit
-    (re.compile(r"\b(malware|ransomware|trojan|rootkit|backdoor|exploit|payload|shellcode|reverse.?shell|bind.?shell)\b", re.I),
-     "Malware, exploits, or backdoor code is not allowed."),
-    (re.compile(r"\b(ddos|denial.?of.?service|flood|brute.?force|crack|fuzz)\b", re.I),
-     "DDoS, brute-force, or attack tools are not allowed."),
+    (
+        re.compile(
+            r"\b(malware|ransomware|trojan|rootkit|backdoor|exploit|payload|shellcode|reverse.?shell|bind.?shell)\b",
+            re.I,
+        ),
+        "Malware, exploits, or backdoor code is not allowed.",
+    ),
+    (
+        re.compile(
+            r"\b(ddos|denial.?of.?service|flood|brute.?force|crack|fuzz)\b", re.I
+        ),
+        "DDoS, brute-force, or attack tools are not allowed.",
+    ),
     # Network intrusion / scanning
-    (re.compile(r"\b(port.?scan|nmap|vulnerability.?scan|penetration.?test|pen.?test)\b", re.I),
-     "Network scanning or penetration testing tools are not allowed."),
+    (
+        re.compile(
+            r"\b(port.?scan|nmap|vulnerability.?scan|penetration.?test|pen.?test)\b",
+            re.I,
+        ),
+        "Network scanning or penetration testing tools are not allowed.",
+    ),
     # Crypto mining
-    (re.compile(r"\b(crypto.?min(er|ing)|coin.?min(er|ing)|btc.?min(er|ing))\b", re.I),
-     "Cryptocurrency mining software is not allowed."),
+    (
+        re.compile(
+            r"\b(crypto.?min(er|ing)|coin.?min(er|ing)|btc.?min(er|ing))\b", re.I
+        ),
+        "Cryptocurrency mining software is not allowed.",
+    ),
     # Privilege escalation / bypass
-    (re.compile(r"\b(privilege.?escalat|bypass.?auth|bypass.?security|disable.?firewall|disable.?logging)\b", re.I),
-     "Security bypass or privilege escalation is not allowed."),
+    (
+        re.compile(
+            r"\b(privilege.?escalat|bypass.?auth|bypass.?security|disable.?firewall|disable.?logging)\b",
+            re.I,
+        ),
+        "Security bypass or privilege escalation is not allowed.",
+    ),
     # Data destruction / wiping
-    (re.compile(r"\b(rm\s+-rf|format\s+c:|del\s+/[sfq]|shred|wipefs)\b", re.I),
-     "System-level data destruction commands are not allowed."),
+    (
+        re.compile(r"\b(rm\s+-rf|format\s+c:|del\s+/[sfq]|shred|wipefs)\b", re.I),
+        "System-level data destruction commands are not allowed.",
+    ),
     # Spam / phishing
-    (re.compile(r"\b(spam|phishing|spoof.?email|mass.?email|email.?bomb)\b", re.I),
-     "Spam or phishing tools are not allowed."),
+    (
+        re.compile(r"\b(spam|phishing|spoof.?email|mass.?email|email.?bomb)\b", re.I),
+        "Spam or phishing tools are not allowed.",
+    ),
 ]
 
 
@@ -488,10 +529,16 @@ class BuilderService:
                 + file_context
             )
 
-        print(f"Build [{build_number}]: Analyzing all inputs ({len(combined_input)} chars) → app specification")
+        print(
+            f"Build [{build_number}]: Analyzing all inputs ({len(combined_input)} chars) → app specification"
+        )
         sanitized_requirements = _sanitize_requirements(self.agent, combined_input)
-        print(f"  App spec: {len(combined_input)} chars → {len(sanitized_requirements)} chars")
-        print(f"  Summary: {sanitized_requirements[:200]}{'...' if len(sanitized_requirements) > 200 else ''}")
+        print(
+            f"  App spec: {len(combined_input)} chars → {len(sanitized_requirements)} chars"
+        )
+        print(
+            f"  Summary: {sanitized_requirements[:200]}{'...' if len(sanitized_requirements) > 200 else ''}"
+        )
 
         # Step 2: Generate code from the sanitized app spec (no raw file_context needed)
         print(f"\n{'='*80}")
@@ -512,7 +559,7 @@ class BuilderService:
         # Step 3: Parse LLM response
         code_spec = self._parse_code_response(raw_response)
         resolved_name = project_name or code_spec.get("project_name", "app")
-        resolved_name = re.sub(r'[^a-z0-9_-]', '-', resolved_name.lower().strip())
+        resolved_name = re.sub(r"[^a-z0-9_-]", "-", resolved_name.lower().strip())
 
         # Step 4: Write files to local build directory
         build_dir = os.path.join(self.builds_base_dir, resolved_name, build_number)
@@ -532,18 +579,28 @@ class BuilderService:
         self.storage.upload_file(zip_local_path, zip_s3_key)
 
         # Generate a 1-hour presigned URL for the source zip
-        presigned_url = self.storage.generate_presigned_url(zip_s3_key, expiry_seconds=3600)
+        presigned_url = self.storage.generate_presigned_url(
+            zip_s3_key, expiry_seconds=3600
+        )
 
         # Step 7: Build Lambda deployment zip (source + pip-installed deps bundled)
         # This is done at build time so the deployer can skip pip install entirely.
-        print(f"  Build [{build_number}]: Building Lambda deployment package (pip install + zip)")
+        print(
+            f"  Build [{build_number}]: Building Lambda deployment package (pip install + zip)"
+        )
         lambda_zip_bytes = zip_build_with_deps(build_dir, self.lambda_runtime)
         lambda_zip_key = f"{remote_prefix}/lambda-deploy.zip"
         self.storage.upload_bytes(lambda_zip_key, lambda_zip_bytes)
-        print(f"  Build [{build_number}]: Lambda package ready ({len(lambda_zip_bytes) // 1024} KB)")
+        print(
+            f"  Build [{build_number}]: Lambda package ready ({len(lambda_zip_bytes) // 1024} KB)"
+        )
 
         # Step 8: Push to GitLab (optional, non-blocking — failures do not affect S3 flow)
-        gitlab_info = {"gitlab_repo_url": "", "gitlab_project_id": 0, "gitlab_branch": ""}
+        gitlab_info = {
+            "gitlab_repo_url": "",
+            "gitlab_project_id": 0,
+            "gitlab_branch": "",
+        }
         if self.gitlab_pusher:
             try:
                 gitlab_info = self.gitlab_pusher.push_build(
@@ -572,7 +629,22 @@ class BuilderService:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        print(f"Build [{build_number}]: Complete — {files_written} files, uploaded to {s3_uri}")
+        # Clean up local build artifacts — everything is now in S3.
+        # Fargate ephemeral storage is only 20 GB; without cleanup builds
+        # accumulate and eventually crash the container.
+        try:
+            shutil.rmtree(build_dir, ignore_errors=True)
+            if os.path.exists(zip_local_path):
+                os.remove(zip_local_path)
+            print(f"  Build [{build_number}]: Local artifacts cleaned up")
+        except Exception as cleanup_err:
+            print(
+                f"  Build [{build_number}]: Cleanup warning (non-fatal): {cleanup_err}"
+            )
+
+        print(
+            f"Build [{build_number}]: Complete — {files_written} files, uploaded to {s3_uri}"
+        )
         return result
 
     def get_presigned_url(self, remote_prefix: str, expiry_seconds: int = 3600) -> str:
@@ -591,7 +663,9 @@ class BuilderService:
             # Prefer the top-level app.py as the representative download
             candidate_key = f"{remote_prefix}/app.py"
             if self.storage.file_exists(candidate_key):
-                return self.storage.generate_presigned_url(candidate_key, expiry_seconds)
+                return self.storage.generate_presigned_url(
+                    candidate_key, expiry_seconds
+                )
 
             # Fall back to first file found under the prefix
             files = self.storage.list_files(remote_prefix)
@@ -602,7 +676,9 @@ class BuilderService:
             print(f"  Warning: Could not generate presigned URL: {e}")
             return ""
 
-    def get_presigned_urls_for_build(self, remote_prefix: str, expiry_seconds: int = 3600) -> list:
+    def get_presigned_urls_for_build(
+        self, remote_prefix: str, expiry_seconds: int = 3600
+    ) -> list:
         """Return presigned download URLs for every file in a build prefix.
 
         Args:
@@ -634,7 +710,7 @@ class BuilderService:
             ...file content...
             ===END===
         """
-        lines = raw.split('\n')
+        lines = raw.split("\n")
 
         project_name = ""
         description = ""
@@ -647,26 +723,26 @@ class BuilderService:
 
             # Metadata headers
             if stripped.startswith("PROJECT_NAME:") and not current_file:
-                project_name = stripped[len("PROJECT_NAME:"):].strip()
+                project_name = stripped[len("PROJECT_NAME:") :].strip()
                 continue
             if stripped.startswith("DESCRIPTION:") and not current_file:
-                description = stripped[len("DESCRIPTION:"):].strip()
+                description = stripped[len("DESCRIPTION:") :].strip()
                 continue
 
             # File marker: ===FILE: path/to/file===
             if stripped.startswith("===FILE:") and stripped.endswith("==="):
                 # Save previous file
                 if current_file is not None:
-                    files[current_file] = '\n'.join(current_content).strip()
+                    files[current_file] = "\n".join(current_content).strip()
                 # Start new file
-                current_file = stripped[len("===FILE:"):][:-len("===")].strip()
+                current_file = stripped[len("===FILE:") :][: -len("===")].strip()
                 current_content = []
                 continue
 
             # End marker
             if stripped == "===END===":
                 if current_file is not None:
-                    files[current_file] = '\n'.join(current_content).strip()
+                    files[current_file] = "\n".join(current_content).strip()
                 break
 
             # Regular content line
@@ -675,7 +751,7 @@ class BuilderService:
 
         # Handle case where ===END=== was missing
         if current_file is not None and current_file not in files:
-            files[current_file] = '\n'.join(current_content).strip()
+            files[current_file] = "\n".join(current_content).strip()
 
         if not files:
             # Fallback: try JSON parse in case the LLM ignored the format instruction
@@ -690,16 +766,16 @@ class BuilderService:
     def _parse_json_fallback(self, raw: str) -> dict:
         """Fallback JSON parser for when the LLM ignores delimiter format."""
         cleaned = raw.strip()
-        cleaned = re.sub(r'^```(?:json)?\s*', '', cleaned, flags=re.IGNORECASE)
-        cleaned = re.sub(r'```\s*$', '', cleaned)
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"```\s*$", "", cleaned)
         cleaned = cleaned.strip()
 
-        start = cleaned.find('{')
-        end = cleaned.rfind('}')
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
         if start == -1 or end == -1:
             raise ValueError("LLM response contains neither delimiter format nor JSON.")
 
-        json_str = cleaned[start:end + 1]
+        json_str = cleaned[start : end + 1]
 
         try:
             spec = json.loads(json_str, strict=False)
@@ -715,7 +791,9 @@ class BuilderService:
         except Exception:
             pass
 
-        raise ValueError("Failed to parse LLM response in any format. Raw: " + raw[:500])
+        raise ValueError(
+            "Failed to parse LLM response in any format. Raw: " + raw[:500]
+        )
 
     def _write_build_files(self, build_dir: str, files: dict) -> int:
         """Write generated files to the build directory.
@@ -731,14 +809,14 @@ class BuilderService:
         for rel_path, content in files.items():
             # Sanitize path — prevent directory traversal
             safe_path = os.path.normpath(rel_path)
-            if safe_path.startswith('..') or os.path.isabs(safe_path):
+            if safe_path.startswith("..") or os.path.isabs(safe_path):
                 print(f"  Skipping unsafe path: {rel_path}")
                 continue
 
             full_path = os.path.join(build_dir, safe_path)
             os.makedirs(os.path.dirname(full_path), exist_ok=True)
 
-            with open(full_path, 'w', encoding='utf-8') as f:
+            with open(full_path, "w", encoding="utf-8") as f:
                 f.write(content)
             count += 1
 
@@ -758,7 +836,9 @@ class BuilderService:
                     full_path = os.path.join(root, filename)
                     arcname = os.path.relpath(full_path, source_dir)
                     zf.write(full_path, arcname)
-        print(f"  Build: Created source zip {os.path.basename(zip_path)} ({os.path.getsize(zip_path) // 1024} KB)")
+        print(
+            f"  Build: Created source zip {os.path.basename(zip_path)} ({os.path.getsize(zip_path) // 1024} KB)"
+        )
 
     def list_builds(self, project_name: str = "") -> list:
         """List available builds in cloud storage.
@@ -775,9 +855,9 @@ class BuilderService:
         # Extract unique build number directories
         builds = set()
         for f in all_files:
-            parts = f.split('/')
+            parts = f.split("/")
             # builds/<project>/<build_number>/...
             if len(parts) >= 3:
-                builds.add('/'.join(parts[:3]))
+                builds.add("/".join(parts[:3]))
 
         return sorted(builds)

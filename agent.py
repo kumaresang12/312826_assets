@@ -80,6 +80,19 @@ Respond in clean, well-structured Markdown:
 
         self.llm = ChatBedrock(**bedrock_kwargs)
 
+        print("\n" + "=" * 60)
+        print("  AGENT CONFIGURATION")
+        print("=" * 60)
+        print(f"  MODEL_ID        : {Config.MODEL_ID}")
+        print(f"  MAX_TOKENS      : {Config.MAX_TOKENS}")
+        print(f"  TEMPERATURE     : {Config.TEMPERATURE}")
+        print(f"  AWS_REGION      : {Config.AWS_REGION}")
+        print(f"  BEDROCK_AUTH    : {Config.BEDROCK_AUTH_MODE}")
+        print(f"  AGENT_TYPE      : {Config.AGENT_TYPE or '(none)'}")
+        print(f"  OUTPUT_FORMAT   : {Config.OUTPUT_FORMAT}")
+        print(f"  AGENT_SKILLS    : {Config.AGENT_SKILLS_PATH}")
+        print("=" * 60 + "\n")
+
         self.agent_type = Config.AGENT_TYPE.lower().strip()
         self.output_format = (
             Config.OUTPUT_FORMAT
@@ -237,7 +250,10 @@ Respond based on your expertise and instructions above. If file context is provi
             if result["messages"]
             else "No response generated."
         )
-        print(f"  LLM call [{fmt}]: {elapsed:.1f}s, {len(content)} chars")
+        tokens_approx = len(content) // 4
+        print(
+            f"  LLM call [{fmt}]: {elapsed:.1f}s, {len(content)} chars (~{tokens_approx} tokens) | model={Config.MODEL_ID} max_tokens={max_tokens_override or Config.MAX_TOKENS}"
+        )
         return content
 
     def run_query(
