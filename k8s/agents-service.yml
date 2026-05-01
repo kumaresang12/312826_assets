@@ -10,7 +10,7 @@ spec:
   type: ClusterIP
   selector:
     app: agent-gwpagentbackend
-    agent-type: deployer
+    agent-type: gwp
   ports:
     - port: 6001
       targetPort: 6001
