@@ -25,17 +25,10 @@ spec:
   rules:
     - http:
         paths:
-          - path: /riai/agent/build-deploy(/|$)(.*)
+          - path: /riai/agent/GWPAgents-backend(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: agent-deployer
+                name: agent-gwpagentbackend
                 port:
-                  number: 8000
-          - path: /riai/agent/builder(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: agent-builder
-                port:
-                  number: 8000
+                  number: 6001

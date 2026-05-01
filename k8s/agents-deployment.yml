@@ -2,21 +2,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: agent-deployer
+  name: agent-gwpagentbackend
   namespace: ih-agent
   labels:
-    app: agent-builder
+    app: agent-gwpagentbackend
     agent-type: deployer
 spec:
   replicas: 20
   selector:
     matchLabels:
-      app: agent-deployer
+      app: agent-gwpagentbackend
       agent-type: deployer
   template:
     metadata:
       labels:
-        app: agent-deployer
+        app: agent-gwpagentbackend
         agent-type: deployer
     spec:
       topologySpreadConstraints:
@@ -25,70 +25,15 @@ spec:
           whenUnsatisfiable: ScheduleAnyway
       containers:
         - name: agent
-          image: reinvention-ai/ih-agents-builder-and-deployer:latest
+          image: reinvention-ai/ih-agents-gwpagents:latest
           imagePullPolicy: Always
           ports:
-            - containerPort: 8000
-          env:
-            - name: AGENT_TYPE
-              value: "ui_developer"
-            - name: UVICORN_LOG_LEVEL
-              value: "debug"   
+            - containerPort: 6001
           envFrom:
             - secretRef:
-                name: agent-build-deploy
+                name: agent-gwpagentbackend
             - configMapRef:
-                name: agent-build-deploy
-          resources:
-            requests:
-              cpu: "250m"
-              memory: 512Mi   # guaranteed RAM
-            limits:
-              cpu: "2"        # max CPU
-              memory: "4Gi"
-      restartPolicy: Always
----              
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: agent-builder
-  namespace: ih-agent
-  labels:
-    app: agent-builder
-    agent-type: agent-builder
-spec:
-  replicas: 20
-  selector:
-    matchLabels:
-      app: agent-build
-      agent-type: agent-build
-  template:
-    metadata:
-      labels:
-        app: agent-build
-        agent-type: agent-build
-    spec:
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
-      containers:
-        - name: agent
-          image: reinvention-ai/ih-agents-builder-and-deployer
-          imagePullPolicy: Always
-          ports:
-            - containerPort: 8000
-          env:
-            - name: AGENT_TYPE
-              value: "ui_developer"
-            - name: UVICORN_LOG_LEVEL
-              value: "debug"
-              
-          envFrom:
-            - secretRef:
-                name: agent-build-deploy
-            - configMapRef:
-                name: agent-build-deploy
+                name: agent-gwpagentbackend
           resources:
             requests:
               cpu: "250m"

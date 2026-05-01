@@ -1,24 +1,41 @@
-FROM python:3.11-slim
+# ── Stage 1: Build ────────────────────────────────────────────────────────────
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+# Install dependencies (including devDependencies needed for tsc)
+COPY package.json package-lock.json* ./
+RUN npm ci
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+# Copy source and compile TypeScript
+COPY tsconfig.json ./
+COPY src/ ./src/
+RUN npm run build
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# ── Stage 2: Production image ─────────────────────────────────────────────────
+FROM node:20-alpine AS runner
 
-COPY . .
+WORKDIR /app
 
-EXPOSE 8000
+# Install only production dependencies
+COPY package.json package-lock.json* ./
+RUN npm ci --omit=dev
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"
+# Copy compiled JS from builder stage
+COPY --from=builder /app/dist ./dist
 
-CMD ["python", "app.py"]
+# Copy skills markdown files (runtime-read by agents)
+COPY src/agents/skills ./dist/agents/skills
+
+# Non-root user for security
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+USER appuser
+
+# Port (overridable via env)
+EXPOSE 6001
+
+ENV NODE_ENV=production \
+    PORT=6001 \
+    HOST=0.0.0.0
+
+CMD ["node", "dist/server.js"]

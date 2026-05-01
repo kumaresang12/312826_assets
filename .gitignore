@@ -1,27 +1,29 @@
-# Environment variables
-.env
+# Dependencies
+node_modules/
+package-lock.json
+npm-debug.log
+yarn-error.log
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-ENV/
-build/
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build output
 dist/
-*.egg-info/
+build/
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
+.DS_Store
 
-# Application specific
-application_inventory/
-*.pdf
-*.docx
-*.xlsx
+# Logs
+logs/
+*.log
+
+# TypeScript
+*.tsbuildinfo
