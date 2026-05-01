@@ -13,3 +13,4 @@ data:
 
 # LiteLLM proxy — all model requests are routed through here (same as Integration Hub)
   LITELLM_PROXY_URL: "https://dev01.riai-le.accenture.com/litellm"
+  LITELLM_MODEL: sonnet-4-5
