@@ -1,0 +1,35 @@
+{
+  "build_id": "build-3054a7c7",
+  "agent_id": "3054a7c7-dd12-4988-9a5d-a08f6f97ea73",
+  "agent_name": "Data Analyst",
+  "display_name": "Data Analyst",
+  "description": "DA",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 64943,
+  "created_at": "2026-05-04T07:32:13.359988+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://demo02.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "Internal",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "cd5bb19c-aa48-436f-bb02-52091c7b494f"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
