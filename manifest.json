@@ -1,0 +1,35 @@
+{
+  "build_id": "build-4ebc3abc",
+  "agent_id": "4ebc3abc-4459-475c-9433-9101174d9af7",
+  "agent_name": "Canvas Agent",
+  "display_name": "Canvas Agent",
+  "description": "Support agent for Canvas",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 42783,
+  "created_at": "2026-05-06T12:40:46.126090+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "586ae612-c042-454c-83b1-bba5d2f2db6b"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
