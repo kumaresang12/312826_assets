@@ -1,0 +1,35 @@
+{
+  "build_id": "build-59f05ae8",
+  "agent_id": "59f05ae8-4544-4b95-af2f-176222726c3d",
+  "agent_name": "FAQ Support Agent",
+  "display_name": "FAQ Support Agent",
+  "description": "Support agent",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 37235,
+  "created_at": "2026-05-07T13:55:39.096046+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "c0aa8b1c-a19d-46df-8072-419b56aa59cb"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
