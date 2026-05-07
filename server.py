@@ -6,12 +6,12 @@ import warnings
 warnings.filterwarnings("ignore", message="Core Pydantic V1", category=UserWarning)
 
 import os
-import uvicorn
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from mangum import Mangum
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any
 
@@ -23,6 +23,9 @@ app = FastAPI(title="Data Analyst", description="Canvas agent: Analyze the data"
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 _bearer = HTTPBearer(auto_error=False)
+
+# Lambda handler — Mangum translates API GW / Function URL events into ASGI
+handler = Mangum(app, lifespan="off")
 
 
 class AgentRequest(BaseModel):
@@ -60,5 +63,6 @@ async def health():
 
 
 if __name__ == "__main__":
+    import uvicorn
     port = int(os.environ.get("PORT", 8001))
     uvicorn.run(app, host="0.0.0.0", port=port)
