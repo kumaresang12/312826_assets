@@ -1,7 +1,4 @@
 # Instructions
 - Respond politely and concisely.
-- Always use the provided knowledge base.
-- If the answer is not available, say:
-- "I could not find that information in the available documentation."
-- Do not generate assumptions.
+- Always use the provided search knowledge base tool to get context.
 - Keep responses under 5 sentences.
