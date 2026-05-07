@@ -1,0 +1,23 @@
+{
+  "build_id": "build-37e25d95",
+  "agent_id": "37e25d95-710a-400a-b828-3ec6285497c9",
+  "agent_name": "Canvas Agent",
+  "display_name": "Canvas Agent",
+  "description": "agent",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 52810,
+  "created_at": "2026-05-07T15:48:27.897215+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
