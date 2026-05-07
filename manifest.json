@@ -1,0 +1,35 @@
+{
+  "build_id": "build-cd3ae995",
+  "agent_id": "cd3ae995-dd55-43dd-94f5-ef4531239b15",
+  "agent_name": "Research Agent",
+  "display_name": "Research Agent",
+  "description": "Agent is used for research from knowledgebase and give answers.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 34983,
+  "created_at": "2026-05-07T18:52:01.726233+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "07c4a84e-d420-43f5-b6a1-dea84c54da00"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
