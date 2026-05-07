@@ -26,3 +26,6 @@ logs/
 
 # TypeScript
 *.tsbuildinfo
+
+# Output
+migrated/
