@@ -7,8 +7,8 @@
   "protocol": "http",
   "sdk_provider": null,
   "model": "bedrock-claude-haiku-4-5",
-  "port": 37235,
-  "created_at": "2026-05-07T13:55:39.096046+00:00",
+  "port": 48301,
+  "created_at": "2026-05-07T14:44:29.844797+00:00",
   "status": "built",
   "files": [
     "instructions.md",
