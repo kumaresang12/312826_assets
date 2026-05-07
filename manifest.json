@@ -1,0 +1,23 @@
+{
+  "build_id": "build-dae561dc",
+  "agent_id": "dae561dc-1bd2-4890-b75f-8cc8be70b9f1",
+  "agent_name": "Data Analyst",
+  "display_name": "Data Analyst",
+  "description": "Canvas agent: Data Analyst",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "nova-pro",
+  "port": 60133,
+  "created_at": "2026-05-07T15:51:27.725409+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
