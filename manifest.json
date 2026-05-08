@@ -1,0 +1,23 @@
+{
+  "build_id": "build-19f6f016",
+  "agent_id": "19f6f016-a9a3-4a66-ba13-5b8aef32f348",
+  "agent_name": "Travel Agent",
+  "display_name": "Travel Agent",
+  "description": "Suggest trips destination based on user query",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 57344,
+  "created_at": "2026-05-08T13:05:42.100116+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}

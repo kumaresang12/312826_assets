@@ -1,0 +1,1 @@
+Suggest trips destination based on user queries.
