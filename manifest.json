@@ -1,0 +1,23 @@
+{
+  "build_id": "build-eec6b877",
+  "agent_id": "eec6b877-9624-4926-9463-06fb30b1e74f",
+  "agent_name": "Summarize Agent",
+  "display_name": "Summarize Agent",
+  "description": "Agents that would summarize the content in max 25 words .",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "nova-pro",
+  "port": 33287,
+  "created_at": "2026-05-08T09:56:59.284840+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
