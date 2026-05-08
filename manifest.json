@@ -1,0 +1,23 @@
+{
+  "build_id": "build-db51c460",
+  "agent_id": "db51c460-ef27-4f7a-93ff-819f3752b6bb",
+  "agent_name": "Research agent Analyst",
+  "display_name": "Research agent Analyst",
+  "description": "Research agent Analyst",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 56753,
+  "created_at": "2026-05-08T11:15:19.777992+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
