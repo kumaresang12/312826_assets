@@ -7,8 +7,8 @@
   "protocol": "http",
   "sdk_provider": null,
   "model": "bedrock-claude-sonnet-4-5",
-  "port": 38227,
-  "created_at": "2026-05-08T12:03:09.901431+00:00",
+  "port": 46891,
+  "created_at": "2026-05-08T12:03:34.702388+00:00",
   "status": "built",
   "files": [
     "instructions.md",
