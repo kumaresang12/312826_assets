@@ -703,8 +703,10 @@ async function handleCodegen(req: http.IncomingMessage, res: http.ServerResponse
   const concurrency = Math.max(1, Math.min(8, body.concurrency ?? 3));
 
   const ac = startSse(res, req);
-  // greenfield needs no source codebase, so skip session setup entirely
-  const session = taskMode === 'greenfield' ? undefined : new RemoteSession(res);
+  // Always open a RemoteSession — even for greenfield. The session is used to
+  // buffer write_file calls (spec files + generated files) server-side so they
+  // are delivered to the client via the result event, with no local disk writes.
+  const session = new RemoteSession(res);
   if (session) {
     session.allowRunCommand = body.allowRunCommand === true;
     registerSession(session);

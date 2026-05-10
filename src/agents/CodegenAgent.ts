@@ -223,7 +223,10 @@ async function runPlanMode(opts: CodegenOptions): Promise<PlanResult> {
   }
 
   const client = createAnthropicClient();
-  const vfs: VirtualFS | undefined = !session && files ? createVirtualFS(files) : undefined;
+  // Always create a VirtualFS when there is no RemoteSession so that write_file
+  // calls during planning (spec files) are captured and returned in specFiles.
+  // For greenfield there are no input files, so we seed it with an empty map.
+  const vfs: VirtualFS | undefined = !session ? createVirtualFS(files ?? {}) : undefined;
 
   let lang: string | null = null;
   let firstMessage: string;
