@@ -19,7 +19,7 @@ tools = [search_knowledge_base]
 # Read LLM configuration from environment variables (set at runtime)
 llm_proxy_url = os.environ.get("LLM_PROXY_URL", "http://localhost:4000")
 llm_proxy_api_key = os.environ.get("LLM_PROXY_API_KEY", "")
-llm = ChatLiteLLM(model="openai/nova-pro", api_base=llm_proxy_url, api_key=llm_proxy_api_key, temperature=0.7)
+llm = ChatLiteLLM(model="openai/bedrock-claude-haiku-4-5", api_base=llm_proxy_url, api_key=llm_proxy_api_key, temperature=0.7)
 llm_with_tools = llm.bind_tools(tools)
 
 def agent_node(state: AgentState) -> dict:
