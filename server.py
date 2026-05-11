@@ -19,7 +19,7 @@ load_dotenv(Path(__file__).parent / ".env", override=True)
 
 from agent import run_agent
 
-app = FastAPI(title="Knowledgebase Retriever Agent", description="Canvas agent: Test", version="1.0.0")
+app = FastAPI(title="Knowledgebase Retriever Agent", description="Canvas agent: Test 123", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 _bearer = HTTPBearer(auto_error=False)
