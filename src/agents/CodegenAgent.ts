@@ -18,6 +18,13 @@ const CODING_TOOL_NAMES = new Set(['read_file', 'search_files', 'write_file']);
 const PLANNING_TOOLS = TOOL_DEFINITIONS.filter(t => PLANNING_TOOL_NAMES.has(t.name));
 const CODING_TOOLS = TOOL_DEFINITIONS.filter(t => CODING_TOOL_NAMES.has(t.name));
 
+// Greenfield has no client workspace to read from — only write_file is safe
+// for planning. Coding gets read_file too so it can read back spec files
+// (served from session.readCache, never RPC'd to the client).
+const GREENFIELD_PLANNING_TOOLS = TOOL_DEFINITIONS.filter(t => t.name === 'write_file');
+const GREENFIELD_CODING_TOOL_NAMES = new Set(['read_file', 'write_file']);
+const GREENFIELD_CODING_TOOLS = TOOL_DEFINITIONS.filter(t => GREENFIELD_CODING_TOOL_NAMES.has(t.name));
+
 const PLAN_MAX_TOOL_ROUNDS = 25;
 const PLAN_FORCE_PLAN_ROUND = 20;
 const PLAN_MAX_TOOLS_PER_ROUND = 5;
@@ -30,7 +37,8 @@ function loadSkill(relativePath: string): string {
   return fs.readFileSync(fullPath, 'utf8');
 }
 
-function languageKey(lang: string): string | null {
+function languageKey(lang: string | undefined | null): string | null {
+  if (!lang) return null;
   const l = lang.toLowerCase();
   if (l.includes('cobol')) return 'cobol';
   if (l.includes('java')) return 'java';
@@ -38,7 +46,7 @@ function languageKey(lang: string): string | null {
   return null;
 }
 
-function loadLanguageSkill(lang: string): string | null {
+function loadLanguageSkill(lang: string | undefined | null): string | null {
   const key = languageKey(lang);
   if (!key) return null;
   const fullPath = path.join(__dirname, 'skills', 'languages', `${key}.md`);
@@ -61,11 +69,13 @@ function buildCodeSystemPrompt(plan: MigrationPlan): string {
     loadSkill('database.md'),
   ];
 
-  const sourceLang = loadLanguageSkill(plan.sourceLanguage);
-  if (sourceLang) parts.push(sourceLang);
+  if (plan.sourceLanguage) {
+    const sourceLang = loadLanguageSkill(plan.sourceLanguage);
+    if (sourceLang) parts.push(sourceLang);
+  }
 
   const targetKey = languageKey(plan.targetLanguage);
-  const sourceKey = languageKey(plan.sourceLanguage);
+  const sourceKey = plan.sourceLanguage ? languageKey(plan.sourceLanguage) : null;
   if (targetKey && targetKey !== sourceKey) {
     const targetLang = loadLanguageSkill(plan.targetLanguage);
     if (targetLang) parts.push(targetLang);
@@ -274,6 +284,7 @@ async function runPlanMode(opts: CodegenOptions): Promise<PlanResult> {
   }
 
   const systemPrompt = buildPlanSystemPrompt(lang, planMode);
+  const activeTools = planMode === 'greenfield' ? GREENFIELD_PLANNING_TOOLS : PLANNING_TOOLS;
 
   const messages: Anthropic.MessageParam[] = [
     { role: 'user', content: firstMessage },
@@ -285,10 +296,10 @@ async function runPlanMode(opts: CodegenOptions): Promise<PlanResult> {
     cacheLastUserMessage(messages);
     const response = await client.messages.create({
       model: LITELLM_MODEL,
-      max_tokens: 8192,
+      max_tokens: 16384,
       temperature: 0,
       system: [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }],
-      tools: PLANNING_TOOLS as Anthropic.Tool[],
+      tools: activeTools as Anthropic.Tool[],
       messages,
     }, { signal });
 
@@ -304,9 +315,18 @@ async function runPlanMode(opts: CodegenOptions): Promise<PlanResult> {
       const stubResults: Anthropic.ToolResultBlockParam[] = toolUseBlocks.map(b => ({
         type: 'tool_result' as const,
         tool_use_id: b.id,
-        content: 'Truncated: response hit max_tokens. Please continue.',
+        content: 'Truncated: response hit max_tokens.',
       }));
-      messages.push({ role: 'user', content: [...stubResults, { type: 'text', text: 'Continue.' }] });
+      messages.push({
+        role: 'user',
+        content: [
+          ...stubResults,
+          {
+            type: 'text',
+            text: 'Your previous response was cut off. Output ONLY the migration plan JSON object now — no explanation, no markdown prose, just the raw JSON starting with {.',
+          },
+        ],
+      });
       continue;
     }
 
@@ -361,6 +381,14 @@ async function runPlanMode(opts: CodegenOptions): Promise<PlanResult> {
       } else {
         messages.push({ role: 'user', content: toolResults });
       }
+
+      // Greenfield early exit: once PLAN.json is written all five required files
+      // are done — break immediately so Claude cannot continue writing
+      // implementation files before the approval gate.
+      if (planMode === 'greenfield' && (session?.writes ?? vfs?.writes ?? {})['migrated/PLAN.json']) {
+        break;
+      }
+
       continue;
     }
 
@@ -370,6 +398,22 @@ async function runPlanMode(opts: CodegenOptions): Promise<PlanResult> {
     }
 
     if (response.stop_reason === 'end_turn') {
+      const writes = session?.writes ?? vfs?.writes ?? {};
+
+      // Preferred path: Claude writes PLAN.json as a tool call — read it directly,
+      // no text parsing required. Works for greenfield and any future mode that
+      // adopts the file-based approach.
+      const planJson = writes['migrated/PLAN.json'];
+      if (planJson) {
+        const plan = JSON.parse(planJson) as MigrationPlan;
+        plan.deployMode = plan.deployMode ?? 'none';
+        plan.files = plan.files ?? [];
+        plan.steps = plan.steps ?? [];
+        return { mode: 'plan', plan, markdown: finalTextBuffer, specFiles: writes };
+      }
+
+      // Fallback path (migration / brownfield): plan JSON is embedded in the
+      // text response as a fenced code block.
       if (!finalTextBuffer) {
         throw new Error('Planning agent finished without returning a text response.');
       }
@@ -378,18 +422,27 @@ async function runPlanMode(opts: CodegenOptions): Promise<PlanResult> {
       plan.deployMode = plan.deployMode ?? 'none';
       plan.files = plan.files ?? [];
       plan.steps = plan.steps ?? [];
-      return { mode: 'plan', plan, markdown: finalTextBuffer, specFiles: session?.writes ?? vfs?.writes };
+      return { mode: 'plan', plan, markdown: finalTextBuffer, specFiles: writes };
     }
 
     if (response.stop_reason === 'max_tokens') {
       onUpdate({ type: 'thinking', content: 'Creating migration plan' });
       messages.push({
         role: 'user',
-        content: [{ type: 'text', text: 'Continue.' }],
+        content: [{ type: 'text', text: 'Your previous response was cut off. Output ONLY the migration plan JSON object now — no explanation, no markdown prose, just the raw JSON starting with {.' }],
       });
       continue;
     }
 
+    const writes = session?.writes ?? vfs?.writes ?? {};
+    const planJson = writes['migrated/PLAN.json'];
+    if (planJson) {
+      const plan = JSON.parse(planJson) as MigrationPlan;
+      plan.deployMode = plan.deployMode ?? 'none';
+      plan.files = plan.files ?? [];
+      plan.steps = plan.steps ?? [];
+      return { mode: 'plan', plan, markdown: finalTextBuffer, specFiles: writes };
+    }
     if (!finalTextBuffer) {
       throw new Error('Planning agent finished without returning a text response.');
     }
@@ -398,7 +451,19 @@ async function runPlanMode(opts: CodegenOptions): Promise<PlanResult> {
     plan.deployMode = plan.deployMode ?? 'none';
     plan.files = plan.files ?? [];
     plan.steps = plan.steps ?? [];
-    return { mode: 'plan', plan, markdown: finalTextBuffer, specFiles: vfs?.writes };
+    return { mode: 'plan', plan, markdown: finalTextBuffer, specFiles: writes };
+  }
+
+  // Reached here via the greenfield early-exit break — PLAN.json was written
+  // but the loop was broken before end_turn could be handled.
+  const finalWrites = session?.writes ?? vfs?.writes ?? {};
+  const finalPlanJson = finalWrites['migrated/PLAN.json'];
+  if (finalPlanJson) {
+    const plan = JSON.parse(finalPlanJson) as MigrationPlan;
+    plan.deployMode = plan.deployMode ?? 'none';
+    plan.files = plan.files ?? [];
+    plan.steps = plan.steps ?? [];
+    return { mode: 'plan', plan, markdown: finalTextBuffer, specFiles: finalWrites };
   }
 
   throw new Error(`Planning agent exceeded ${PLAN_MAX_TOOL_ROUNDS} tool call rounds without producing a plan.`);
@@ -413,6 +478,8 @@ async function runCodeMode(opts: CodegenOptions): Promise<CodeResult> {
 
   const client = createAnthropicClient();
   const vfs: VirtualFS | undefined = !session && files ? createVirtualFS(files) : undefined;
+  const isGreenfield = !plan.sourceLanguage;
+  const activeCodingTools = isGreenfield ? GREENFIELD_CODING_TOOLS : CODING_TOOLS;
 
   const systemPrompt = buildCodeSystemPrompt(plan);
 
@@ -427,7 +494,7 @@ async function runCodeMode(opts: CodegenOptions): Promise<CodeResult> {
     try { codeSpec = fs.readFileSync(codeSpecPath, 'utf8'); } catch { /* spec not yet written */ }
   }
 
-  const taskLine = plan.sourceLanguage === 'greenfield'
+  const taskLine = !plan.sourceLanguage
     ? `Build a new ${plan.targetLanguage}${plan.framework ? ' + ' + plan.framework : ''} project.`
     : plan.sourceLanguage === plan.targetLanguage
       ? `Modify the existing ${plan.targetLanguage}${plan.framework ? ' + ' + plan.framework : ''} codebase.`
@@ -477,7 +544,7 @@ async function runCodeMode(opts: CodegenOptions): Promise<CodeResult> {
       model: LITELLM_MODEL,
       max_tokens: 16384,
       system: [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }] as any,
-      tools: CODING_TOOLS as Anthropic.Tool[],
+      tools: activeCodingTools as Anthropic.Tool[],
       messages,
     }, { signal });
 

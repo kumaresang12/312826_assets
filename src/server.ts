@@ -707,9 +707,11 @@ async function handleCodegen(req: http.IncomingMessage, res: http.ServerResponse
   // buffer write_file calls (spec files + generated files) server-side so they
   // are delivered to the client via the result event, with no local disk writes.
   const session = new RemoteSession(res);
-  if (session) {
-    session.allowRunCommand = body.allowRunCommand === true;
-    registerSession(session);
+  session.allowRunCommand = body.allowRunCommand === true;
+  registerSession(session);
+  // Greenfield has no client workspace — skip emitting event:session since no
+  // tool_request RPCs will be issued and the client has nothing to serve.
+  if (taskMode !== 'greenfield') {
     session.emitSessionEvent(`/sessions/${session.id}/tool-response`);
   }
 
@@ -824,6 +826,10 @@ async function handleCodegen(req: http.IncomingMessage, res: http.ServerResponse
             for (const g of codeRes.files) {
               if (outputFiles[g.targetPath]) continue;
               outputFiles[g.targetPath] = g.code;
+              // Mirror into session.writes so parallel workers can read this
+              // file via read_file without an RPC to the client (critical for
+              // greenfield where no client is listening for tool_request events).
+              if (session) session.writes[g.targetPath] = g.code;
               sseEvent(res, 'file_generated', {
                 type: 'file_generated',
                 path: g.targetPath,
