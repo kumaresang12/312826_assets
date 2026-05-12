@@ -1,0 +1,35 @@
+{
+  "build_id": "build-61c80f49",
+  "agent_id": "61c80f49-c8f8-49cb-a828-c13397da9630",
+  "agent_name": "Knowledgebase Retriever Agent",
+  "display_name": "Knowledgebase Retriever Agent",
+  "description": "This is a Researcher agent which uses Knowledgebase to answer user queries.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 46059,
+  "created_at": "2026-05-12T10:02:38.665262+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "57f19bec-8f1b-4813-94bc-28bd23540f86"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
