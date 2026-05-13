@@ -54,6 +54,7 @@ Respond in clean, well-structured Markdown:
             read_timeout=Config.BEDROCK_READ_TIMEOUT,
             connect_timeout=Config.BEDROCK_CONNECT_TIMEOUT,
             retries={"max_attempts": 2, "mode": "adaptive"},
+            max_pool_connections=Config.ANYIO_THREADS,  # match threadpool size
         )
 
         # Inject explicit keys only when BEDROCK_AUTH_MODE is "keys" or "auto"

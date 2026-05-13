@@ -1,4 +1,5 @@
 """FastAPI backend for the Agent."""
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
@@ -60,7 +61,9 @@ async def lifespan(_app: FastAPI):
                         namespace=Config.GITLAB_NAMESPACE,
                         default_branch=Config.GITLAB_DEFAULT_BRANCH,
                     )
-                    print(f"  GitLab push enabled ({Config.GITLAB_URL}/{Config.GITLAB_NAMESPACE})")
+                    print(
+                        f"  GitLab push enabled ({Config.GITLAB_URL}/{Config.GITLAB_NAMESPACE})"
+                    )
                 except Exception as gl_init_err:
                     print(f"  GitLab push disabled (config error): {gl_init_err}")
 
@@ -81,15 +84,21 @@ async def lifespan(_app: FastAPI):
                     service_name=Config.ECS_SERVICE_NAME,
                     ecr_repo=Config.ECR_REPO_URI,
                     task_family=Config.ECS_TASK_FAMILY,
-                    subnets=Config.ECS_SUBNETS.split(',') if Config.ECS_SUBNETS else [],
-                    security_groups=Config.ECS_SECURITY_GROUPS.split(',') if Config.ECS_SECURITY_GROUPS else [],
+                    subnets=Config.ECS_SUBNETS.split(",") if Config.ECS_SUBNETS else [],
+                    security_groups=(
+                        Config.ECS_SECURITY_GROUPS.split(",")
+                        if Config.ECS_SECURITY_GROUPS
+                        else []
+                    ),
                     execution_role_arn=Config.ECS_EXECUTION_ROLE_ARN,
                     task_role_arn=Config.ECS_TASK_ROLE_ARN,
                     s3_bucket=Config.S3_BUCKET_NAME,
                     aws_access_key_id=Config.AWS_ACCESS_KEY_ID,
                     aws_secret_access_key=Config.AWS_SECRET_ACCESS_KEY,
                 )
-                print(f"  Deployer service ready (ECS cluster: {Config.ECS_CLUSTER_NAME})")
+                print(
+                    f"  Deployer service ready (ECS cluster: {Config.ECS_CLUSTER_NAME})"
+                )
             else:
                 _deployer = AWSLambdaDeployer(
                     region=Config.AWS_REGION,
@@ -102,7 +111,9 @@ async def lifespan(_app: FastAPI):
                     aws_access_key_id=Config.AWS_ACCESS_KEY_ID,
                     aws_secret_access_key=Config.AWS_SECRET_ACCESS_KEY,
                 )
-                print(f"  Deployer service ready (Lambda: {Config.LAMBDA_FUNCTION_NAME or 'agent-deployed-app'})")
+                print(
+                    f"  Deployer service ready (Lambda: {Config.LAMBDA_FUNCTION_NAME or 'agent-deployed-app'})"
+                )
 
             deployer_service = DeployerService(
                 storage_provider=s3_provider,
@@ -130,6 +141,7 @@ app.add_middleware(
 
 class QueryResponse(BaseModel):
     """Response model for queries."""
+
     success: bool
     html_content: str = ""
     md_content: str = ""
@@ -141,6 +153,7 @@ class QueryResponse(BaseModel):
 
 class BuildResponse(BaseModel):
     """Response model for build operations."""
+
     success: bool
     build_number: str = ""
     project_name: str = ""
@@ -161,6 +174,7 @@ class BuildResponse(BaseModel):
 
 class DeployRequest(BaseModel):
     """Request model for the deployment agent endpoint."""
+
     build_s3_path: str
     build_number: str
     environment: str = "staging"
@@ -181,12 +195,15 @@ class DeployRequest(BaseModel):
         """Validate environment is a known value."""
         allowed = {"staging", "production", "development"}
         if v.strip().lower() not in allowed:
-            raise ValueError(f"environment must be one of: {', '.join(sorted(allowed))}")
+            raise ValueError(
+                f"environment must be one of: {', '.join(sorted(allowed))}"
+            )
         return v.strip().lower()
 
 
 class DeployResponse(BaseModel):
     """Response model for deployment operations."""
+
     success: bool
     deployment_id: str = ""
     build_number: str = ""
@@ -203,21 +220,20 @@ class DeployResponse(BaseModel):
     error: Optional[str] = None
 
 
-
 @app.get("/")
-async def root():
+def root():
     """Serve main frontend."""
     return FileResponse(BASE_DIR / "ui/frontend_agents.html", media_type="text/html")
 
 
 @app.get("/agents")
-async def agents_frontend():
+def agents_frontend():
     """Serve multi-agent test frontend."""
     return FileResponse(BASE_DIR / "ui/frontend_agents.html", media_type="text/html")
 
 
 @app.get("/api/health")
-async def health():
+def health():
     """Health check."""
     return {
         "status": "healthy",
@@ -228,7 +244,7 @@ async def health():
 
 
 @app.get("/api/agents")
-async def list_agents():
+def list_agents():
     """List available agent types and the current default."""
     return {
         "default_agent_type": agent.agent_type if agent else "",
@@ -239,7 +255,7 @@ async def list_agents():
 
 
 @app.post("/api/query", response_model=QueryResponse)
-async def process_query(
+def process_query(
     query: str = Form(...),
     agent_type: Optional[str] = Form(None),
     output_format: Optional[str] = Form(None),
@@ -254,25 +270,30 @@ async def process_query(
     """Process user query with optional file uploads and advanced options."""
     if agent is None:
         raise HTTPException(status_code=503, detail="Agent not initialized")
-    
+
     try:
         resolved_agent = agent._resolve_agent_type(agent_type)
         resolved_format = agent._resolve_output_format(output_format)
         agent_label = resolved_agent or "none"
-        
-        file_context, files_count = await extract_file_context(files)
+
+        file_context, files_count = extract_file_context(files)
         extra_instructions = build_extra_instructions(
-            deliverable=deliverable, methodology=methodology,
-            industry=industry, constraints=constraints,
-            target_audience=target_audience, input_type=input_type,
+            deliverable=deliverable,
+            methodology=methodology,
+            industry=industry,
+            constraints=constraints,
+            target_audience=target_audience,
+            input_type=input_type,
         )
-        
+
         print(f"\n{'='*80}")
-        print(f"Query: {query} [Agent: {agent_label}] [Format: {resolved_format}] [Files: {files_count}]")
+        print(
+            f"Query: {query} [Agent: {agent_label}] [Format: {resolved_format}] [Files: {files_count}]"
+        )
         if extra_instructions:
             print(f"  Advanced: {extra_instructions[:120]}")
         print(f"{'='*80}")
-        
+
         result = agent.run_query(
             query,
             agent_type=agent_type,
@@ -280,12 +301,20 @@ async def process_query(
             file_context=file_context,
             extra_instructions=extra_instructions,
         )
-        
-        html_content = extract_html_content(result["html_content"]) if result["html_content"] else ""
-        md_content = clean_markdown(result["md_content"]) if result["md_content"] else ""
-        
-        print(f"Response [{resolved_format}]: HTML {len(html_content)} chars, MD {len(md_content)} chars")
-        
+
+        html_content = (
+            extract_html_content(result["html_content"])
+            if result["html_content"]
+            else ""
+        )
+        md_content = (
+            clean_markdown(result["md_content"]) if result["md_content"] else ""
+        )
+
+        print(
+            f"Response [{resolved_format}]: HTML {len(html_content)} chars, MD {len(md_content)} chars"
+        )
+
         return QueryResponse(
             success=True,
             html_content=html_content,
@@ -294,20 +323,17 @@ async def process_query(
             agent_type=resolved_agent or None,
             files_processed=files_count,
         )
-        
+
     except Exception as e:
         print(f"Error: {str(e)}")
-        return QueryResponse(
-            success=False,
-            html_content="",
-            error=str(e)
-        )
+        return QueryResponse(success=False, html_content="", error=str(e))
 
 
 # --- Coding Agent: Build Endpoint ---
 
+
 @app.post("/api/build", response_model=BuildResponse)
-async def create_build(
+def create_build(
     product_requirements: str = Form(...),
     project_name: Optional[str] = Form(None),
     files: List[UploadFile] = File(default=[]),
@@ -320,7 +346,9 @@ async def create_build(
     additional context but cannot change this constraint.
     """
     if not product_requirements or not product_requirements.strip():
-        raise HTTPException(status_code=422, detail="product_requirements must not be empty")
+        raise HTTPException(
+            status_code=422, detail="product_requirements must not be empty"
+        )
 
     if builder_service is None:
         raise HTTPException(
@@ -329,7 +357,7 @@ async def create_build(
         )
 
     try:
-        file_context, files_count = await extract_file_context(files)
+        file_context, files_count = extract_file_context(files)
         result = builder_service.generate_build(
             product_requirements=product_requirements.strip(),
             project_name=project_name,
@@ -353,7 +381,11 @@ async def create_build(
         gitlab_repo_url = result.get("gitlab_repo_url", "")
         gitlab_project_id = result.get("gitlab_project_id", 0)
         gitlab_branch = result.get("build_number", "") if gitlab_repo_url else ""
-        gitlab_project_url = f"{gitlab_repo_url}/-/tree/{gitlab_branch}" if gitlab_repo_url and gitlab_branch else ""
+        gitlab_project_url = (
+            f"{gitlab_repo_url}/-/tree/{gitlab_branch}"
+            if gitlab_repo_url and gitlab_branch
+            else ""
+        )
 
         return BuildResponse(
             success=result["success"],
@@ -377,7 +409,7 @@ async def create_build(
 
 
 @app.get("/api/builds")
-async def list_builds(project_name: str = ""):
+def list_builds(project_name: str = ""):
     """List available builds in S3."""
     if builder_service is None:
         raise HTTPException(
@@ -390,8 +422,9 @@ async def list_builds(project_name: str = ""):
 
 # --- Deployment Agent: Deploy Endpoints ---
 
+
 @app.post("/api/deploy", response_model=DeployResponse)
-async def deploy_build(request: DeployRequest):
+def deploy_build(request: DeployRequest):
     """Deploy a build from S3 to the target container service (ECS).
 
     Accepts the S3 build directory and build number, downloads the build,
@@ -437,7 +470,7 @@ async def deploy_build(request: DeployRequest):
 
 
 @app.get("/api/builds/{build_path:path}/presigned")
-async def get_build_presigned_url(build_path: str, expiry: int = 3600):
+def get_build_presigned_url(build_path: str, expiry: int = 3600):
     """Generate a presigned S3 URL for a specific build directory listing.
 
     Returns presigned download URLs for every file in the given S3 prefix,
@@ -446,16 +479,22 @@ async def get_build_presigned_url(build_path: str, expiry: int = 3600):
     if builder_service is None:
         raise HTTPException(status_code=503, detail="Builder service not initialized.")
     if expiry < 60 or expiry > 86400:
-        raise HTTPException(status_code=422, detail="expiry must be between 60 and 86400 seconds")
+        raise HTTPException(
+            status_code=422, detail="expiry must be between 60 and 86400 seconds"
+        )
 
-    urls = builder_service.get_presigned_urls_for_build(build_path, expiry_seconds=expiry)
+    urls = builder_service.get_presigned_urls_for_build(
+        build_path, expiry_seconds=expiry
+    )
     if not urls:
-        raise HTTPException(status_code=404, detail=f"No build artefacts found at prefix: {build_path}")
+        raise HTTPException(
+            status_code=404, detail=f"No build artefacts found at prefix: {build_path}"
+        )
     return {"build_path": build_path, "expiry_seconds": expiry, "files": urls}
 
 
 @app.get("/api/deploy/{deployment_id}/status", response_model=DeployResponse)
-async def deployment_status(deployment_id: str):
+def deployment_status(deployment_id: str):
     """Check the status of a running deployment."""
     if deployer_service is None:
         raise HTTPException(status_code=503, detail="Deployer service not initialized.")
@@ -478,7 +517,7 @@ async def deployment_status(deployment_id: str):
 
 
 @app.post("/api/deploy/rollback", response_model=DeployResponse)
-async def rollback_deployment(
+def rollback_deployment(
     service_name: str = Form(""),
     cluster_name: str = Form(""),
 ):
@@ -519,29 +558,33 @@ def build_extra_instructions(**kwargs) -> str:
     return "\n".join(lines)
 
 
-async def extract_file_context(files: List[UploadFile]) -> Tuple[str, int]:
+def extract_file_context(files: List[UploadFile]) -> Tuple[str, int]:
     """Read uploaded files and build a combined text context string."""
     if not files:
         return "", 0
-    
+
     parts = []
     count = 0
-    
+
     for f in files[:MAX_FILES]:
         if not f.filename:
             continue
-        
+
         ext = Path(f.filename).suffix.lower()
         if ext not in SUPPORTED_EXTENSIONS:
-            parts.append(f"--- {f.filename} (skipped: unsupported type, use .txt .md .xlsx .docx .pdf) ---")
+            parts.append(
+                f"--- {f.filename} (skipped: unsupported type, use .txt .md .xlsx .docx .pdf) ---"
+            )
             continue
-        
-        raw = await f.read()
-        
+
+        raw = f.file.read()
+
         if len(raw) > MAX_FILE_SIZE:
-            parts.append(f"--- {f.filename} (skipped: exceeds {MAX_FILE_SIZE // (1024*1024)}MB limit) ---")
+            parts.append(
+                f"--- {f.filename} (skipped: exceeds {MAX_FILE_SIZE // (1024*1024)}MB limit) ---"
+            )
             continue
-        
+
         try:
             if ext in (".txt", ".md"):
                 text = raw.decode("utf-8", errors="replace")
@@ -556,17 +599,18 @@ async def extract_file_context(files: List[UploadFile]) -> Tuple[str, int]:
         except Exception as e:
             parts.append(f"--- {f.filename} (error reading: {e}) ---")
             continue
-        
+
         if text.strip():
             parts.append(f"--- File: {f.filename} ---\n{text.strip()}")
             count += 1
-    
+
     return "\n\n".join(parts), count
 
 
 def parse_xlsx(raw: bytes) -> str:
     """Parse .xlsx to CSV-like text."""
     import openpyxl
+
     wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
     output = []
     for sheet_name in wb.sheetnames:
@@ -587,22 +631,24 @@ def parse_xlsx(raw: bytes) -> str:
 def parse_docx(raw: bytes) -> str:
     """Parse .docx to plain text."""
     import docx
+
     doc = docx.Document(io.BytesIO(raw))
     paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
-    
+
     for table in doc.tables:
         rows = []
         for row in table.rows:
             rows.append(" | ".join(cell.text.strip() for cell in row.cells))
         if rows:
             paragraphs.append("\n".join(rows))
-    
+
     return "\n\n".join(paragraphs)
 
 
 def parse_pdf(raw: bytes) -> str:
     """Parse .pdf to plain text."""
     import pypdf
+
     reader = pypdf.PdfReader(io.BytesIO(raw))
     pages = []
     for page in reader.pages:
@@ -614,30 +660,35 @@ def parse_pdf(raw: bytes) -> str:
 
 def extract_html_content(response: str) -> str:
     """Extract HTML content from response, removing metadata tags and markdown formatting."""
-    content = re.sub(r'<metadata>.*?</metadata>', '', response, flags=re.DOTALL)
-    content = re.sub(r'```html\s*', '', content, flags=re.IGNORECASE)
-    content = re.sub(r'```\s*', '', content)
-    
-    html_start = re.search(r'<(!DOCTYPE|html|div|table|section|article|header|main|body)', content, re.IGNORECASE)
+    content = re.sub(r"<metadata>.*?</metadata>", "", response, flags=re.DOTALL)
+    content = re.sub(r"```html\s*", "", content, flags=re.IGNORECASE)
+    content = re.sub(r"```\s*", "", content)
+
+    html_start = re.search(
+        r"<(!DOCTYPE|html|div|table|section|article|header|main|body)",
+        content,
+        re.IGNORECASE,
+    )
     if html_start:
-        content = content[html_start.start():]
-    
+        content = content[html_start.start() :]
+
     return content.strip()
 
 
 def clean_markdown(response: str) -> str:
     """Clean markdown response — strip code block wrappers if LLM added them."""
-    content = re.sub(r'^```markdown\s*', '', response, flags=re.IGNORECASE)
-    content = re.sub(r'^```md\s*', '', content, flags=re.IGNORECASE)
-    content = re.sub(r'```\s*$', '', content)
+    content = re.sub(r"^```markdown\s*", "", response, flags=re.IGNORECASE)
+    content = re.sub(r"^```md\s*", "", content, flags=re.IGNORECASE)
+    content = re.sub(r"```\s*$", "", content)
     return content.strip()
 
 
 if __name__ == "__main__":
     import uvicorn
-    print("\n" + "="*70)
+
+    print("\n" + "=" * 70)
     print("   Agent - FastAPI Backend")
-    print("="*70 + "\n")
+    print("=" * 70 + "\n")
     print("Server starting on http://localhost:8000")
     print("\nAvailable Interfaces:")
     print("   Agent Console:     http://localhost:8000/")
@@ -647,18 +698,24 @@ if __name__ == "__main__":
     print("\nAPI Endpoints:")
     print("   GET  /api/health")
     print("   GET  /api/agents")
-    print("   POST /api/query     (multipart: query + optional files, agent_type, output_format,")
-    print("                        deliverable, methodology, industry, constraints, target_audience, input_type)")
+    print(
+        "   POST /api/query     (multipart: query + optional files, agent_type, output_format,"
+    )
+    print(
+        "                        deliverable, methodology, industry, constraints, target_audience, input_type)"
+    )
     print("   POST /api/build     (JSON: product_requirements, project_name)")
-    print("   POST /api/deploy    (JSON: build_s3_path, build_number, environment, cloud_provider)")
+    print(
+        "   POST /api/deploy    (JSON: build_s3_path, build_number, environment, cloud_provider)"
+    )
     print("   GET  /api/deploy/{deployment_id}/status")
     print("   POST /api/deploy/rollback")
     print("   GET  /api/builds")
     print("\nPress Ctrl+C to stop\n")
-    
+
     uvicorn.run(
-        "app:app", 
-        host="0.0.0.0", 
-        port=8000,
+        "app:app",
+        host="0.0.0.0",
+        port=8001,
         timeout_keep_alive=Config.UVICORN_TIMEOUT_KEEP_ALIVE,
     )
