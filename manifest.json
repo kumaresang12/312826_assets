@@ -1,0 +1,17 @@
+{
+  "agent_id": "6beb5c6e-528d-4402-b393-a80dcf9eaba5",
+  "agent_name": "Retriever Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-6beb5c6e",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ]
+}
