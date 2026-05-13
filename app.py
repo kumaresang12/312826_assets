@@ -34,6 +34,14 @@ deployer_service: Optional[DeployerService] = None
 async def lifespan(_app: FastAPI):
     """Initialize agent and services on startup, clean up on shutdown."""
     global agent, builder_service, deployer_service
+
+    # Raise Starlette's sync-endpoint threadpool so one worker can serve
+    # many concurrent Bedrock calls without queueing.
+    from anyio import to_thread
+
+    limiter = to_thread.current_default_thread_limiter()
+    limiter.total_tokens = Config.ANYIO_THREADS
+
     print("Initializing agent...")
     agent = Agent()
     default_persona = agent.agent_type or "none (default behavior)"
@@ -717,5 +725,6 @@ if __name__ == "__main__":
         "app:app",
         host="0.0.0.0",
         port=8001,
+        workers=Config.UVICORN_WORKERS,
         timeout_keep_alive=Config.UVICORN_TIMEOUT_KEEP_ALIVE,
     )

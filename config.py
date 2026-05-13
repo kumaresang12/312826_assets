@@ -69,7 +69,8 @@ class Config:
     # Threadpool / connection-pool sizing
     # Must match ANYIO_CAPACITY_LIMITER in the environment so the boto3 HTTPS
     # pool never becomes the bottleneck.  Default 40 = FastAPI's threadpool default.
-    ANYIO_THREADS: int = int(os.getenv("ANYIO_THREADS", "40"))
+    ANYIO_THREADS: int = int(os.getenv("ANYIO_THREADS", "64"))
+    UVICORN_WORKERS: int = int(os.getenv("UVICORN_WORKERS", str(os.cpu_count() or 2)))
 
     # Timeout Configuration (seconds)
     # Code generation can take several minutes for large apps — default 600 s (10 min)

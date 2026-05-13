@@ -271,12 +271,34 @@ Respond based on your expertise and instructions above. If file context is provi
         html_content = ""
         md_content = ""
 
-        if fmt in ("html", "both"):
+        if fmt == "both":
+            # Fire both LLM calls concurrently on the threadpool.
+            from concurrent.futures import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                fut_html = pool.submit(
+                    self._invoke_graph,
+                    query,
+                    agent_type,
+                    "html",
+                    file_context,
+                    extra_instructions,
+                )
+                fut_md = pool.submit(
+                    self._invoke_graph,
+                    query,
+                    agent_type,
+                    "md",
+                    file_context,
+                    extra_instructions,
+                )
+                html_content = fut_html.result()
+                md_content = fut_md.result()
+        elif fmt == "html":
             html_content = self._invoke_graph(
                 query, agent_type, "html", file_context, extra_instructions
             )
-
-        if fmt in ("md", "both"):
+        else:  # "md"
             md_content = self._invoke_graph(
                 query, agent_type, "md", file_context, extra_instructions
             )
