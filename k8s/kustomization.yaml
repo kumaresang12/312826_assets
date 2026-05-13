@@ -8,7 +8,7 @@ commonLabels:
 # Resources to include
 resources:
   - agents-configmap.yml
-  - agents-secret.yml
+  # - agents-secret.yml
   - agents-deployment.yml
   - agents-service.yml
   - agents-ingress.yml

@@ -1,394 +1,307 @@
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: agent-architect
-  namespace: ih-agent
-  labels:
-    app: agent
-    agent-type: architect
-spec:
-  replicas: 20
-  selector:
-    matchLabels:
-      app: agent
-      agent-type: architect
-  template:
-    metadata:
-      labels:
-        app: agent
-        agent-type: architect
-    spec:
-      restartPolicy: Always
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
-      containers:
-        - name: agent
-          image: reinvention-ai/ih-agents:latest
-          imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
-          ports:
-            - containerPort: 8000
-          env:
-            - name: AGENT_TYPE
-              value: architect
-            - name: UVICORN_LOG_LEVEL
-              value: debug
-          envFrom:
-            - secretRef:
-                name: agent-env
-          resources:
-            requests:
-              cpu: "250m"
-              memory: 512Mi
-            limits:
-              cpu: "2"
-              memory: 4Gi
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: agent-business-analyst
-  namespace: ih-agent
-  labels:
-    app: agent
-    agent-type: business-analyst
-spec:
-  replicas: 20
-  selector:
-    matchLabels:
-      app: agent
-      agent-type: business-analyst
-  template:
-    metadata:
-      labels:
-        app: agent
-        agent-type: business-analyst
-    spec:
-      restartPolicy: Always
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
-      containers:
-        - name: agent
-          image: reinvention-ai/ih-agents:latest
-          imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
-          ports:
-            - containerPort: 8000
-          env:
-            - name: AGENT_TYPE
-              value: business_analyst
-            - name: UVICORN_LOG_LEVEL
-              value: debug
-          envFrom:
-            - secretRef:
-                name: agent-env
-          resources:
-            requests:
-              cpu: "250m"
-              memory: 512Mi
-            limits:
-              cpu: "2"
-              memory: 4Gi
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: agent-developer
-  namespace: ih-agent
-  labels:
-    app: agent
-    agent-type: developer
-spec:
-  replicas: 20
-  selector:
-    matchLabels:
-      app: agent
-      agent-type: developer
-  template:
-    metadata:
-      labels:
-        app: agent
-        agent-type: developer
-    spec:
-      restartPolicy: Always
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
-      containers:
-        - name: agent
-          image: reinvention-ai/ih-agents:latest
-          imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
-          ports:
-            - containerPort: 8000
-          env:
-            - name: AGENT_TYPE
-              value: developer
-            - name: UVICORN_LOG_LEVEL
-              value: debug
-          envFrom:
-            - secretRef:
-                name: agent-env
-          resources:
-            requests:
-              cpu: "250m"
-              memory: 512Mi
-            limits:
-              cpu: "2"
-              memory: 4Gi
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: agent-scrum-master
-  namespace: ih-agent
-  labels:
-    app: agent
-    agent-type: scrum-master
-spec:
-  replicas: 20
-  selector:
-    matchLabels:
-      app: agent
-      agent-type: scrum-master
-  template:
-    metadata:
-      labels:
-        app: agent
-        agent-type: scrum-master
-    spec:
-      restartPolicy: Always
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
-      containers:
-        - name: agent
-          image: reinvention-ai/ih-agents:latest
-          imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
-          ports:
-            - containerPort: 8000
-          env:
-            - name: AGENT_TYPE
-              value: scrum_master
-            - name: UVICORN_LOG_LEVEL
-              value: debug
-          envFrom:
-            - secretRef:
-                name: agent-env
-          resources:
-            requests:
-              cpu: "250m"
-              memory: 512Mi
-            limits:
-              cpu: "2"
-              memory: 4Gi
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: agent-tester
-  namespace: ih-agent
-  labels:
-    app: agent
-    agent-type: tester
-spec:
-  replicas: 20
-  selector:
-    matchLabels:
-      app: agent
-      agent-type: tester
-  template:
-    metadata:
-      labels:
-        app: agent
-        agent-type: tester
-    spec:
-      restartPolicy: Always
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
-      containers:
-        - name: agent
-          image: reinvention-ai/ih-agents:latest
-          imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
-          ports:
-            - containerPort: 8000
-          env:
-            - name: AGENT_TYPE
-              value: tester
-            - name: UVICORN_LOG_LEVEL
-              value: debug
-          envFrom:
-            - secretRef:
-                name: agent-env
-          resources:
-            requests:
-              cpu: "250m"
-              memory: 512Mi
-            limits:
-              cpu: "2"
-              memory: 4Gi
----
-apiVersion: apps/v1
-kind: Deployment
+# ========================
+# UI Developer Agent
+# ========================
+apiVersion: serving.knative.dev/v1
+kind: Service
 metadata:
   name: agent-ui-developer
-  namespace: ih-agent
+  namespace: jegapoc
   labels:
     app: agent
     agent-type: ui-developer
 spec:
-  replicas: 20
-  selector:
-    matchLabels:
-      app: agent
-      agent-type: ui-developer
   template:
     metadata:
       labels:
         app: agent
         agent-type: ui-developer
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "100"
+        autoscaling.knative.dev/target: "10"
     spec:
-      restartPolicy: Always
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
+      containerConcurrency: 10
+      timeoutSeconds: 300
       containers:
-        - name: agent
-          image: reinvention-ai/ih-agents:latest
-          imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+        - image: reinvention-ai/ih-agents:latest
           ports:
             - containerPort: 8000
           env:
             - name: AGENT_TYPE
-              value: ui_developer
+              value: "ui_developer"
             - name: UVICORN_LOG_LEVEL
-              value: debug
+              value: "debug"
           envFrom:
             - secretRef:
                 name: agent-env
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi
+              cpu: "1"
+              memory: "2Gi"
             limits:
               cpu: "2"
-              memory: 4Gi
+              memory: "4Gi"
 ---
-apiVersion: apps/v1
-kind: Deployment
+# ========================
+# Developer Agent
+# ========================
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: agent-developer
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: developer
+spec:
+  template:
+    metadata:
+      labels:
+        app: agent
+        agent-type: developer
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "100"
+        autoscaling.knative.dev/target: "10"
+    spec:
+      containerConcurrency: 10
+      timeoutSeconds: 300
+      containers:
+        - image: reinvention-ai/ih-agents:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: AGENT_TYPE
+              value: "developer"
+            - name: UVICORN_LOG_LEVEL
+              value: "debug"
+          envFrom:
+            - secretRef:
+                name: agent-env
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+---
+# ========================
+# Tester Agent
+# ========================
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: agent-tester
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: tester
+spec:
+  template:
+    metadata:
+      labels:
+        app: agent
+        agent-type: tester
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "100"
+        autoscaling.knative.dev/target: "10"
+    spec:
+      containerConcurrency: 10
+      timeoutSeconds: 300
+      containers:
+        - image: reinvention-ai/ih-agents:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: AGENT_TYPE
+              value: "tester"
+            - name: UVICORN_LOG_LEVEL
+              value: "debug"
+          envFrom:
+            - secretRef:
+                name: agent-env
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+---
+# ========================
+# Business Analyst Agent
+# ========================
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: agent-business-analyst
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: business-analyst
+spec:
+  template:
+    metadata:
+      labels:
+        app: agent
+        agent-type: business-analyst
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "100"
+        autoscaling.knative.dev/target: "10"
+    spec:
+      containerConcurrency: 10
+      timeoutSeconds: 300
+      containers:
+        - image: reinvention-ai/ih-agents:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: AGENT_TYPE
+              value: "business_analyst"
+            - name: UVICORN_LOG_LEVEL
+              value: "debug"
+          envFrom:
+            - secretRef:
+                name: agent-env
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+---
+# ========================
+# Architect Agent
+# ========================
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: agent-architect
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: architect
+spec:
+  template:
+    metadata:
+      labels:
+        app: agent
+        agent-type: architect
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "100"
+        autoscaling.knative.dev/target: "10"
+    spec:
+      containerConcurrency: 10
+      timeoutSeconds: 300
+      containers:
+        - image: reinvention-ai/ih-agents:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: AGENT_TYPE
+              value: "architect"
+            - name: UVICORN_LOG_LEVEL
+              value: "debug"
+          envFrom:
+            - secretRef:
+                name: agent-env
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+---
+# ========================
+# Scrum Master Agent
+# ========================
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: agent-scrum-master
+  namespace: jegapoc
+  labels:
+    app: agent
+    agent-type: scrum-master
+spec:
+  template:
+    metadata:
+      labels:
+        app: agent
+        agent-type: scrum-master
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "100"
+        autoscaling.knative.dev/target: "10"
+    spec:
+      containerConcurrency: 10
+      timeoutSeconds: 300
+      containers:
+        - image: reinvention-ai/ih-agents:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: AGENT_TYPE
+              value: "scrum_master"
+            - name: UVICORN_LOG_LEVEL
+              value: "debug"
+          envFrom:
+            - secretRef:
+                name: agent-env
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+---
+# ========================
+# UX Expert Agent
+# ========================
+apiVersion: serving.knative.dev/v1
+kind: Service
 metadata:
   name: agent-ux-expert
-  namespace: ih-agent
+  namespace: jegapoc
   labels:
     app: agent
     agent-type: ux-expert
 spec:
-  replicas: 20
-  selector:
-    matchLabels:
-      app: agent
-      agent-type: ux-expert
   template:
     metadata:
       labels:
         app: agent
         agent-type: ux-expert
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "100"
+        autoscaling.knative.dev/target: "10"
     spec:
-      restartPolicy: Always
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
+      containerConcurrency: 10
+      timeoutSeconds: 300
       containers:
-        - name: agent
-          image: reinvention-ai/ih-agents:latest
-          imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+        - image: reinvention-ai/ih-agents:latest
           ports:
             - containerPort: 8000
           env:
             - name: AGENT_TYPE
-              value: ux_expert
+              value: "ux_expert"
             - name: UVICORN_LOG_LEVEL
-              value: debug
+              value: "debug"
           envFrom:
             - secretRef:
                 name: agent-env
           resources:
             requests:
-              cpu: "250m"
-              memory: 512Mi
+              cpu: "1"
+              memory: "2Gi"
             limits:
               cpu: "2"
-              memory: 4Gi
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: test-iamrole-agent
-  namespace: ih-agent
-  labels:
-    app: agent
-    agent-type: test-agent
-spec:
-  replicas: 20
-  selector:
-    matchLabels:
-      app: agent
-      agent-type: ux-expert
-  template:
-    metadata:
-      labels:
-        app: agent
-        agent-type: ux-expert
-    spec:
-      restartPolicy: Always
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
-      serviceAccountName: agents-serviceaccount
-      containers:
-        - name: agent
-          image: reinvention-ai/ih-agents:latest
-          imagePullPolicy: IfNotPresent
-          command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
-          ports:
-            - containerPort: 8000
-          env:
-            - name: UVICORN_LOG_LEVEL
-              value: debug
-            - name: AGENT_SKILLS_PATH
-              value: ./skills/agents
-            - name: AWS_REGION
-              value: us-east-1
-            - name: BEDROCK_AUTH_MODE
-              value: role
-            - name: MAX_TOKENS
-              value: "8192"
-            - name: MODEL_ID
-              value: us.anthropic.claude-haiku-4-5-20250929-v1:0
-            - name: OUTPUT_FORMAT
-              value: md
-            - name: BEDROCK_AUTH_MODE
-              value: role
-          resources:
-            requests:
-              cpu: "250m"
-              memory: 512Mi
-            limits:
-              cpu: "2"
-              memory: 4Gi
+              memory: "4Gi"
