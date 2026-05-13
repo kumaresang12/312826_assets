@@ -25,3 +25,5 @@ json-repair==0.59.2
 
 # HTTP client (used by GitLab pusher)
 requests>=2.31.0
+
+gunicorn>=21.2.0
