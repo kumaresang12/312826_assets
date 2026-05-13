@@ -1,0 +1,17 @@
+{
+  "agent_id": "991f5ec6-e8d7-4e32-8dff-5cd522739e89",
+  "agent_name": "Knowledgebase Retriever Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-991f5ec6",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ]
+}
