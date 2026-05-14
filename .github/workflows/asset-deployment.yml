@@ -109,7 +109,6 @@ jobs:
       # This is a temporal workaround that will not be needed in the future
       # environment: ${{ inputs.environment }}
       environment: "demo01"
-
       skip-tests: true
       # ─────────────────────────────────────────────────────────────────────────
       # TEST & LINT CONFIGURATION
