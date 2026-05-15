@@ -20,7 +20,7 @@ from .logger import create_logger
 
 log = create_logger("minio")
 
-ARTIFACT_PREFIX = ""
+ARTIFACT_PREFIX = "artifacts"
 DEFAULT_PRESIGN_TTL_SECONDS = 15 * 60
 
 
