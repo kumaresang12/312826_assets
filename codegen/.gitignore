@@ -1,0 +1,46 @@
+# Python virtual environments
+venv*/
+.venv*/
+env/
+ENV/
+
+# Pip / setuptools build artifacts
+*.egg-info/
+*.egg
+dist/
+build/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Byte-compiled / optimized / DLL files
+*.so
+
+# mypy / pyright / ruff caches
+.mypy_cache/
+.ruff_cache/
+.pyright/
+
+# pytest
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated output (codegen artifacts)
+generated/
+migrated/
+.construct/
