@@ -1,0 +1,15 @@
+# Virtual environment
+venv_builder/
+
+# Python build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Environment variables
+.env
+
+# macOS
+.DS_Store

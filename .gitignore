@@ -1,1 +1,25 @@
+# GitHub prompts and workflows (local only)
 .github/
+
+# Python virtual environments
+venv_*/
+
+# Python build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Environment variables
+**/.env
+
+# Node
+node_modules/
+
+# macOS
+.DS_Store
+
+# Test/scratch files
+pla.json
+build-request.json
