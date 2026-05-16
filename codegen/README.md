@@ -25,11 +25,13 @@ Copy `.env` and fill in the required values:
 | `LITELLM_PROXY_URL` | LiteLLM proxy endpoint |
 | `LITELLM_API_KEY` | LiteLLM API key |
 | `CODEGEN_MODEL` | Model to use (e.g. `sonnet-4-5`) |
+| `DEV_RELOAD` | Set to `1` to enable uvicorn auto-reload (development only) |
 
 ## Run
 
 ```bash
-uvicorn construct_codegen.main:app --host 0.0.0.0 --port 6001 --reload
+python -m construct_codegen.main
 ```
 
+> **Important:** always run from the `codegen/` directory so `load_dotenv()` finds the `.env` file. Running `uvicorn` directly from a parent directory will cause env vars (including `LOG_LEVEL`) to be silently ignored.
 The server will be available at `http://localhost:6001`.

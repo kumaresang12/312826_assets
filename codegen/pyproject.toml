@@ -16,6 +16,9 @@ dependencies = [
   "minio>=7.2",
 ]
 
+[project.scripts]
+start-codegen = "construct_codegen.main:app"
+
 [tool.setuptools.packages.find]
 include = ["construct_codegen*"]
 
