@@ -206,6 +206,10 @@ Then output the internal JSON in a fenced code block — this must come last:
 
 **Match existing code style exactly.** Naming conventions, error handling patterns, import ordering — do not introduce new patterns unless explicitly asked.
 
-**deployMode:** Use `none` unless the request involves running or deploying. Most enhancement changes are `none`.
+**deployMode — default: `run-locally`.** Even enhancements rebuild and re-run under Docker so the testing agent can verify the change against a live container. Override only on explicit user opt-out.
+- `run-locally` (DEFAULT) — user did not explicitly opt out. Builder runs `docker compose build` + `up -d`; tester probes live containers.
+- `deploy` — user mentions deploying to a hosting provider.
+- `build-only` — user explicitly says "just build" or "don't run it".
+- `none` — user explicitly says "code only", "no build", or similar. Do NOT pick `none` merely because the request is small or because the prompt didn't mention building.
 
 **steps[]:** Cover only what is new — dependency installs for new packages, environment variables to set, migrations to run. Skip steps that are unchanged.

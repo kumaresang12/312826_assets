@@ -346,10 +346,12 @@ Then output the internal JSON in a fenced code block — this must come last, af
 
 ## deployMode rules
 
-- `none` — user says migrate-only, or does not mention launching or deploying.
-- `run-locally` — user says launch locally, start the dev server, or get it running.
-- `deploy` — user mentions deploying to a hosting provider (Vercel, Fly, Heroku, AWS, etc.).
-- `build-only` — user only wants to build an artifact, not run or deploy it.
+**Default: `run-locally`.** Every migration, greenfield, or enhancement plan builds and runs the app under Docker so the testing agent can probe a real running container. Only override when the user opts out.
+
+- `run-locally` (DEFAULT) — user did not explicitly opt out of building/running. The builder will `docker compose build` + `up -d` and the tester will exercise the live containers.
+- `deploy` — user mentions deploying to a hosting provider (Vercel, Fly, Heroku, AWS, etc.). Treat the same as `run-locally` for the build/test phases; the deployment-spec then layers the provider on top.
+- `build-only` — user explicitly says "just build" or "don't run it" or similar. Images are built but no container is started; the testing agent skips runtime tests.
+- `none` — user explicitly says "code only", "no build", "migrate only without building", or similar. Use only when there is unambiguous opt-out language. Do NOT pick `none` because the user didn't mention building — the default already covers that.
 
 ## steps[] rules
 

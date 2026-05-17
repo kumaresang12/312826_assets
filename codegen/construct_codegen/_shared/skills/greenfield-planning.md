@@ -216,11 +216,11 @@ All files must have `"sourcePath": ""` and `"action": "convert"` — there is no
 
 ## Rules
 
-**deployMode:**
-- `none` — user wants the code only, no mention of running or deploying.
-- `run-locally` — user says launch locally, start the dev server, or get it running.
-- `deploy` — user mentions deploying to a hosting provider.
-- `build-only` — user only wants to build an artifact.
+**deployMode — default: `run-locally`.** Every greenfield plan builds and runs the app under Docker so the testing agent can exercise a live container. Override only on explicit user opt-out.
+- `run-locally` (DEFAULT) — user did not explicitly opt out. Builder runs `docker compose build` + `up -d`; tester probes the live containers.
+- `deploy` — user mentions deploying to a hosting provider (Vercel, Fly, Heroku, AWS, etc.). Build/test behave as `run-locally`; the deployment-spec adds provider config.
+- `build-only` — user explicitly says "just build" or "don't run it". Images built, no containers started, runtime tests skipped.
+- `none` — user explicitly says "code only", "no build", or similar opt-out. Do NOT pick `none` merely because the prompt didn't mention building — the default already covers that.
 
 **steps[]:** Each step is one specific action starting with an imperative verb. Cover: dependency install, environment variable setup, Docker build, container start, verification.
 
