@@ -22,4 +22,6 @@ if __name__ == "__main__":
         host=host,
         port=port,
         reload=reload,
+        log_level="info",  # uvicorn's own access/error logs
+        access_log=True,
     )

@@ -181,11 +181,18 @@ async def codegen(req: Request, body: CodegenRequest) -> StreamingResponse:
                     )
                 )
                 try:
+                    log.info("awaiting approval decision", codegenId=codegen_id)
                     decision = await approval_future
                 finally:
                     codegen_approvals.pop(codegen_id, None)
 
                 kind = decision.get("decision")
+                log.info(
+                    "approval decision received",
+                    codegenId=codegen_id,
+                    decision=kind,
+                    hasFeedback=bool(decision.get("feedback")),
+                )
                 if kind == "approve":
                     break
                 if kind == "cancel":
@@ -227,6 +234,14 @@ async def codegen(req: Request, body: CodegenRequest) -> StreamingResponse:
             # ── 2. Parallel code generation ───────────────────────────────────
             plan: MigrationPlan = plan_result.plan
             queue_files = list(plan.files)
+            log.info(
+                "parallel codegen starting",
+                codegenId=codegen_id,
+                totalFiles=len(queue_files),
+                concurrency=concurrency,
+                sourceLanguage=plan.sourceLanguage,
+                targetLanguage=plan.targetLanguage,
+            )
             output_files: dict[str, str] = {}
             gen_errors: list[dict[str, str]] = []
             skipped: list[str] = []
@@ -248,10 +263,22 @@ async def codegen(req: Request, body: CodegenRequest) -> StreamingResponse:
                     if (f.action or "convert") == "copy" and f.sourcePath and session:
                         try:
                             content = await session.request_tool("read_file", {"path": f.sourcePath})
-                        except Exception:
+                        except Exception as _copy_err:
+                            log.warn(
+                                "file_generated: copy failed — skipping",
+                                codegenId=codegen_id,
+                                targetPath=f.targetPath,
+                                err=str(_copy_err),
+                            )
                             skipped.append(f.targetPath)
                             continue
                         output_files[f.targetPath] = content
+                        log.info(
+                            "file_generated (copy)",
+                            codegenId=codegen_id,
+                            path=f.targetPath,
+                            bytes=len(content.encode("utf-8")),
+                        )
                         await write_frame(
                             sse_event(
                                 "file_generated",
@@ -271,8 +298,20 @@ async def codegen(req: Request, body: CodegenRequest) -> StreamingResponse:
                             )
                             for g in generated:
                                 if g.targetPath in output_files:
+                                    log.debug(
+                                        "file_generated: duplicate skipped",
+                                        codegenId=codegen_id,
+                                        path=g.targetPath,
+                                    )
                                     continue
                                 output_files[g.targetPath] = g.code
+                                log.info(
+                                    "file_generated",
+                                    codegenId=codegen_id,
+                                    path=g.targetPath,
+                                    bytes=len(g.code.encode("utf-8")),
+                                    totalSoFar=len(output_files),
+                                )
                                 await write_frame(
                                     sse_event(
                                         "file_generated",
@@ -285,12 +324,25 @@ async def codegen(req: Request, body: CodegenRequest) -> StreamingResponse:
                                     )
                                 )
                         except Exception as err:
+                            log.error(
+                                "file_generated: run_code_mode failed",
+                                codegenId=codegen_id,
+                                targetPath=f.targetPath,
+                                err=str(err),
+                            )
                             gen_errors.append({"path": f.targetPath, "error": str(err)})
                             await write_frame(
                                 sse_event("error", {"type": "error", "content": str(err), "path": f.targetPath})
                             )
 
             await asyncio.gather(*(file_worker() for _ in range(concurrency)))
+            log.info(
+                "parallel codegen complete",
+                codegenId=codegen_id,
+                generated=len(output_files),
+                skipped=len(skipped),
+                errors=len(gen_errors),
+            )
 
             if not output_files:
                 # Code generation produced nothing — emit failure and exit.
@@ -317,10 +369,25 @@ async def codegen(req: Request, body: CodegenRequest) -> StreamingResponse:
                         zf.writestr(path, content)
                     for path, content in output_files.items():
                         zf.writestr(path, content)
+                zip_bytes = len(buf.getvalue())
+                log.info(
+                    "artifact zip created",
+                    codegenId=codegen_id,
+                    minioKey=minio_key,
+                    zipBytes=zip_bytes,
+                    specFiles=len(plan_result.spec_files),
+                    codeFiles=len(output_files),
+                )
                 await write_frame(sse_event("status", {"type": "status", "content": "Uploading artifact to MinIO…"}))
                 await asyncio.to_thread(minio_client.ensure_bucket)
                 await asyncio.to_thread(minio_client.upload, minio_key, buf.getvalue())
                 artifact_id = minio_key
+                log.info(
+                    "artifact uploaded to MinIO",
+                    codegenId=codegen_id,
+                    artifactId=artifact_id,
+                    zipBytes=zip_bytes,
+                )
                 await write_frame(sse_event("status", {"type": "status", "content": f"Artifact uploaded: {artifact_id}"}))
             except Exception as err:
                 log.error("artifact upload failed — cannot proceed with fix loop", err=str(err))
@@ -370,8 +437,17 @@ async def codegen(req: Request, body: CodegenRequest) -> StreamingResponse:
 
             try:
                 while True:
+                    log.info("fix loop: waiting for signal", codegenId=codegen_id, artifactId=current_artifact_id)
                     signal = await fix_queue.get()
                     sig_type = signal.get("type")
+                    log.info(
+                        "fix loop: signal received",
+                        codegenId=codegen_id,
+                        sigType=sig_type,
+                        phase=signal.get("phase"),
+                        errorCount=len(signal.get("errors") or []),
+                        hasGuidance=bool(signal.get("guidance")),
+                    )
 
                     if sig_type == "proceed":
                         log.info("fix loop: proceed received — closing session", codegenId=codegen_id)
@@ -495,8 +571,23 @@ async def codegen(req: Request, body: CodegenRequest) -> StreamingResponse:
             raise
         except Exception as err:
             import traceback
-            log.error("codegen error", codegenId=codegen_id, err=str(err), traceback=traceback.format_exc())
-            await write_frame(sse_event("result", {"type": "result", "status": "failure", "error": str(err)}))
+            tb = traceback.format_exc()
+            log.error("codegen error", codegenId=codegen_id, err=str(err), traceback=tb)
+            # Include a concise error + the first relevant traceback line so the
+            # IH (and its logs) show exactly what went wrong without reading server logs.
+            tb_lines = [l.strip() for l in tb.splitlines() if l.strip() and not l.strip().startswith("^")]
+            tb_summary = " | ".join(tb_lines[-4:]) if len(tb_lines) >= 4 else tb.replace("\n", " | ")
+            await write_frame(
+                sse_event(
+                    "result",
+                    {
+                        "type": "result",
+                        "status": "failure",
+                        "error": str(err),
+                        "errorDetail": tb_summary,
+                    },
+                )
+            )
         finally:
             await write_frame(sse_event("stream_end", {"type": "stream_end"}))
             session.abort("codegen complete")
@@ -511,46 +602,94 @@ async def codegen(req: Request, body: CodegenRequest) -> StreamingResponse:
 
     async def stream() -> Any:
         task = asyncio.create_task(worker())
+        frames_sent = 0
         try:
             while True:
                 if await req.is_disconnected():
+                    log.info(
+                        "SSE stream: client disconnected",
+                        codegenId=codegen_id,
+                        framesSent=frames_sent,
+                    )
                     task.cancel()
                     session.abort("client disconnected")
                     break
                 try:
                     frame = await asyncio.wait_for(queue.get(), timeout=15)
                 except asyncio.TimeoutError:
+                    log.debug("SSE stream: keep-alive ping", codegenId=codegen_id, framesSent=frames_sent)
                     yield ": keep-alive\n\n"
                     continue
                 if frame is None:
+                    log.info(
+                        "SSE stream: sentinel received — stream closed",
+                        codegenId=codegen_id,
+                        framesSent=frames_sent,
+                    )
                     break
+                frames_sent += 1
+                # Log the event type from the frame for traceability
+                _etype = ""
+                for _line in frame.splitlines():
+                    if _line.startswith("event: "):
+                        _etype = _line[7:]
+                        break
+                log.debug(
+                    "SSE stream: yielding frame",
+                    codegenId=codegen_id,
+                    event=_etype,
+                    frameNo=frames_sent,
+                    bytes=len(frame.encode()),
+                )
                 yield frame
         finally:
             if not task.done():
+                log.info("SSE stream: cancelling worker task", codegenId=codegen_id)
                 task.cancel()
             try:
                 await task
             except (asyncio.CancelledError, Exception):
                 pass
+            log.info("SSE stream: generator exited", codegenId=codegen_id, framesSent=frames_sent)
 
     return StreamingResponse(stream(), headers=SSE_HEADERS, media_type="text/event-stream")
 
 
 @router.post("/codegen/{codegen_id}/approve", status_code=204, dependencies=[Depends(require_api_key)])
 async def codegen_approve(codegen_id: str = Path(...), body: ApproveBody = ...) -> None:
+    log.info(
+        "approve endpoint called",
+        codegenId=codegen_id,
+        decision=body.decision,
+        hasFeedback=bool(body.feedback),
+        futurePresent=codegen_id in codegen_approvals,
+    )
     fut = codegen_approvals.get(codegen_id)
     if fut is None or fut.done():
+        log.warn("approve: future not found or already resolved", codegenId=codegen_id)
         raise HTTPException(status_code=404, detail="Codegen not found or already resolved")
     fut.set_result({"decision": body.decision, "feedback": body.feedback})
+    log.info("approve: future resolved", codegenId=codegen_id, decision=body.decision)
 
 
 @router.post("/codegen/{codegen_id}/fix-signal", status_code=204, dependencies=[Depends(require_api_key)])
 async def codegen_fix_signal(codegen_id: str = Path(...), body: FixSignalBody = ...) -> None:
     """Journey orchestrator drives the fix loop: send 'fix' with errors or 'proceed' when done."""
+    log.info(
+        "fix-signal endpoint called",
+        codegenId=codegen_id,
+        sigType=body.type,
+        phase=body.phase,
+        errorCount=len(body.errors or []),
+        hasGuidance=bool(body.guidance),
+        gateOpen=codegen_id in codegen_fix_gates,
+    )
     gate = codegen_fix_gates.get(codegen_id)
     if gate is None:
+        log.warn("fix-signal: no gate found", codegenId=codegen_id, knownIds=list(codegen_fix_gates.keys()))
         raise HTTPException(status_code=404, detail="Codegen is not in fix-loop mode or not found")
     await gate.put(body.model_dump())
+    log.info("fix-signal: queued successfully", codegenId=codegen_id, sigType=body.type)
 
 
 @router.post("/sessions/{session_id}/tool-response", status_code=204, dependencies=[Depends(require_api_key)])

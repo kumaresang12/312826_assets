@@ -14,11 +14,11 @@ logging.addLevelName(5, "TRACE")
 
 
 def _get_level() -> int:
-    return _LEVELS.get(os.environ.get("LOG_LEVEL", "info").lower(), 20)
+    return _LEVELS.get(os.environ.get("LOG_LEVEL", "info").strip().lower(), 20)
 
 
 def _get_json() -> bool:
-    return os.environ.get("LOG_JSON") == "1"
+    return os.environ.get("LOG_JSON", "").strip() == "1"
 
 
 def _get_ns_filter() -> list[str]:
