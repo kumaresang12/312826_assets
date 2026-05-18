@@ -1,8 +1,10 @@
 """Builder agent: drives docker/build commands on the client via run_command RPC.
 
 System prompt comes from skills/building.md. The agent has read_file,
-list_directory, write_file, run_command. It loops until it stops calling tools
-(success) or hits the round budget (failure).
+list_directory, run_command. It loops until it stops calling tools
+(success) or hits the round budget (failure). The agent does NOT have
+write_file — codegen owns all file authorship; the builder only reads and
+executes.
 
 Returns (succeeded: bool, cmd_outputs: list[dict]) so the route can include
 structured build-error information in the result SSE event, which the journey
@@ -17,7 +19,7 @@ import time
 from pathlib import Path as FsPath
 from typing import Any, Awaitable, Callable
 
-from .types import MigrationPlan
+from construct_codegen.types import MigrationPlan
 from ._shared.llm_loop import extract_tool_calls, handle_tool_calls, one_round
 from ._shared.logger import create_logger
 from ._shared.session import RemoteSession
@@ -29,6 +31,31 @@ log = create_logger("agent:build")
 MAX_ROUNDS = 25
 RUN_COMMAND_TIMEOUT_MS = 10 * 60 * 1000
 MODEL = os.environ.get("BUILDER_MODEL", "claude-sonnet-4-6")
+
+# Deploy modes where the agent MUST execute docker-compose build (and start +
+# verify for run-locally/deploy) before claiming success. "none" is the only
+# mode where reading files and exiting is a legitimate "I'm done".
+REQUIRES_BUILD = {"build-only", "run-locally", "deploy"}
+
+# Per-mode minimum docker-compose stages that must appear in cmd_outputs
+# before the agent can claim success. Exploration commands (find, ls, dir,
+# read_file equivalents) do NOT satisfy these — only the named build/start
+# stages count, as detected by detect_build_stage.
+_REQUIRED_STAGES: dict[str, set[str]] = {
+    "build-only": {"production-stage-build"},
+    "run-locally": {"production-stage-build", "start-containers"},
+    "deploy": {"production-stage-build", "start-containers"},
+}
+
+
+def _missing_required_stages(deploy_mode: str, cmd_outputs: list[dict[str, str]]) -> set[str]:
+    """Return the set of required stages that did NOT run for this deploy mode."""
+    required = _REQUIRED_STAGES.get(deploy_mode, set())
+    if not required:
+        return set()
+    ran = {detect_build_stage(c.get("command", "")) for c in cmd_outputs}
+    ran.discard(None)
+    return required - ran
 
 OnUpdate = Callable[[str, dict[str, Any]], Awaitable[None]]
 
@@ -109,7 +136,7 @@ async def run_builder_agent(
     if server_side:
         await on_update("status", {"content": f"Running build server-side in {artifact_dir}"})
     else:
-        await on_update("status", {"content": "⚠️ Make sure the Docker daemon is running before this step. On Linux: `sudo systemctl start docker`. On macOS with Colima: `colima start`."})
+        await on_update("status", {"content": "⚠️ Make sure Docker Desktop is running before this step."})
 
     system_prompt = substitute_paths(
         load_skill("building.md"),
@@ -128,7 +155,7 @@ async def run_builder_agent(
         msg_parts.append("The output files have been written to disk. Build and start the application now.")
 
     messages: list[dict[str, Any]] = [{"role": "user", "content": "\n".join(msg_parts)}]
-    tools = to_openai_tools(["read_file", "list_directory", "write_file", "run_command"])
+    tools = to_openai_tools(["read_file", "list_directory", "run_command"])
     opts = RemoteExecuteOptions(
         allow_run_command=session.allow_run_command,
         flush_writes_immediately=True,
@@ -175,18 +202,6 @@ async def run_builder_agent(
         except OSError as exc:
             return f'Error: could not list "{path}": {exc}'
 
-    async def intercept_write(call: ToolCall) -> str:
-        path = str(call.input.get("path", ""))
-        content = call.input.get("content", "")
-        if not path:
-            return 'Error: write_file requires a "path" parameter.'
-        clean = _clean(path)
-        target = FsPath(artifact_dir) / clean  # type: ignore[arg-type]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
-        session.read_cache[path] = content
-        return f"Written: {path}"
-
     async def intercept_run_command(call: ToolCall) -> str:
         cmd = str(call.input.get("command", ""))
         # COMPOSE_PROJECT_NAME pins the Docker Compose project to the artifact
@@ -205,7 +220,6 @@ async def run_builder_agent(
         {
             "read_file": intercept_read_file,
             "list_directory": intercept_list_directory,
-            "write_file": intercept_write,
             "run_command": intercept_run_command,
         }
         if server_side
@@ -223,6 +237,7 @@ async def run_builder_agent(
 
     succeeded = False
     cmd_outputs: list[dict[str, str]] = []
+    nudged = False
 
     try:
         for rnd in range(MAX_ROUNDS):
@@ -247,6 +262,57 @@ async def run_builder_agent(
             messages.append(message)
 
             if not tool_calls:
+                # Guard: for deploy modes that require Docker work, the agent
+                # must have actually run the named build/start stages. Generic
+                # exploration commands (find/ls/dir) do NOT count. Nudge once
+                # with the specific missing stages; if it still won't comply,
+                # hard-fail so the orchestrator can surface the failure.
+                missing = _missing_required_stages(plan.deployMode, cmd_outputs)
+                if missing and not nudged:
+                    nudged = True
+                    log.warn(
+                        "builder: early-exit nudge",
+                        round=rnd,
+                        deployMode=plan.deployMode,
+                        missingStages=sorted(missing),
+                    )
+                    stage_cmds = {
+                        "production-stage-build": (
+                            "docker compose -f <compose> build  AND  "
+                            "docker compose -f <compose> --profile test build"
+                        ),
+                        "start-containers": "docker compose -f <compose> up -d",
+                    }
+                    missing_lines = "\n".join(
+                        f"- {s}: {stage_cmds.get(s, s)}" for s in sorted(missing)
+                    )
+                    messages.append({
+                        "role": "user",
+                        "content": (
+                            f"You exited without completing the required work for "
+                            f"deployMode={plan.deployMode}. Exploration commands like "
+                            f"`find`, `ls`, or `dir` do NOT count as the build. You "
+                            f"still need to run:\n{missing_lines}\n\n"
+                            f"Run those commands now against {{TARGET_PREFIX}}docker-compose.yml. "
+                            f"Do not exit again until they have succeeded."
+                        ),
+                    })
+                    continue
+                if missing:
+                    log.error(
+                        "builder declared success without required stages",
+                        round=rnd,
+                        deployMode=plan.deployMode,
+                        missingStages=sorted(missing),
+                    )
+                    return (False, [{
+                        "command": "",
+                        "output": (
+                            f"Builder exited without executing the required docker "
+                            f"compose stages for deployMode={plan.deployMode}. "
+                            f"Missing: {sorted(missing)}. cmd_outputs={cmd_outputs}"
+                        ),
+                    }])
                 succeeded = True
                 log.info("builder complete", round=rnd, succeeded=True)
                 return (True, [])

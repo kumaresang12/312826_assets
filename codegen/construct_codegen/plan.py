@@ -21,6 +21,27 @@ from .types import MigrationPlan, TaskMode
 
 log = create_logger("agent:codegen:plan")
 
+
+def _safe_json_parse(raw: str) -> Any:
+    """Parse JSON tolerantly: try standard json.loads first, then ast.literal_eval
+    as a fallback for LLM responses that use single-quoted keys/values."""
+    import ast
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as first_err:
+        try:
+            result = ast.literal_eval(raw)
+            if isinstance(result, dict):
+                log.warn(
+                    "plan: JSON had single quotes — parsed via ast.literal_eval",
+                    preview=raw[:120],
+                )
+                # Round-trip through json to normalise to proper JSON types.
+                return json.loads(json.dumps(result))
+        except Exception:
+            pass
+        raise first_err
+
 PLAN_MAX_TOOL_ROUNDS = 15
 PLAN_FORCE_PLAN_ROUND = 12
 PLAN_MAX_TOOLS_PER_ROUND = 5
@@ -280,7 +301,7 @@ async def run_plan_mode(
                 )})
                 continue
             try:
-                plan = MigrationPlan.model_validate(json.loads(plan_json))
+                plan = MigrationPlan.model_validate(_safe_json_parse(plan_json))
             except Exception as parse_err:
                 log.error("plan: JSON parse/validation failed", round=rnd, err=str(parse_err), rawJson=plan_json[:500])
                 raise RuntimeError(f"Plan JSON failed validation: {parse_err}") from parse_err
@@ -326,7 +347,11 @@ async def run_plan_mode(
                 "Do not repeat the summary."
             )})
             continue
-        plan = MigrationPlan.model_validate(json.loads(plan_json))
+        try:
+            plan = MigrationPlan.model_validate(_safe_json_parse(plan_json))
+        except Exception as parse_err:
+            log.error("plan: JSON parse/validation failed (non-stop finish)", round=rnd, err=str(parse_err), rawJson=plan_json[:500])
+            raise RuntimeError(f"Plan JSON failed validation: {parse_err}") from parse_err
         mode_paths = paths_for(plan_mode)
         plan.outputDir = mode_paths["output_dir"]
         plan.targetPrefix = mode_paths["target_prefix"]
