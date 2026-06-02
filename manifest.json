@@ -11,6 +11,7 @@
     "server.py",
     "requirements.txt",
     "Dockerfile",
-    ".env.example"
+    ".env.example",
+    "em_tool.py"
   ]
 }
