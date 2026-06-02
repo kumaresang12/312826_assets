@@ -1,0 +1,35 @@
+{
+  "build_id": "build-http-da587fda",
+  "agent_id": "da587fda-1fd7-4c81-bb38-fd67ae67f766",
+  "agent_name": "Servicenow agent1",
+  "display_name": "Servicenow agent1",
+  "description": "Servicenow agent1",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 38665,
+  "created_at": "2026-06-02T09:25:48.542589+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://uat01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "17906c1d-867e-4707-9c4c-1df788ff9c75"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
