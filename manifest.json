@@ -1,0 +1,16 @@
+{
+  "agent_id": "0916745b-fd59-40b2-9fd3-ccfea1e504e0",
+  "agent_name": "Servicenow agent",
+  "protocol": "a2a",
+  "build_id": "a2a-0916745b",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ]
+}
