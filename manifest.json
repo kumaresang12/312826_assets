@@ -1,0 +1,35 @@
+{
+  "build_id": "build-http-1e954788",
+  "agent_id": "1e954788-31fb-4285-af41-f791cd2a0aa3",
+  "agent_name": "AssistPro AI",
+  "display_name": "AssistPro AI",
+  "description": "AssistPro AI is a virtual customer support agent designed to help customers quickly resolve issues, answer questions, guide users through products/services, and improve customer satisfaction. The agent provides 24/7 support through chat, email, or website integration.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 35771,
+  "created_at": "2026-06-03T01:56:04.593152+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://demo01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "36c42a23-261d-4024-85f7-82c1e162eee3"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
