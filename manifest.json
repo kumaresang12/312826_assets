@@ -1,0 +1,23 @@
+{
+  "build_id": "build-http-4689acf4",
+  "agent_id": "4689acf4-4b2c-4f3c-ae89-7df4c3a2ba3e",
+  "agent_name": "proposal reviewer agent",
+  "display_name": "proposal reviewer agent",
+  "description": "Reviews RFP responses on behalf of Client Account Leads, evaluating draft proposals for completeness, compliance with RFP requirements, clarity of value proposition, and overall quality. Surfaces gaps, flags areas of concern, and provides structured feedback to strengthen the proposal before submission.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 36817,
+  "created_at": "2026-06-04T07:07:58.581537+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
