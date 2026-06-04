@@ -1,4 +1,4 @@
-"""LangGraph Agent - test"""
+"""LangGraph Agent - Research agent"""
 import os
 from pathlib import Path
 from typing import TypedDict, Annotated, Sequence
