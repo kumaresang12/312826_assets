@@ -1,0 +1,16 @@
+{
+  "agent_id": "e9e1f10a-cbe4-416f-ba41-f7b00e51d152",
+  "agent_name": "Latest News",
+  "protocol": "a2a",
+  "build_id": "a2a-e9e1f10a",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ]
+}
