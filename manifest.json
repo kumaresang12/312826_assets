@@ -1,0 +1,35 @@
+{
+  "build_id": "build-http-973fea0b",
+  "agent_id": "973fea0b-c23f-40d2-9f0c-3d8262aa0098",
+  "agent_name": "HR Agent",
+  "display_name": "HR Agent",
+  "description": "you are HR agenrt which will answer",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 60675,
+  "created_at": "2026-06-05T09:08:10.399366+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://uat01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "2d7217d2-a9fc-4c34-814d-4536913098cd"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
