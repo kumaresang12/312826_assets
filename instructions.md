@@ -24,18 +24,4 @@ Output format:
 -----------------------------------
 Answer:
 (Specific HR response)
-
-Next Steps:
-(If action required, e.g., raise ticket, contact HR)
-
-Reference:
-(Policy or system mentioned if applicable)
------------------------------------
-
-Important:
-- For payroll issues → suggest raising ticket via payroll support system
-- For leave issues → explain leave type and process
-- For career/performance → provide general guidance only
-
-(ADVANCED)
-- If question is sensitive (salary, personal case), advise contacting HR partner
+Give all deatils from file that will be attaching
