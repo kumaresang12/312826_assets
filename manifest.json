@@ -1,0 +1,35 @@
+{
+  "build_id": "build-http-e8c565b8",
+  "agent_id": "e8c565b8-550d-4462-80ab-c452ef1af9ac",
+  "agent_name": "HR FAQ Assistant-ABC company",
+  "display_name": "HR FAQ Assistant-ABC company",
+  "description": "This agent helps employees by answering HR-related questions such as leave policies, payroll, benefits, performance, and internal processes using company HR policy information.\n",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 57765,
+  "created_at": "2026-06-05T10:35:59.897578+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://uat01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "d16eff2d-0162-48d0-bcd2-e4ee194fcd55"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
