@@ -1,0 +1,53 @@
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+
+from src.database import init_store
+from src.models import ENTITY_KEYS
+from src.services.core import seed_data
+from src.routes import api
+
+STATIC_DIR = Path(__file__).parent.parent / "static"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_store(ENTITY_KEYS)
+    seed_data()
+    yield
+
+
+app = FastAPI(
+    title="Reinvention.AI Worklist API",
+    description="API for managing worklist tasks, projects, clients, and related platform features",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# 1. API routes FIRST
+app.include_router(api.router, prefix="/api/v1")
+
+
+# 2. Static assets mount AFTER API routes
+if STATIC_DIR.exists() and (STATIC_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(STATIC_DIR / "assets")), name="assets")
+
+
+# 3. SPA catch-all MUST be LAST
+@app.get("/{full_path:path}")
+async def spa_fallback(full_path: str):
+    index = STATIC_DIR / "index.html"
+    if index.exists():
+        return FileResponse(str(index))
+    return {"detail": "Frontend not built"}
