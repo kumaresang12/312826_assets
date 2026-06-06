@@ -1,28 +1,93 @@
-# 312826_riai-assets
+# Reinvention.AI Worklist API
 
-This repository is part of the ReInvention.AI platform.
+API for managing worklist tasks, projects, clients, and related platform features.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Tasks Management**: View, filter, and update tasks assigned to users
+- **Projects**: Create, update, and manage projects with favorites support
+- **Clients**: Browse and view client information
+- **Dashboard**: Summary statistics and recent activity feed
+- **Marketplace**: Browse AI starters, templates, tools, and accelerators
+- **Chats**: Create and manage chat sessions
+- **Favorites**: Track favorite projects and marketplace items
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the server
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+```bash
+# Build the image
+docker build -t worklist-api .
+
+# Run the container
+docker run -p 8000:8000 worklist-api
+```
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Tasks
+- `GET /api/v1/tasks` - List tasks with filtering and pagination
+- `GET /api/v1/tasks/grouped` - Get tasks grouped by client/project
+- `GET /api/v1/tasks/filters` - Get available filter options
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PATCH /api/v1/tasks/{task_id}` - Update task status
+
+### Clients
+- `GET /api/v1/clients` - List clients
+- `GET /api/v1/clients/{client_id}` - Get client details
+
+### Projects
+- `GET /api/v1/projects` - List projects
+- `POST /api/v1/projects` - Create project
+- `GET /api/v1/projects/{project_id}` - Get project details
+- `PUT /api/v1/projects/{project_id}` - Update project
+- `DELETE /api/v1/projects/{project_id}` - Delete project
+- `POST /api/v1/projects/{project_id}/favorite` - Add to favorites
+- `DELETE /api/v1/projects/{project_id}/favorite` - Remove from favorites
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get dashboard statistics
+- `GET /api/v1/dashboard/recent-activity` - Get recent activity
+
+### Marketplace
+- `GET /api/v1/marketplace/items` - List marketplace items
+- `GET /api/v1/marketplace/items/{item_id}` - Get item details
+
+### Favorites
+- `GET /api/v1/favorites` - List all favorites
+
+### Chats
+- `GET /api/v1/chats` - List chats
+- `POST /api/v1/chats` - Create chat
+- `GET /api/v1/chats/{chat_id}` - Get chat details
+- `DELETE /api/v1/chats/{chat_id}` - Delete chat
+- `POST /api/v1/chats/{chat_id}/archive` - Archive chat
+
+### User
+- `GET /api/v1/user/profile` - Get user profile
+
+## Data Storage
+
+This application uses in-memory storage. Data is seeded on startup with sample records and will be reset when the server restarts.
