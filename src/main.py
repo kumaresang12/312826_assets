@@ -1,0 +1,55 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+
+from src.database import init_store
+from src.models import ENTITY_KEYS
+from src.routes import api
+from src.services.core import seed_data
+
+STATIC_DIR = Path(__file__).parent.parent / "static"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_store(ENTITY_KEYS)
+    seed_data()
+    yield
+
+
+app = FastAPI(
+    title="Worklist Platform API",
+    description="API for managing worklist tasks, projects, marketplace items, and favorites",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# 1. API routes FIRST
+app.include_router(api.router, prefix="/api/v1")
+
+
+# 2. Static assets mount AFTER API routes
+if STATIC_DIR.exists():
+    if (STATIC_DIR / "assets").exists():
+        app.mount("/assets", StaticFiles(directory=str(STATIC_DIR / "assets")), name="assets")
+    if (STATIC_DIR / "icons").exists():
+        app.mount("/icons", StaticFiles(directory=str(STATIC_DIR / "icons")), name="icons")
+
+
+# 3. SPA catch-all MUST be LAST — catches all non-API routes for React Router
+@app.get("/{full_path:path}")
+async def spa_fallback(full_path: str):
+    index = STATIC_DIR / "index.html"
+    return FileResponse(str(index)) if index.exists() else {"detail": "Frontend not built"}
