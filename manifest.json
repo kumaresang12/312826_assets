@@ -1,0 +1,16 @@
+{
+  "agent_id": "822f8f7b-22dc-468c-afcf-a1e430370ff0",
+  "agent_name": "wsd",
+  "protocol": "a2a",
+  "build_id": "a2a-822f8f7b",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example"
+  ]
+}
