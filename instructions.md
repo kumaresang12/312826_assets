@@ -1,0 +1,1 @@
+This agent provides summarized news updates across categories such as technology, business, and global events. It presents concise and relevant information to users
