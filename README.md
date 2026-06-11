@@ -1,28 +1,43 @@
-# 312826_riai-assets
+# Reinvention.AI Worklist API
 
-This repository is part of the ReInvention.AI platform.
+FastAPI backend implementing the Reinvention.AI Worklist OpenAPI contract using in-memory dict storage.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Worklist** — flat and grouped views of tasks with multi-value filters, search, sort, and pagination
+- **Projects / Clients / Steps** — full CRUD with soft-delete on projects and cascading validity rules
+- **Dashboard summary** — aggregated counts of tasks by status, client, project, and type
+- **Marketplace** — list & detail of reusable AI assets
+- **Favorites** — add/remove favorites for projects, marketplace items, and tasks
+- **Notifications** — list, unread filter, mark as read
+- **Global search** — across tasks, projects, clients
+- **User preferences** — theme + results-per-page
+- **Chats** — recent AI chat list with create/delete
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+pip install -r requirements.txt
+python app.py
+```
 
-## Continuous Integration (CI) Pipeline
+Then visit:
+- API docs: http://localhost:8000/docs
+- Health: http://localhost:8000/api/v1/health
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+### Docker
+
+```bash
+docker build -t worklist-api .
+docker run -p 8000:8000 worklist-api
+```
+
+## API Base
+
+All endpoints are mounted under `/api/v1`. Set `APP_BASE_PATH` in `.env` to add a prefix (e.g. `/worklist` → `/worklist/api/v1/...`).
+
+## Storage
+
+In-memory Python dict — data resets on restart. Sample data is auto-seeded at startup.
