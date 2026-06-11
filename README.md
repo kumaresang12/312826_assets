@@ -1,28 +1,40 @@
-# 312826_riai-assets
+# Reinvention.AI Worklist API
 
-This repository is part of the ReInvention.AI platform.
+FastAPI backend for the My Worklist consolidated task view, with supporting endpoints for Dashboard, Marketplace, Projects, Favorites, Notifications, and Chats. Uses an in-memory dictionary for storage (no database required).
 
----
+## Run locally
 
-### Principles for each of these repositories:
+```bash
+pip install -r requirements.txt
+python app.py
+```
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+API available at: `http://localhost:8000/api/v1`
 
-## Development Guidelines
+## Run with Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+docker build -t worklist-api .
+docker run -p 8000:8000 worklist-api
+```
 
-## Continuous Integration (CI) Pipeline
+## Endpoints
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+- `GET /api/v1/health`
+- `GET /api/v1/clients`
+- `GET|POST /api/v1/projects`
+- `GET|PUT|DELETE /api/v1/projects/{project_id}`
+- `GET /api/v1/worklist/tasks` (search, multi-value filters, sort, view=flat|grouped, pagination)
+- `GET /api/v1/worklist/tasks/{task_id}`
+- `PATCH /api/v1/worklist/tasks/{task_id}/status`
+- `GET /api/v1/worklist/summary`
+- `GET /api/v1/marketplace/items`
+- `GET /api/v1/marketplace/items/{item_id}`
+- `GET|POST /api/v1/favorites`
+- `DELETE /api/v1/favorites/{favorite_id}`
+- `GET /api/v1/notifications`
+- `PATCH /api/v1/notifications/{notification_id}/read`
+- `GET|POST /api/v1/chats`
+- `DELETE /api/v1/chats/{chat_id}`
+
+Interactive docs: `http://localhost:8000/docs`
