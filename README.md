@@ -1,28 +1,106 @@
-# 312826_riai-assets
+# Worklist Platform API
 
-This repository is part of the ReInvention.AI platform.
+API for managing worklist tasks, projects, clients, and related platform features.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Tasks Management**: Create, view, update, and filter worklist tasks
+- **Projects**: Manage projects with client associations
+- **Clients**: Full CRUD operations for client management
+- **Dashboard**: Statistics and recent activity tracking
+- **Marketplace**: Browse AI starters, templates, tools, and integrations
+- **Favorites**: Save and manage favorite items
+- **Chats**: AI-powered chat sessions with message history
+- **User Profile**: View current user information
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+4. View API documentation at `http://localhost:8000/docs`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t worklist-platform .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 worklist-platform
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check API health status
+
+### Tasks
+- `GET /api/v1/tasks` - List all tasks with filtering and pagination
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PATCH /api/v1/tasks/{task_id}` - Update task status
+- `GET /api/v1/tasks/grouped` - Get tasks grouped by client/project
+- `GET /api/v1/tasks/filters` - Get available filter options
+
+### Clients
+- `GET /api/v1/clients` - List all clients
+- `POST /api/v1/clients` - Create a new client
+- `GET /api/v1/clients/{client_id}` - Get client details
+- `PUT /api/v1/clients/{client_id}` - Update client
+- `DELETE /api/v1/clients/{client_id}` - Delete client
+
+### Projects
+- `GET /api/v1/projects` - List all projects
+- `POST /api/v1/projects` - Create a new project
+- `GET /api/v1/projects/{project_id}` - Get project details
+- `PUT /api/v1/projects/{project_id}` - Update project
+- `DELETE /api/v1/projects/{project_id}` - Delete project
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+- `GET /api/v1/dashboard/recent-activity` - Get recent activity
+
+### Marketplace
+- `GET /api/v1/marketplace/items` - List marketplace items
+- `GET /api/v1/marketplace/items/{item_id}` - Get item details
+
+### Favorites
+- `GET /api/v1/favorites` - List user favorites
+- `POST /api/v1/favorites` - Add to favorites
+- `DELETE /api/v1/favorites/{favorite_id}` - Remove from favorites
+
+### Chats
+- `GET /api/v1/chats` - List chat sessions
+- `POST /api/v1/chats` - Create new chat
+- `GET /api/v1/chats/{chat_id}` - Get chat with messages
+- `PUT /api/v1/chats/{chat_id}` - Update chat
+- `DELETE /api/v1/chats/{chat_id}` - Delete chat
+- `PATCH /api/v1/chats/{chat_id}/archive` - Archive/unarchive chat
+- `POST /api/v1/chats/{chat_id}/messages` - Send message
+
+### User
+- `GET /api/v1/user/profile` - Get current user profile
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for the application (default: empty)
+
+## Technology Stack
+
+- **Framework**: FastAPI
+- **Server**: Uvicorn
+- **Validation**: Pydantic v2
+- **Storage**: In-memory (for demo purposes)
