@@ -1,0 +1,22 @@
+# Collection keys used in the in-memory store — one per entity
+ENTITY_KEYS: list[str] = [
+    "students",
+    "documents",
+    "programs",
+    "batches",
+    "courses",
+    "instructors",
+    "schedules",
+    "attendance_sessions",
+    "attendance_records",
+    "leave_requests",
+    "departments",
+    "rooms",
+    "reports",
+    "alerts",
+    "notifications",
+    "enrollments",
+    "users",
+    "system_settings",
+    "audit_logs",
+]
