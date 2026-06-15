@@ -1,28 +1,84 @@
-# 312826_riai-assets
+# Student Attendance Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing student records, attendance tracking, and reporting with 100% accuracy validation.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Student Management**: Create, read, update, and delete student records
+- **Class Management**: Manage classes/sections with capacity tracking
+- **Attendance Tracking**: Record individual or bulk attendance with validation
+- **Reporting**: Dashboard statistics, attendance summaries, and student reports
+- **Export**: CSV export for students and attendance data
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+4. API documentation at `http://localhost:8000/docs`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t student-attendance-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 student-attendance-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Students
+- `GET /api/v1/students` - List students with filtering and pagination
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{id}` - Get student by ID
+- `PUT /api/v1/students/{id}` - Update a student
+- `DELETE /api/v1/students/{id}` - Soft delete a student
+- `GET /api/v1/students/export` - Export students to CSV
+
+### Classes
+- `GET /api/v1/classes` - List classes with filtering
+- `POST /api/v1/classes` - Create a new class
+- `GET /api/v1/classes/{id}` - Get class by ID
+- `PUT /api/v1/classes/{id}` - Update a class
+- `DELETE /api/v1/classes/{id}` - Archive a class
+- `GET /api/v1/classes/{id}/students` - List students in a class
+
+### Attendance
+- `GET /api/v1/attendance` - List attendance records
+- `POST /api/v1/attendance` - Create attendance record
+- `GET /api/v1/attendance/{id}` - Get attendance by ID
+- `PUT /api/v1/attendance/{id}` - Update attendance (with optimistic locking)
+- `DELETE /api/v1/attendance/{id}` - Delete attendance record
+- `POST /api/v1/attendance/bulk` - Bulk create attendance (100% coverage required)
+- `POST /api/v1/attendance/validate` - Validate attendance before submission
+
+### Reports
+- `GET /api/v1/reports/dashboard` - Dashboard statistics
+- `GET /api/v1/reports/attendance-summary` - Attendance summary report
+- `GET /api/v1/reports/attendance-summary/export` - Export summary to CSV
+- `GET /api/v1/reports/student/{id}` - Individual student report
+
+## Data Persistence
+
+This API uses an in-memory store. Data persists for the lifetime of the process but is lost on restart. Sample data is seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path prefix for all routes (optional)
