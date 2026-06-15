@@ -1,28 +1,132 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration progress, waves, components, quality gates, and team performance.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Dashboard**: Get migration progress summary with key metrics
+- **Waves**: Manage migration waves (6 phases)
+- **Components**: Track individual component migration status
+- **Quality Gates**: Enforce quality standards per wave
+- **Team Members**: Manage team and track proficiency
+- **Defects**: Track bugs and issues during migration
+- **Performance Metrics**: Monitor bundle size, FCP, TTI, etc.
+- **Test Results**: Track test suite execution results
+- **Rollbacks**: Document rollback events
+- **Budget Allocations**: Track spending across categories
+- **Escalations**: Manage issues requiring attention
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the server
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+```bash
+# Build the image
+docker build -t migration-tracker-api .
+
+# Run the container
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Migration metrics overview
+
+### Waves
+- `GET /api/v1/waves` - List all waves
+- `POST /api/v1/waves` - Create a wave
+- `GET /api/v1/waves/{id}` - Get wave details
+- `PUT /api/v1/waves/{id}` - Update a wave
+- `DELETE /api/v1/waves/{id}` - Delete a wave
+
+### Components
+- `GET /api/v1/components` - List components (with filters)
+- `POST /api/v1/components` - Create a component
+- `GET /api/v1/components/{id}` - Get component details
+- `PUT /api/v1/components/{id}` - Update a component
+- `DELETE /api/v1/components/{id}` - Delete a component
+
+### Quality Gates
+- `GET /api/v1/quality-gates` - List quality gates
+- `POST /api/v1/quality-gates` - Create a quality gate
+- `GET /api/v1/quality-gates/{id}` - Get quality gate details
+- `PUT /api/v1/quality-gates/{id}` - Update a quality gate
+- `DELETE /api/v1/quality-gates/{id}` - Delete a quality gate
+
+### Team Members
+- `GET /api/v1/team-members` - List team members
+- `POST /api/v1/team-members` - Create a team member
+- `GET /api/v1/team-members/{id}` - Get team member details
+- `PUT /api/v1/team-members/{id}` - Update a team member
+- `DELETE /api/v1/team-members/{id}` - Deactivate a team member
+
+### Defects
+- `GET /api/v1/defects` - List defects
+- `POST /api/v1/defects` - Create a defect
+- `GET /api/v1/defects/{id}` - Get defect details
+- `PUT /api/v1/defects/{id}` - Update a defect
+- `DELETE /api/v1/defects/{id}` - Delete a defect
+
+### Performance Metrics
+- `GET /api/v1/performance-metrics` - List metrics
+- `POST /api/v1/performance-metrics` - Record a metric
+- `GET /api/v1/performance-metrics/{id}` - Get metric details
+- `DELETE /api/v1/performance-metrics/{id}` - Delete a metric
+
+### Test Results
+- `GET /api/v1/test-results` - List test results
+- `POST /api/v1/test-results` - Record test results
+- `GET /api/v1/test-results/{id}` - Get test result details
+- `DELETE /api/v1/test-results/{id}` - Delete test results
+
+### Rollbacks
+- `GET /api/v1/rollbacks` - List rollbacks
+- `POST /api/v1/rollbacks` - Initiate a rollback
+- `GET /api/v1/rollbacks/{id}` - Get rollback details
+- `PUT /api/v1/rollbacks/{id}` - Update rollback status
+
+### Budget Allocations
+- `GET /api/v1/budget-allocations` - List allocations
+- `POST /api/v1/budget-allocations` - Create an allocation
+- `GET /api/v1/budget-allocations/{id}` - Get allocation details
+- `PUT /api/v1/budget-allocations/{id}` - Update an allocation
+- `DELETE /api/v1/budget-allocations/{id}` - Delete an allocation
+
+### Escalations
+- `GET /api/v1/escalations` - List escalations
+- `POST /api/v1/escalations` - Create an escalation
+- `GET /api/v1/escalations/{id}` - Get escalation details
+- `PUT /api/v1/escalations/{id}` - Update an escalation
+- `DELETE /api/v1/escalations/{id}` - Delete an escalation
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path prefix for all routes | (empty) |
+
+## Data Storage
+
+This API uses in-memory storage. Data persists only for the lifetime of the process. Sample data is seeded on startup.
