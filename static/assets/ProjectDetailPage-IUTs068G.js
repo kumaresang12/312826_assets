@@ -1,0 +1,1 @@
+import{j as e}from"./index-DW8BBaxG.js";function o(){return e.jsxs("div",{className:"placeholder-page",children:[e.jsx("h2",{children:"Project Detail"}),e.jsx("p",{children:"Coming soon..."})]})}export{o as default};

@@ -1,0 +1,1 @@
+import{j as e}from"./index-DW8BBaxG.js";function s(){return e.jsxs("div",{className:"placeholder-page",children:[e.jsx("h2",{children:"Chat Conversation"}),e.jsx("p",{children:"Coming soon..."})]})}export{s as default};

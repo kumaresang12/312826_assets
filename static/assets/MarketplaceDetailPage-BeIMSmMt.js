@@ -1,0 +1,1 @@
+import{j as e}from"./index-DW8BBaxG.js";function r(){return e.jsxs("div",{className:"placeholder-page",children:[e.jsx("h2",{children:"Marketplace Item Detail"}),e.jsx("p",{children:"Coming soon..."})]})}export{r as default};
