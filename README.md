@@ -1,28 +1,143 @@
-# 312826_riai-assets
+# Agent Analytics Platform API
 
-This repository is part of the ReInvention.AI platform.
+Multi-agent collaboration platform for data analysis with LLM integration.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Agents**: Manage AI agents for data processing and analysis
+- **Pipelines**: Create and execute data processing pipelines
+- **Data Sources**: Connect to various data sources (CSV, JSON, PostgreSQL, APIs, etc.)
+- **Analyses**: Run statistical and ML analyses on your data
+- **Insights**: Generate actionable insights from analyses
+- **Workflows**: Build complex workflows with conditional logic
+- **ML Models**: Train and deploy machine learning models
+- **Dashboard**: Monitor system health and performance
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Prerequisites
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+- Python 3.11+
+- pip
 
-## Continuous Integration (CI) Pipeline
+### Installation
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+3. Run the server:
+
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`.
+
+### Using Docker
+
+Build and run:
+
+```bash
+docker build -t agent-analytics .
+docker run -p 8000:8000 agent-analytics
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation:
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Agents
+- `GET /api/v1/agents` - List agents
+- `POST /api/v1/agents` - Create agent
+- `GET /api/v1/agents/{id}` - Get agent
+- `PUT /api/v1/agents/{id}` - Update agent
+- `DELETE /api/v1/agents/{id}` - Delete agent
+- `GET /api/v1/agents/{id}/metrics` - Get agent metrics
+
+### Pipelines
+- `GET /api/v1/pipelines` - List pipelines
+- `POST /api/v1/pipelines` - Create pipeline
+- `GET /api/v1/pipelines/{id}` - Get pipeline
+- `PUT /api/v1/pipelines/{id}` - Update pipeline
+- `DELETE /api/v1/pipelines/{id}` - Delete pipeline
+- `POST /api/v1/pipelines/{id}/execute` - Execute pipeline
+
+### Executions
+- `GET /api/v1/executions` - List executions
+- `GET /api/v1/executions/{id}` - Get execution
+- `POST /api/v1/executions/{id}/cancel` - Cancel execution
+- `GET /api/v1/executions/{id}/logs` - Get execution logs
+
+### Data Sources
+- `GET /api/v1/data-sources` - List data sources
+- `POST /api/v1/data-sources` - Create data source
+- `GET /api/v1/data-sources/{id}` - Get data source
+- `PUT /api/v1/data-sources/{id}` - Update data source
+- `DELETE /api/v1/data-sources/{id}` - Delete data source
+- `POST /api/v1/data-sources/{id}/test` - Test connection
+- `POST /api/v1/data-sources/{id}/sync` - Trigger sync
+
+### Analyses
+- `GET /api/v1/analyses` - List analyses
+- `POST /api/v1/analyses` - Create analysis
+- `GET /api/v1/analyses/{id}` - Get analysis
+- `PUT /api/v1/analyses/{id}` - Update analysis
+- `DELETE /api/v1/analyses/{id}` - Delete analysis
+- `POST /api/v1/analyses/{id}/run` - Run analysis
+
+### Insights
+- `GET /api/v1/insights` - List insights
+- `GET /api/v1/insights/{id}` - Get insight
+- `PATCH /api/v1/insights/{id}` - Update insight status
+
+### Workflows
+- `GET /api/v1/workflows` - List workflows
+- `POST /api/v1/workflows` - Create workflow
+- `GET /api/v1/workflows/{id}` - Get workflow
+- `PUT /api/v1/workflows/{id}` - Update workflow
+- `DELETE /api/v1/workflows/{id}` - Delete workflow
+- `POST /api/v1/workflows/{id}/execute` - Execute workflow
+
+### Models
+- `GET /api/v1/models` - List models
+- `POST /api/v1/models` - Create model
+- `GET /api/v1/models/{id}` - Get model
+- `PUT /api/v1/models/{id}` - Update model
+- `DELETE /api/v1/models/{id}` - Delete model
+- `POST /api/v1/models/{id}/train` - Train model
+- `POST /api/v1/models/{id}/deploy` - Deploy model
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get dashboard summary
+- `GET /api/v1/dashboard/agent-activity` - Get agent activity
+- `GET /api/v1/dashboard/system-health` - Get system health
+
+### Events
+- `GET /api/v1/events` - List events
+
+### Settings
+- `GET /api/v1/settings` - Get settings
+- `PUT /api/v1/settings` - Update settings
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path prefix for all routes | (empty) |
+| DEBUG | Enable debug mode | false |
+
+## License
+
+MIT
