@@ -1,28 +1,118 @@
-# 312826_riai-assets
+# Worklist Management API
 
-This repository is part of the ReInvention.AI platform.
+API for managing tasks assigned to users across projects, including worklist views, task completion, filtering, and navigation features.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Worklist Management**: View and manage tasks assigned to users across all projects
+- **Task Management**: Create, update, delete, and assign tasks
+- **Project Management**: Create and manage projects with team members
+- **Client Management**: Organize projects under clients
+- **Chat System**: AI-powered chat for assistance
+- **Marketplace**: Browse templates, integrations, and tools
+- **Favorites**: Save and manage favorite items
+- **Dashboard**: Overview of tasks and activity
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Python directly
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the application
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+### Using Docker
+
+```bash
+# Build the image
+docker build -t worklist-api .
+
+# Run the container
+docker run -p 8000:8000 worklist-api
+```
+
+## API Documentation
+
+Once running, access the API documentation at:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Worklist
+- `GET /api/v1/worklist` - Get user's worklist
+- `GET /api/v1/worklist/grouped` - Get worklist grouped by client
+- `GET /api/v1/worklist/tasks/{task_id}` - Get worklist task details
+- `PATCH /api/v1/worklist/tasks/{task_id}/complete` - Toggle task completion
+- `GET /api/v1/worklist/filters` - Get filter options
+
+### Tasks
+- `GET /api/v1/tasks` - List tasks
+- `POST /api/v1/tasks` - Create task
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PUT /api/v1/tasks/{task_id}` - Update task
+- `DELETE /api/v1/tasks/{task_id}` - Delete task
+- `POST /api/v1/tasks/assign` - Bulk assign tasks
+- `GET /api/v1/tasks/{task_id}/assignments` - Get task assignments
+- `PUT /api/v1/tasks/{task_id}/assignments` - Update task assignments
+
+### Projects
+- `GET /api/v1/projects` - List projects
+- `POST /api/v1/projects` - Create project
+- `GET /api/v1/projects/{project_id}` - Get project details
+- `PUT /api/v1/projects/{project_id}` - Update project
+- `DELETE /api/v1/projects/{project_id}` - Delete project
+
+### Clients
+- `GET /api/v1/clients` - List clients
+- `GET /api/v1/clients/{client_id}` - Get client details
+
+### Users
+- `GET /api/v1/users/me` - Get current user
+- `GET /api/v1/users/team` - Get team members
+
+### Dashboard
+- `GET /api/v1/dashboard` - Get dashboard data
+
+### Marketplace
+- `GET /api/v1/marketplace` - List marketplace items
+- `GET /api/v1/marketplace/{item_id}` - Get marketplace item details
+
+### Favorites
+- `GET /api/v1/favorites` - List favorites
+- `POST /api/v1/favorites` - Add favorite
+- `DELETE /api/v1/favorites/{favorite_id}` - Remove favorite
+
+### Chats
+- `GET /api/v1/chats` - List chats
+- `POST /api/v1/chats` - Create chat
+- `GET /api/v1/chats/recent` - Get recent chats
+- `GET /api/v1/chats/{chat_id}` - Get chat details
+- `PATCH /api/v1/chats/{chat_id}` - Update chat
+- `DELETE /api/v1/chats/{chat_id}` - Delete chat
+- `POST /api/v1/chats/{chat_id}/messages` - Send chat message
+
+### Sidebar
+- `GET /api/v1/sidebar` - Get sidebar data
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path for the application (optional, defaults to empty)
+
+## Sample Data
+
+The application seeds sample data on startup including:
+- 3 users (John Doe, Jane Smith, Bob Wilson)
+- 3 clients (Acme Corporation, TechStart Inc, Global Finance Ltd)
+- 3 projects with steps and tasks
+- 3 marketplace items
+- Sample chats and favorites
+
+The default authenticated user is John Doe (user ID: 00000000-0000-0000-0000-000000000001).
