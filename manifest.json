@@ -1,0 +1,17 @@
+{
+  "agent_id": "b3635e6a-8927-4581-96ce-4de3ced15f83",
+  "agent_name": "Travel Booking Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-b3635e6a",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
