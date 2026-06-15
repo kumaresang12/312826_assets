@@ -1,0 +1,22 @@
+# Collection keys used in the in-memory store — one per entity
+ENTITY_KEYS: list[str] = [
+    "customers",
+    "customer_addresses",
+    "customer_employments",
+    "customer_financial_details",
+    "loan_applications",
+    "loan_application_documents",
+    "credit_scores",
+    "risk_assessments",
+    "approval_rules",
+    "approval_workflows",
+    "approval_steps",
+    "beneficiaries",
+    "disbursements",
+    "loans",
+    "emi_schedules",
+    "emi_payments",
+    "loan_status_histories",
+    "notifications",
+    "audit_logs",
+]
