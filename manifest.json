@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-0321327a",
+  "agent_id": "0321327a-cd5b-430b-8fb7-0e558f081bef",
+  "agent_name": " Enterprise Application Architect",
+  "display_name": " Enterprise Application Architect",
+  "description": "An expert software architecture and implementation agent that helps engineering teams design, build, deploy, and scale enterprise-grade applications. The agent specializes in creating complete implementation journeys, technical roadmaps, system architectures, database designs, API specifications, DevOps strategies, and production deployment plans. It acts as a Solution Architect, Technical Lead, Product Consultant, and DevOps Engineer to guide projects from idea to production.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 41765,
+  "created_at": "2026-06-16T03:35:29.826221+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://uat01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "c3008168-7cc5-46f5-94f3-a55601e3c240"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
