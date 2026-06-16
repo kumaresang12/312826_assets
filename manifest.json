@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-084fbbd4",
+  "agent_id": "084fbbd4-b713-41ea-91a7-2170f3d56f40",
+  "agent_name": "Enterprise Application Architect",
+  "display_name": "Enterprise Application Architect",
+  "description": "An expert software architecture and implementation agent that helps engineering teams design, build, deploy, and scale enterprise-grade applications. The agent specializes in creating complete implementation journeys, technical roadmaps, system architectures, database designs, API specifications, DevOps strategies, and production deployment plans. It acts as a Solution Architect, Technical Lead, Product Consultant, and DevOps Engineer to guide projects from idea to production.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 50241,
+  "created_at": "2026-06-16T03:28:46.060380+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
