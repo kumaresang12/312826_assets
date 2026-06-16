@@ -1,28 +1,98 @@
-# 312826_riai-assets
+# Worklist API
 
-This repository is part of the ReInvention.AI platform.
+API for managing user worklist tasks across projects and journeys.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Task management with filtering, sorting, and pagination
+- Grouped task views by client and project
+- Task export to CSV/JSON
+- Client and project management
+- Dashboard with task statistics
+- User favorites management
+- Marketplace for templates and integrations
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Using Docker
+
+1. Build the image:
+```bash
+docker build -t worklist-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 worklist-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Health check endpoint
+
+### Tasks
+- `GET /api/v1/tasks` - List worklist tasks (paginated, filterable)
+- `GET /api/v1/tasks/grouped` - List tasks grouped by client and project
+- `GET /api/v1/tasks/export` - Export tasks to CSV or JSON
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PATCH /api/v1/tasks/{task_id}` - Update task status
+
+### Clients
+- `GET /api/v1/clients` - List clients
+
+### Projects
+- `GET /api/v1/projects` - List projects
+- `GET /api/v1/projects/{project_id}` - Get project details
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get dashboard summary statistics
+
+### Favorites
+- `GET /api/v1/favorites` - List user favorites
+- `POST /api/v1/favorites` - Add favorite
+- `DELETE /api/v1/favorites/{favorite_id}` - Remove favorite
+
+### Marketplace
+- `GET /api/v1/marketplace/items` - List marketplace items
+- `GET /api/v1/marketplace/items/{item_id}` - Get marketplace item details
+
+## Query Parameters
+
+### Task List Filters
+- `search` - Search across client, project, step names and task type
+- `client_id` - Filter by client UUID
+- `project_id` - Filter by project UUID
+- `task_type` - Filter by type: Review, Approval, Input Required
+- `status` - Filter by status: pending, completed
+- `sort_by` - Sort field: client_name, project_name, step_name, task_type, assigned_at
+- `order` - Sort order: asc, desc
+- `page` - Page number (default: 1)
+- `page_size` - Results per page (default: 10, max: 100)
+
+## Sample Data
+
+The API comes pre-seeded with sample data including:
+- 3 clients (Acme Corporation, TechStart Inc, Global Finance Ltd)
+- 4 projects across the clients
+- Multiple journeys and steps
+- 8 tasks with various statuses and types
+- 5 marketplace items
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for deployment behind reverse proxy
