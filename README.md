@@ -1,28 +1,88 @@
-# 312826_riai-assets
+# Student Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for student records management, attendance tracking, and analytics.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Student Management**: Create, read, update, and delete student records
+- **Course Management**: Manage courses with enrollment tracking
+- **Enrollment System**: Enroll students in courses with capacity management
+- **Attendance Tracking**: Record and manage attendance with bulk operations
+- **Dashboard & Analytics**: View statistics, at-risk students, and course attendance summaries
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+docker build -t student-management-api .
+docker run -p 8000:8000 student-management-api
+```
 
-## Continuous Integration (CI) Pipeline
+### Using Python directly
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Students
+- `GET /api/v1/students` - List students with filtering and pagination
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{student_id}` - Get student by ID
+- `PUT /api/v1/students/{student_id}` - Update student
+- `DELETE /api/v1/students/{student_id}` - Delete student
+
+### Courses
+- `GET /api/v1/courses` - List courses with filtering
+- `POST /api/v1/courses` - Create a new course
+- `GET /api/v1/courses/{course_id}` - Get course by ID
+- `PUT /api/v1/courses/{course_id}` - Update course
+- `DELETE /api/v1/courses/{course_id}` - Delete course
+
+### Enrollments
+- `GET /api/v1/courses/{course_id}/enrollments` - List course enrollments
+- `POST /api/v1/courses/{course_id}/enrollments` - Enroll student in course
+- `DELETE /api/v1/enrollments/{enrollment_id}` - Remove enrollment
+
+### Attendance
+- `GET /api/v1/attendance` - List attendance records
+- `POST /api/v1/attendance` - Record attendance
+- `POST /api/v1/attendance/bulk` - Bulk record attendance
+- `GET /api/v1/attendance/{attendance_id}` - Get attendance record
+- `PUT /api/v1/attendance/{attendance_id}` - Update attendance
+- `DELETE /api/v1/attendance/{attendance_id}` - Delete attendance
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+- `GET /api/v1/dashboard/at-risk-students` - Get at-risk students
+- `GET /api/v1/dashboard/course-attendance` - Get course attendance summary
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path prefix for all routes | `` (empty) |
+
+## Data Storage
+
+This application uses in-memory storage. All data is reset when the application restarts. Sample data is automatically seeded on startup.
+
+## Sample Data
+
+The application starts with sample data including:
+- 5 students across different programs
+- 4 courses from various departments
+- Enrollments linking students to courses
+- Attendance records for the past week
