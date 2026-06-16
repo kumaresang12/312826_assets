@@ -1,28 +1,107 @@
-# 312826_riai-assets
+# My Worklist API
 
-This repository is part of the ReInvention.AI platform.
+API for managing worklist tasks, projects, clients, and user workflows.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Worklist task management with filtering, sorting, and pagination
+- Client and project management
+- Dashboard with statistics and recent activity
+- Marketplace items browsing
+- Chat conversations with AI assistant
+- User notifications
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Using Docker
+
+1. Build the image:
+```bash
+docker build -t my-worklist-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 my-worklist-api
+```
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Health check endpoint
+
+### Worklist Tasks
+- `GET /api/v1/worklist/tasks` - Get worklist tasks (with filtering, sorting, pagination)
+- `GET /api/v1/worklist/tasks/grouped` - Get tasks grouped by client and project
+- `GET /api/v1/worklist/tasks/{task_id}` - Get a single task
+- `PATCH /api/v1/worklist/tasks/{task_id}` - Update task status
+- `GET /api/v1/worklist/filters` - Get filter options
+
+### Clients
+- `GET /api/v1/clients` - List all clients
+- `POST /api/v1/clients` - Create a new client
+- `GET /api/v1/clients/{client_id}` - Get client by ID
+- `PUT /api/v1/clients/{client_id}` - Update client
+- `DELETE /api/v1/clients/{client_id}` - Delete client
+
+### Projects
+- `GET /api/v1/projects` - List all projects
+- `POST /api/v1/projects` - Create a new project
+- `GET /api/v1/projects/{project_id}` - Get project with journeys and steps
+- `PUT /api/v1/projects/{project_id}` - Update project
+- `DELETE /api/v1/projects/{project_id}` - Delete project
+- `POST /api/v1/projects/{project_id}/favorite` - Toggle favorite status
+- `POST /api/v1/projects/{project_id}/archive` - Archive/unarchive project
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+- `GET /api/v1/dashboard/recent-activity` - Get recent activity
+
+### Marketplace
+- `GET /api/v1/marketplace/items` - List marketplace items
+- `GET /api/v1/marketplace/items/{item_id}` - Get marketplace item details
+
+### Chats
+- `GET /api/v1/chats` - List chat conversations
+- `POST /api/v1/chats` - Create new chat
+- `GET /api/v1/chats/{chat_id}` - Get chat with messages
+- `DELETE /api/v1/chats/{chat_id}` - Delete chat
+- `POST /api/v1/chats/{chat_id}/archive` - Archive/unarchive chat
+- `POST /api/v1/chats/{chat_id}/messages` - Send message
+
+### Users
+- `GET /api/v1/users/me` - Get current user profile
+- `PUT /api/v1/users/me` - Update current user profile
+
+### Notifications
+- `GET /api/v1/notifications` - Get notifications
+- `PATCH /api/v1/notifications/{notification_id}/read` - Mark notification as read
+- `POST /api/v1/notifications/read-all` - Mark all notifications as read
+
+## Data Storage
+
+This application uses an in-memory data store. All data will be reset when the application restarts. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path for the application (optional, defaults to empty)
