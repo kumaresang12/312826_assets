@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-3c30ce58",
+  "agent_id": "3c30ce58-5b53-4d4b-bfe1-0a29dce85cda",
+  "agent_name": "documentation quality assessment agent",
+  "display_name": "documentation quality assessment agent",
+  "description": "hey, can you try this to create a journey on the demo system you've got access to?\nI want to test whether we can configure a Journey on the demo system that performs a documentation quality assessment \u2014 scoring the readiness and completeness of knowledge inputs per application, producing a per-app classification (high / medium / low readiness) with a rationale.\nHere is the Journey structure I want to create. Can you help me set this up, or tell me what is and isn't possible today?\nJourney name: Documentation Readiness Assessment\nPhase 1: Data Intake\nActivity 1.1 \u2014 Ingest application inventory (a CSV or table with one row per application, columns: app name, app ID, technology, application type, documentation status, document links, GxP flag, support type).\nActivity 1.2 \u2014 Ingest available documentation per application (runbooks, SOPs, KB articles \u2014 either as uploaded documents or as links/references the platform can assess for presence and freshness).\nPhase 2: Assessment\nActivity 2.1 \u2014 Documentation completeness check. Per application: is documentation present or absent? Are document links live or dead? Is there a runbook, an SOP, and at least one KB article? Output: a completeness flag per app (complete / partial / missing) with a list of what is present and what is absent.\nActivity 2.2 \u2014 Documentation quality check. For applications where documentation exists: is it structured (step-by-step with decision points) or unstructured (narrative prose)? Is it current (modified within 12 months) or stale? Output: a quality flag per app (high / medium / low) with rationale.\nActivity 2.3 \u2014 Technology and complexity signal. Per application: is the technology known or unknown? Is the application type modern/cloud, COTS, or legacy/custom? Output: a complexity flag (low / medium / high) that modifies the overall readiness score.\nPhase 3: Classification\nActivity 3.1 \u2014 Produce a per-app readiness score combining the three assessment outputs. Map each application to a KT Bucket: Bucket 1 (high readiness \u2014 light KT, 4-6 weeks), Bucket 2 (medium \u2014 guided KT, 6-8 weeks), Bucket 3 (low \u2014 full SME-led KT, 8-12 weeks). Output: a table with one row per application showing the classification, the contributing scores, and the rationale.\nActivity 3.2 \u2014 Produce a summary report: total apps per bucket, highest-risk applications (Bucket 3 with high ticket volume), and a list of applications where the assessment confidence is low (data gaps that need manual verification).\nWhat I need to know:\nCan this Journey structure (3 phases, 7 activities) be created in the demo system today?\nFor each activity \u2014 can an agent be mapped to it, or do any of these need to be manual steps? Which of the existing agents in the demo could perform which activity?\nHow do I get data in \u2014 can I upload a CSV for Activity 1.1, or does it need to come through a connector?\nHow do I get the output \u2014 will the classification table and summary be available as a deliverable within the Journey, or do I need to extract it separately?\nIf the full Journey cannot be built, which activities can be configured today as a proof of concept?\n \n ",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 59793,
+  "created_at": "2026-06-16T08:21:05.553013+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
