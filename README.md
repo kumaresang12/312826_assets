@@ -1,28 +1,111 @@
-# 312826_riai-assets
+# Student Records Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing student profiles, enrollment, attendance tracking, and administrative functions.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Student Management**: Create, read, update, and delete student profiles
+- **Guardian Management**: Track guardians and emergency contacts for students
+- **Class Management**: Manage classes with capacity tracking and teacher assignments
+- **Enrollment Management**: Enroll students in classes with status tracking
+- **Attendance Tracking**: Record daily attendance with bulk entry support
+- **Dashboard & Reports**: View statistics and generate enrollment/attendance reports
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Prerequisites
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+- Python 3.11+
+- pip
 
-## Continuous Integration (CI) Pipeline
+### Installation
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Clone the repository and navigate to the project directory
+
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+3. Run the application:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+### Using Docker
+
+```bash
+docker build -t student-records-api .
+docker run -p 8000:8000 student-records-api
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Students
+- `GET /api/v1/students` - List all students (with filtering and pagination)
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{student_id}` - Get student by ID
+- `PUT /api/v1/students/{student_id}` - Update student
+- `DELETE /api/v1/students/{student_id}` - Delete student
+
+### Guardians
+- `GET /api/v1/students/{student_id}/guardians` - List guardians for a student
+- `POST /api/v1/students/{student_id}/guardians` - Add guardian to student
+- `PUT /api/v1/guardians/{guardian_id}` - Update guardian
+- `DELETE /api/v1/guardians/{guardian_id}` - Delete guardian
+
+### Classes
+- `GET /api/v1/classes` - List all classes
+- `POST /api/v1/classes` - Create a new class
+- `GET /api/v1/classes/{class_id}` - Get class by ID
+- `PUT /api/v1/classes/{class_id}` - Update class
+- `DELETE /api/v1/classes/{class_id}` - Delete class
+- `GET /api/v1/classes/{class_id}/roster` - Get class roster
+
+### Enrollments
+- `GET /api/v1/enrollments` - List all enrollments
+- `POST /api/v1/enrollments` - Create enrollment
+- `GET /api/v1/enrollments/{enrollment_id}` - Get enrollment by ID
+- `PUT /api/v1/enrollments/{enrollment_id}` - Update enrollment
+- `DELETE /api/v1/enrollments/{enrollment_id}` - Delete enrollment
+
+### Attendance
+- `GET /api/v1/attendance` - List attendance records
+- `POST /api/v1/attendance` - Record attendance
+- `POST /api/v1/attendance/bulk` - Bulk attendance entry
+- `PUT /api/v1/attendance/{attendance_id}` - Update attendance
+- `DELETE /api/v1/attendance/{attendance_id}` - Delete attendance
+- `GET /api/v1/attendance/summary` - Get attendance summary
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+- `GET /api/v1/dashboard/today-attendance` - Get today's attendance overview
+
+### Reports
+- `GET /api/v1/reports/enrollment` - Generate enrollment report
+- `GET /api/v1/reports/attendance` - Generate attendance report
+
+## Data Storage
+
+This application uses in-memory storage. All data is seeded with sample records on startup and will be reset when the application restarts.
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path prefix for all routes | `` (empty) |
+
+## License
+
+MIT
