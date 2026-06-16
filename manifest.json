@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-0684fa35",
+  "agent_id": "0684fa35-ca84-4b8b-b3ea-b8e20ed18696",
+  "agent_name": "Agent_HTTP",
+  "display_name": "Agent_HTTP",
+  "description": "Agent HTTP description ",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 46623,
+  "created_at": "2026-06-16T13:17:59.616091+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
