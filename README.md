@@ -1,28 +1,112 @@
-# 312826_riai-assets
+# Healthcare Billing & Insurance Processing API
 
-This repository is part of the ReInvention.AI platform.
+RESTful API for hospital billing, claims management, insurance verification, and payment processing with HIPAA compliance.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Patient Management**: Register, update, and manage patient records with insurance information
+- **Claims Processing**: Create, submit, and track insurance claims with line items
+- **Payment Tracking**: Record and reconcile payments from insurers and patients
+- **Denial Management**: Track claim denials and file appeals
+- **Dashboard Analytics**: Real-time metrics on billing performance
+- **Audit Logging**: HIPAA-compliant audit trail for all operations
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the application
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+```bash
+# Build the image
+docker build -t healthcare-billing-api .
+
+# Run the container
+docker run -p 8000:8000 healthcare-billing-api
+```
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Patients
+- `GET /api/v1/patients` - List patients with search and filtering
+- `POST /api/v1/patients` - Register a new patient
+- `GET /api/v1/patients/{patient_id}` - Get patient details
+- `PUT /api/v1/patients/{patient_id}` - Update patient information
+- `DELETE /api/v1/patients/{patient_id}` - Delete patient record
+- `POST /api/v1/patients/{patient_id}/verify-eligibility` - Verify insurance eligibility
+
+### Claims
+- `GET /api/v1/claims` - List claims with filtering
+- `POST /api/v1/claims` - Create a new claim
+- `GET /api/v1/claims/{claim_id}` - Get claim details with line items, payments, and denials
+- `PUT /api/v1/claims/{claim_id}` - Update claim (draft only)
+- `DELETE /api/v1/claims/{claim_id}` - Delete claim (draft only)
+- `POST /api/v1/claims/{claim_id}/submit` - Submit claim for processing
+
+### Claim Line Items
+- `GET /api/v1/claims/{claim_id}/line-items` - List line items for a claim
+- `POST /api/v1/claims/{claim_id}/line-items` - Add line item to claim
+- `PUT /api/v1/claims/{claim_id}/line-items/{line_item_id}` - Update line item
+- `DELETE /api/v1/claims/{claim_id}/line-items/{line_item_id}` - Remove line item
+
+### Payments
+- `GET /api/v1/payments` - List payments with filtering
+- `POST /api/v1/payments` - Record a new payment
+- `GET /api/v1/payments/{payment_id}` - Get payment details
+- `PUT /api/v1/payments/{payment_id}` - Update payment record
+- `POST /api/v1/payments/{payment_id}/reconcile` - Mark payment as reconciled
+
+### Denials
+- `GET /api/v1/denials` - List claim denials
+- `POST /api/v1/denials` - Record a new denial
+- `GET /api/v1/denials/{denial_id}` - Get denial details
+- `PUT /api/v1/denials/{denial_id}` - Update denial record
+- `POST /api/v1/denials/{denial_id}/appeal` - File an appeal
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Billing performance metrics
+- `GET /api/v1/dashboard/claims-by-status` - Claims grouped by status
+- `GET /api/v1/dashboard/denial-trends` - Denial trends over time
+
+### Audit Logs
+- `GET /api/v1/audit-logs` - List audit logs for HIPAA compliance
+
+## Sample Data
+
+The application includes sample data with:
+- 4 patients with various insurance configurations
+- 3 claims with line items at different stages
+- 1 payment record
+- 1 denial record
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path prefix for all routes | (empty) |
+
+## Technology Stack
+
+- **Framework**: FastAPI
+- **Server**: Uvicorn
+- **Validation**: Pydantic v2
+- **Storage**: In-memory (development/demo purposes)
