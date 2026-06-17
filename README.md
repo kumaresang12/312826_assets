@@ -1,28 +1,96 @@
-# 312826_riai-assets
+# Student Onboarding API
 
-This repository is part of the ReInvention.AI platform.
+API for student onboarding application with profile management, document uploads, and orientation tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Student Management**: Create, read, update, and delete student profiles
+- **Document Management**: Upload and track student documents with approval workflow
+- **Orientation Modules**: Manage orientation content and requirements
+- **Progress Tracking**: Track student progress through orientation modules
+- **Dashboard Statistics**: Get aggregated statistics on onboarding status
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Prerequisites
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+- Python 3.11+
+- pip
 
-## Continuous Integration (CI) Pipeline
+### Installation
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+3. Run the application:
+
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`.
+
+### Using Docker
+
+Build and run with Docker:
+
+```bash
+docker build -t student-onboarding-api .
+docker run -p 8000:8000 student-onboarding-api
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Students
+- `GET /api/v1/students` - List all students (with filtering and pagination)
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{student_id}` - Get student by ID
+- `PUT /api/v1/students/{student_id}` - Update student
+- `DELETE /api/v1/students/{student_id}` - Delete student
+
+### Documents
+- `GET /api/v1/documents` - List all documents (with filtering)
+- `POST /api/v1/documents` - Upload a new document
+- `GET /api/v1/documents/{document_id}` - Get document by ID
+- `PUT /api/v1/documents/{document_id}` - Update document status
+- `DELETE /api/v1/documents/{document_id}` - Delete document
+
+### Orientation Modules
+- `GET /api/v1/orientation-modules` - List all modules
+- `POST /api/v1/orientation-modules` - Create a new module
+- `GET /api/v1/orientation-modules/{module_id}` - Get module by ID
+- `PUT /api/v1/orientation-modules/{module_id}` - Update module
+- `DELETE /api/v1/orientation-modules/{module_id}` - Delete module
+
+### Student Progress
+- `GET /api/v1/student-progress` - List progress records
+- `POST /api/v1/student-progress` - Create progress record
+- `GET /api/v1/student-progress/{progress_id}` - Get progress by ID
+- `PUT /api/v1/student-progress/{progress_id}` - Update progress
+- `DELETE /api/v1/student-progress/{progress_id}` - Delete progress
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path prefix for all routes | "" |
+
+## Data Storage
+
+This application uses an in-memory data store. Data will be reset when the application restarts. Sample data is automatically seeded on startup.
