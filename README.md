@@ -1,28 +1,84 @@
-# 312826_riai-assets
+# LocalBite Food Delivery API
 
-This repository is part of the ReInvention.AI platform.
+Restaurant-first food delivery platform API for single-city pilot.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Restaurant Management**: Create, update, and manage restaurant profiles with commission rates (15-18%)
+- **Menu Management**: Full CRUD for menu items with categories and availability tracking
+- **Order Processing**: Complete order lifecycle from creation to delivery with status transitions
+- **Dashboard Analytics**: Real-time statistics on orders, revenue, and performance
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the server
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+```bash
+# Build the image
+docker build -t localbite-api .
+
+# Run the container
+docker run -p 8000:8000 localbite-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Restaurants
+- `GET /api/v1/restaurants` - List restaurants with filtering and pagination
+- `POST /api/v1/restaurants` - Create a new restaurant
+- `GET /api/v1/restaurants/{id}` - Get restaurant details
+- `PUT /api/v1/restaurants/{id}` - Update restaurant
+- `DELETE /api/v1/restaurants/{id}` - Delete/deactivate restaurant
+
+### Menu Items
+- `GET /api/v1/menu-items` - List menu items with filtering
+- `POST /api/v1/menu-items` - Create a new menu item
+- `GET /api/v1/menu-items/{id}` - Get menu item details
+- `PUT /api/v1/menu-items/{id}` - Update menu item
+- `DELETE /api/v1/menu-items/{id}` - Delete menu item
+
+### Orders
+- `GET /api/v1/orders` - List orders with filtering and pagination
+- `POST /api/v1/orders` - Create a new order
+- `GET /api/v1/orders/{id}` - Get order details
+- `PUT /api/v1/orders/{id}` - Update order
+- `DELETE /api/v1/orders/{id}` - Cancel order
+- `PATCH /api/v1/orders/{id}/status` - Update order status
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Business Rules
+
+- Commission rates must be between 15% and 18%
+- Delivery radius is limited to 2 miles (hyper-local focus)
+- Order status transitions follow a defined workflow:
+  - pending → confirmed → preparing → ready → picked_up → delivered
+  - Any state can transition to cancelled
+- Platform fee is 5% of subtotal
+- Default delivery fee is $2.99
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
