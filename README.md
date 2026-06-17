@@ -1,28 +1,105 @@
-# 312826_riai-assets
+# Loan Management Platform API
 
-This repository is part of the ReInvention.AI platform.
+API for managing personal, home, and auto loan applications with credit scoring, disbursement, and payment tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Borrower Management**: Create, update, list, and delete borrowers with credit score tracking
+- **Loan Applications**: Handle personal, home, and auto loan applications through the full lifecycle (draft → submitted → approved/rejected → disbursed)
+- **Payment Tracking**: Schedule and process EMI payments, prepayments, and penalties
+- **Dashboard**: Real-time statistics on borrowers, loans, and payment status
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the application
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+```bash
+# Build the image
+docker build -t loan-management-platform .
+
+# Run the container
+docker run -p 8000:8000 loan-management-platform
+```
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Borrowers
+- `GET /api/v1/borrowers` - List all borrowers (with search, filter, pagination)
+- `POST /api/v1/borrowers` - Create a new borrower
+- `GET /api/v1/borrowers/{id}` - Get borrower by ID
+- `PUT /api/v1/borrowers/{id}` - Update borrower
+- `DELETE /api/v1/borrowers/{id}` - Delete borrower
+
+### Loan Applications
+- `GET /api/v1/loan-applications` - List all applications (with filters)
+- `POST /api/v1/loan-applications` - Create new application
+- `GET /api/v1/loan-applications/{id}` - Get application by ID
+- `PUT /api/v1/loan-applications/{id}` - Update application (draft only)
+- `DELETE /api/v1/loan-applications/{id}` - Delete application (draft only)
+- `POST /api/v1/loan-applications/{id}/submit` - Submit for review
+- `POST /api/v1/loan-applications/{id}/approve` - Approve application
+- `POST /api/v1/loan-applications/{id}/reject` - Reject application
+
+### Payments
+- `GET /api/v1/payments` - List all payments (with filters)
+- `POST /api/v1/payments` - Create payment record
+- `GET /api/v1/payments/{id}` - Get payment by ID
+- `PUT /api/v1/payments/{id}` - Update payment (scheduled only)
+- `DELETE /api/v1/payments/{id}` - Delete payment (scheduled only)
+- `POST /api/v1/payments/{id}/process` - Process a payment
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+- `GET /api/v1/dashboard/recent-applications` - Get recent applications
+- `GET /api/v1/dashboard/upcoming-payments` - Get upcoming payments
+
+## Loan Types and Limits
+
+| Type | Amount Range | Term Range |
+|------|--------------|------------|
+| Personal | $1,000 - $50,000 | 12-84 months |
+| Home | $50,000 - $1,000,000 | 60-360 months |
+| Auto | $5,000 - $100,000 | 24-84 months |
+
+## Application Status Flow
+
+```
+draft → submitted → under_review → approved → disbursed → closed
+                                 ↘ rejected
+```
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path prefix for all routes | (empty) |
+
+## Sample Data
+
+The application comes pre-seeded with sample data including:
+- 4 borrowers with varying credit scores
+- 5 loan applications in different statuses
+- Payment schedule for disbursed loans
+
+This allows immediate testing without needing to create data first.
