@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-19974058",
+  "agent_id": "19974058-fb00-4516-bafc-3167bc82ea8b",
+  "agent_name": "Task Router",
+  "display_name": "Task Router",
+  "description": "Respond to tasks assigned to me",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 56091,
+  "created_at": "2026-06-17T10:46:31.963865+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
