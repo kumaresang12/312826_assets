@@ -1,28 +1,87 @@
-# 312826_riai-assets
+# Hospital Patient Management System API
 
-This repository is part of the ReInvention.AI platform.
+HIPAA-compliant API for patient registration, appointments, and medical records management.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Patient Management**: Register, update, and manage patient records with MRN auto-generation
+- **Provider Management**: Manage healthcare providers with specialty tracking
+- **Appointment Scheduling**: Schedule appointments with conflict detection
+- **Medical Records**: Create and manage clinical notes, lab results, prescriptions, and imaging records
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t hospital-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 hospital-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Patients
+- `GET /api/v1/patients` - List patients with filtering and pagination
+- `POST /api/v1/patients` - Register a new patient
+- `GET /api/v1/patients/{patient_id}` - Get patient details
+- `PUT /api/v1/patients/{patient_id}` - Update patient information
+- `DELETE /api/v1/patients/{patient_id}` - Deactivate a patient
+
+### Providers
+- `GET /api/v1/providers` - List providers with filtering
+- `POST /api/v1/providers` - Add a new provider
+- `GET /api/v1/providers/{provider_id}` - Get provider details
+- `PUT /api/v1/providers/{provider_id}` - Update provider information
+- `DELETE /api/v1/providers/{provider_id}` - Deactivate a provider
+
+### Appointments
+- `GET /api/v1/appointments` - List appointments with filtering
+- `POST /api/v1/appointments` - Schedule a new appointment
+- `GET /api/v1/appointments/{appointment_id}` - Get appointment details
+- `PUT /api/v1/appointments/{appointment_id}` - Update appointment
+- `DELETE /api/v1/appointments/{appointment_id}` - Cancel an appointment
+
+### Medical Records
+- `GET /api/v1/medical-records` - List medical records with filtering
+- `POST /api/v1/medical-records` - Create a medical record
+- `GET /api/v1/medical-records/{record_id}` - Get medical record details
+- `PUT /api/v1/medical-records/{record_id}` - Update a medical record
+- `DELETE /api/v1/medical-records/{record_id}` - Delete a medical record
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses in-memory storage for demonstration purposes. Data is seeded on startup with sample patients, providers, appointments, and medical records.
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path prefix for all routes | (empty) |
