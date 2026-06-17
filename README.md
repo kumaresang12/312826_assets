@@ -1,28 +1,121 @@
-# 312826_riai-assets
+# Insurance Claims Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing insurance claims, assessments, and settlements.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Policyholders**: Manage policyholder information
+- **Claims**: Submit and track insurance claims (FNOL)
+- **Assessments**: Create and manage claim assessments
+- **Settlements**: Process claim settlements and payments
+- **Documents**: Attach and manage claim documents
+- **Users**: Manage system users with role-based access
+- **Dashboard**: View aggregated statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at http://localhost:8000
+
+### Using Docker
+
+1. Build the image:
+```bash
+docker build -t insurance-claims-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 insurance-claims-api
+```
+
+## API Documentation
+
+- Interactive docs: http://localhost:8000/docs
+- OpenAPI spec: http://localhost:8000/openapi.json
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Policyholders
+- `GET /api/v1/policyholders` - List policyholders
+- `POST /api/v1/policyholders` - Create policyholder
+- `GET /api/v1/policyholders/{id}` - Get policyholder
+- `PUT /api/v1/policyholders/{id}` - Update policyholder
+- `DELETE /api/v1/policyholders/{id}` - Delete policyholder
+
+### Claims
+- `GET /api/v1/claims` - List claims with filtering
+- `POST /api/v1/claims` - Create claim (FNOL)
+- `GET /api/v1/claims/{id}` - Get claim details
+- `PUT /api/v1/claims/{id}` - Update claim
+- `DELETE /api/v1/claims/{id}` - Delete claim (draft only)
+- `POST /api/v1/claims/{id}/assign` - Assign claim to processor
+- `PATCH /api/v1/claims/{id}/status` - Update claim status
+
+### Assessments
+- `GET /api/v1/assessments` - List assessments
+- `POST /api/v1/assessments` - Create assessment
+- `GET /api/v1/assessments/{id}` - Get assessment
+- `PUT /api/v1/assessments/{id}` - Update assessment
+- `DELETE /api/v1/assessments/{id}` - Delete assessment
+- `POST /api/v1/assessments/{id}/approve` - Approve assessment
+- `POST /api/v1/assessments/{id}/reject` - Reject assessment
+
+### Settlements
+- `GET /api/v1/settlements` - List settlements
+- `POST /api/v1/settlements` - Create settlement
+- `GET /api/v1/settlements/{id}` - Get settlement
+- `PUT /api/v1/settlements/{id}` - Update settlement
+- `DELETE /api/v1/settlements/{id}` - Delete settlement
+- `POST /api/v1/settlements/{id}/approve` - Approve settlement
+- `POST /api/v1/settlements/{id}/process-payment` - Process payment
+
+### Documents
+- `GET /api/v1/documents` - List documents
+- `POST /api/v1/documents` - Upload document
+- `GET /api/v1/documents/{id}` - Get document
+- `DELETE /api/v1/documents/{id}` - Delete document
+
+### Users
+- `GET /api/v1/users` - List users
+- `POST /api/v1/users` - Create user
+- `GET /api/v1/users/{id}` - Get user
+- `PUT /api/v1/users/{id}` - Update user
+- `DELETE /api/v1/users/{id}` - Delete user
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Claim Status Flow
+
+```
+draft → submitted → assigned → in_review → pending_approval → approved → settled → closed
+                                                           ↘ denied → closed
+```
+
+## User Roles
+
+- `policyholder` - Customer/policy holder
+- `claims_processor` - Processes claims
+- `underwriter` - Reviews and approves claims
+- `settlement_specialist` - Handles settlements
+- `finance` - Financial operations
+- `auditor` - Audit and compliance
+
+## Data Storage
+
+This application uses in-memory storage for demonstration purposes. Data is populated with sample records on startup and persists only for the lifetime of the application process.
