@@ -1,28 +1,92 @@
-# 312826_riai-assets
+# Claims Management Platform API
 
-This repository is part of the ReInvention.AI platform.
+API for managing insurance claims, policyholders, and claim workflows.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Policyholder Management**: Create, read, update, and delete policyholders
+- **Claims Processing**: Submit and manage insurance claims with status workflows
+- **Document Management**: Upload and verify supporting documents
+- **Payment Processing**: Create and track claim payments
+- **Dashboard Analytics**: View summary statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t claims-management-platform .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 claims-management-platform
+```
+
+## API Documentation
+
+Once running, access:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+- OpenAPI JSON: `http://localhost:8000/openapi.json`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Policyholders
+- `GET /api/v1/policyholders` - List all policyholders
+- `POST /api/v1/policyholders` - Create a new policyholder
+- `GET /api/v1/policyholders/{id}` - Get policyholder by ID
+- `PUT /api/v1/policyholders/{id}` - Update a policyholder
+- `DELETE /api/v1/policyholders/{id}` - Delete a policyholder
+
+### Claims
+- `GET /api/v1/claims` - List all claims
+- `POST /api/v1/claims` - Submit a new claim
+- `GET /api/v1/claims/{id}` - Get claim by ID
+- `PUT /api/v1/claims/{id}` - Update a claim
+- `DELETE /api/v1/claims/{id}` - Delete a claim
+- `PATCH /api/v1/claims/{id}/status` - Update claim status
+
+### Documents
+- `GET /api/v1/documents` - List all documents
+- `POST /api/v1/documents` - Upload a new document
+- `GET /api/v1/documents/{id}` - Get document by ID
+- `PUT /api/v1/documents/{id}` - Update document metadata
+- `DELETE /api/v1/documents/{id}` - Delete a document
+- `PATCH /api/v1/documents/{id}/verify` - Verify or reject a document
+
+### Payments
+- `GET /api/v1/payments` - List all payments
+- `POST /api/v1/payments` - Create a new payment
+- `GET /api/v1/payments/{id}` - Get payment by ID
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get dashboard summary statistics
+
+## Data Storage
+
+This application uses in-memory storage for simplicity. Data is seeded with sample records on startup and will be reset when the application restarts.
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path prefix for all routes | (empty) |
