@@ -1,28 +1,92 @@
-# 312826_riai-assets
+# Student Attendance Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing student records, class sections, and daily attendance tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Student Management**: CRUD operations for student records with filtering and pagination
+- **Teacher Management**: CRUD operations for teacher records
+- **Class Section Management**: Manage class sections with teacher assignments
+- **Attendance Tracking**: Daily attendance recording with bulk submission support
+- **Dashboard**: Real-time statistics and recent attendance summaries
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+   ```bash
+   python app.py
+   ```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+   ```bash
+   docker build -t student-attendance-api .
+   ```
+
+2. Run the container:
+   ```bash
+   docker run -p 8000:8000 student-attendance-api
+   ```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Students
+- `GET /api/v1/students` - List students with filtering and pagination
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{id}` - Get student by ID
+- `PUT /api/v1/students/{id}` - Update student
+- `DELETE /api/v1/students/{id}` - Soft delete student
+
+### Teachers
+- `GET /api/v1/teachers` - List teachers
+- `POST /api/v1/teachers` - Create a new teacher
+- `GET /api/v1/teachers/{id}` - Get teacher by ID
+- `PUT /api/v1/teachers/{id}` - Update teacher
+- `DELETE /api/v1/teachers/{id}` - Delete teacher
+
+### Class Sections
+- `GET /api/v1/class-sections` - List class sections
+- `POST /api/v1/class-sections` - Create a new class section
+- `GET /api/v1/class-sections/{id}` - Get class section by ID
+- `PUT /api/v1/class-sections/{id}` - Update class section
+- `DELETE /api/v1/class-sections/{id}` - Delete class section
+- `GET /api/v1/class-sections/{id}/students` - Get students in class section
+
+### Attendance
+- `GET /api/v1/attendance` - List attendance records
+- `POST /api/v1/attendance` - Create single attendance record
+- `POST /api/v1/attendance/bulk` - Submit bulk attendance for a class
+- `GET /api/v1/attendance/summary` - Get attendance summary statistics
+- `GET /api/v1/attendance/{id}` - Get attendance record by ID
+- `PUT /api/v1/attendance/{id}` - Update attendance (within 24h correction window)
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+- `GET /api/v1/dashboard/recent-attendance` - Get recent attendance submissions
+
+## Data Storage
+
+This application uses an in-memory data store. Data is persisted only for the lifetime of the application process. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
