@@ -1,28 +1,97 @@
-# 312826_riai-assets
+# DevOps Pipeline Manager API
 
-This repository is part of the ReInvention.AI platform.
+API for managing CI/CD pipelines, build configurations, and deployment environments.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Pipeline Management**: Create, update, delete, and trigger CI/CD pipelines
+- **Build Tracking**: Monitor build status, logs, and history
+- **Environment Management**: Configure development, staging, and production environments
+- **Dashboard**: Aggregated statistics and recent build activity
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Prerequisites
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+- Python 3.11+
+- pip
 
-## Continuous Integration (CI) Pipeline
+### Installation
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+3. Run the application:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`.
+
+### Using Docker
+
+1. Build the Docker image:
+```bash
+docker build -t devops-pipeline-manager .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 devops-pipeline-manager
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Pipelines
+- `GET /api/v1/pipelines` - List all pipelines (with filtering and pagination)
+- `POST /api/v1/pipelines` - Create a new pipeline
+- `GET /api/v1/pipelines/{pipeline_id}` - Get pipeline by ID
+- `PUT /api/v1/pipelines/{pipeline_id}` - Update a pipeline
+- `DELETE /api/v1/pipelines/{pipeline_id}` - Delete a pipeline
+- `POST /api/v1/pipelines/{pipeline_id}/trigger` - Trigger a pipeline build
+
+### Builds
+- `GET /api/v1/builds` - List all builds (with filtering and pagination)
+- `GET /api/v1/builds/{build_id}` - Get build by ID
+- `POST /api/v1/builds/{build_id}/cancel` - Cancel a running build
+
+### Environments
+- `GET /api/v1/environments` - List all environments
+- `POST /api/v1/environments` - Create a new environment
+- `GET /api/v1/environments/{environment_id}` - Get environment by ID
+- `PUT /api/v1/environments/{environment_id}` - Update an environment
+- `DELETE /api/v1/environments/{environment_id}` - Delete an environment
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path prefix for all routes | (empty) |
+
+## Data Storage
+
+This application uses an in-memory data store. All data is reset when the application restarts. Sample data is automatically seeded on startup.
+
+## License
+
+MIT
