@@ -1,28 +1,117 @@
-# 312826_riai-assets
+# Cloud Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking and managing phased cloud migration of applications across defined waves.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Waves Management**: Plan and track migration waves with sequencing
+- **Applications Tracking**: Monitor application migration status and criticality
+- **Migration Tasks**: Create and manage tasks for each application migration
+- **Dashboard**: View aggregated migration statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t cloud-migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 cloud-migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Waves
+- `GET /api/v1/waves` - List all migration waves
+- `POST /api/v1/waves` - Create a new wave
+- `GET /api/v1/waves/{wave_id}` - Get wave details
+- `PUT /api/v1/waves/{wave_id}` - Update a wave
+- `DELETE /api/v1/waves/{wave_id}` - Delete a wave
+
+### Applications
+- `GET /api/v1/applications` - List all applications
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{application_id}` - Get application details
+- `PUT /api/v1/applications/{application_id}` - Update an application
+- `DELETE /api/v1/applications/{application_id}` - Delete an application
+
+### Migration Tasks
+- `GET /api/v1/migration-tasks` - List all migration tasks
+- `POST /api/v1/migration-tasks` - Create a new task
+- `GET /api/v1/migration-tasks/{task_id}` - Get task details
+- `PUT /api/v1/migration-tasks/{task_id}` - Update a task
+- `DELETE /api/v1/migration-tasks/{task_id}` - Delete a task
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary
+
+## Query Parameters
+
+### Filtering
+- `search` - Text search on name/description fields
+- `status` - Filter by status
+- `wave_id` - Filter applications by wave
+- `criticality` - Filter applications by criticality level
+- `application_id` - Filter tasks by application
+- `assigned_to` - Filter tasks by assignee
+
+### Sorting
+- `sort_by` - Field to sort by
+- `order` - Sort order (`asc` or `desc`)
+
+### Pagination
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+## Data Models
+
+### Wave Status
+- `planned` - Wave is scheduled for future
+- `in_progress` - Migration is ongoing
+- `completed` - All applications migrated
+- `cancelled` - Wave was cancelled
+
+### Application Status
+- `not_started` - Migration not yet begun
+- `in_progress` - Currently being migrated
+- `migrated` - Successfully migrated
+- `failed` - Migration failed
+- `on_hold` - Migration paused
+
+### Application Criticality
+- `low` - Non-critical application
+- `medium` - Standard business application
+- `high` - Important business application
+- `critical` - Mission-critical application
+
+### Task Status
+- `pending` - Task not started
+- `in_progress` - Task is being worked on
+- `completed` - Task finished successfully
+- `blocked` - Task is blocked by dependencies
+- `failed` - Task failed
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes
