@@ -1,28 +1,90 @@
-# 312826_riai-assets
+# Student Onboarding Portal API
 
-This repository is part of the ReInvention.AI platform.
+API for managing student onboarding, document uploads, and compliance tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Student Management**: Create, read, update, and delete student profiles
+- **Document Management**: Upload, review, and track compliance documents
+- **Task Management**: Create and manage onboarding tasks with dependencies
+- **Notifications**: System-generated and manual notifications for students
+- **Dashboard**: Real-time statistics and progress tracking
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t student-onboarding-portal .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 student-onboarding-portal
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Students
+- `GET /api/v1/students` - List all students (with filtering and pagination)
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{student_id}` - Get student by ID
+- `PUT /api/v1/students/{student_id}` - Update student
+- `DELETE /api/v1/students/{student_id}` - Delete student
+
+### Documents
+- `GET /api/v1/documents` - List all documents (with filtering)
+- `POST /api/v1/documents` - Upload a new document
+- `GET /api/v1/documents/{document_id}` - Get document by ID
+- `PUT /api/v1/documents/{document_id}` - Update document metadata
+- `DELETE /api/v1/documents/{document_id}` - Delete document
+- `POST /api/v1/documents/{document_id}/review` - Approve or reject a document
+
+### Tasks
+- `GET /api/v1/tasks` - List onboarding tasks (with filtering)
+- `POST /api/v1/tasks` - Create a new task
+- `GET /api/v1/tasks/{task_id}` - Get task by ID
+- `PUT /api/v1/tasks/{task_id}` - Update task
+- `DELETE /api/v1/tasks/{task_id}` - Delete task
+
+### Notifications
+- `GET /api/v1/notifications` - List notifications (with filtering)
+- `POST /api/v1/notifications` - Create a notification
+- `GET /api/v1/notifications/{notification_id}` - Get notification by ID
+- `PUT /api/v1/notifications/{notification_id}` - Mark as read/unread
+- `DELETE /api/v1/notifications/{notification_id}` - Delete notification
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Data Storage
+
+This application uses an in-memory data store. All data is lost when the application restarts. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
