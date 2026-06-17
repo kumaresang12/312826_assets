@@ -1,28 +1,68 @@
-# 312826_riai-assets
+# DevOps Pipeline Manager API
 
-This repository is part of the ReInvention.AI platform.
+API for managing CI/CD pipelines, builds, and deployment environments.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Pipelines**: Create, manage, and trigger CI/CD pipelines
+- **Builds**: Track build history and status
+- **Environments**: Configure deployment environments (development, staging, production)
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t devops-pipeline-manager .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 devops-pipeline-manager
+```
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Pipelines
+- `GET /api/v1/pipelines` - List all pipelines
+- `POST /api/v1/pipelines` - Create a new pipeline
+- `GET /api/v1/pipelines/{id}` - Get pipeline by ID
+- `PUT /api/v1/pipelines/{id}` - Update a pipeline
+- `DELETE /api/v1/pipelines/{id}` - Delete a pipeline
+- `POST /api/v1/pipelines/{id}/trigger` - Trigger a pipeline build
+
+### Builds
+- `GET /api/v1/builds` - List all builds
+- `GET /api/v1/builds/{id}` - Get build by ID
+- `POST /api/v1/builds/{id}/cancel` - Cancel a running build
+
+### Environments
+- `GET /api/v1/environments` - List all environments
+- `POST /api/v1/environments` - Create a new environment
+- `GET /api/v1/environments/{id}` - Get environment by ID
+- `PUT /api/v1/environments/{id}` - Update an environment
+- `DELETE /api/v1/environments/{id}` - Delete an environment
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
