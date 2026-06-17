@@ -1,28 +1,76 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration progress, components, and workflows.
 
----
+## Quick Start
 
-### Principles for each of these repositories:
+### Local Development
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Development Guidelines
+2. Run the application:
+```bash
+python app.py
+```
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+The API will be available at `http://localhost:8000`.
 
-## Continuous Integration (CI) Pipeline
+### Using Docker
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Workflows
+- `GET /api/v1/workflows` - List all workflows (with filtering, sorting, pagination)
+- `POST /api/v1/workflows` - Create a new workflow
+- `GET /api/v1/workflows/{workflow_id}` - Get a specific workflow
+- `PUT /api/v1/workflows/{workflow_id}` - Update a workflow
+- `DELETE /api/v1/workflows/{workflow_id}` - Delete a workflow
+
+### Components
+- `GET /api/v1/components` - List all components (with filtering, sorting, pagination)
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{component_id}` - Get a specific component
+- `PUT /api/v1/components/{component_id}` - Update a component
+- `DELETE /api/v1/components/{component_id}` - Delete a component
+
+### Defects
+- `GET /api/v1/defects` - List all defects (with filtering, sorting, pagination)
+- `POST /api/v1/defects` - Create a new defect
+- `GET /api/v1/defects/{defect_id}` - Get a specific defect
+- `PUT /api/v1/defects/{defect_id}` - Update a defect
+- `DELETE /api/v1/defects/{defect_id}` - Delete a defect
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get migration dashboard statistics
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses in-memory storage. All data is reset when the application restarts. Sample seed data is automatically created on startup.
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path for all routes (for reverse proxy setups) | (empty) |
