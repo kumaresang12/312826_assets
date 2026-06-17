@@ -1,28 +1,85 @@
-# 312826_riai-assets
+# User Management Application API
 
-This repository is part of the ReInvention.AI platform.
+API for managing users, settings, and user profiles.
 
----
+## Quick Start
 
-### Principles for each of these repositories:
+### Local Development
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Development Guidelines
+2. Run the application:
+```bash
+python app.py
+```
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+3. Access the API at `http://localhost:8000`
 
-## Continuous Integration (CI) Pipeline
+### Docker
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Build the image:
+```bash
+docker build -t user-management-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 user-management-api
+```
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+- OpenAPI JSON: `http://localhost:8000/openapi.json`
+
+## Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+### Users
+- `GET /api/v1/users` - List users (with pagination, filtering, sorting)
+- `POST /api/v1/users` - Create a new user
+- `GET /api/v1/users/{id}` - Get user by ID
+- `PUT /api/v1/users/{id}` - Update user
+- `DELETE /api/v1/users/{id}` - Delete user
+
+### Profile
+- `GET /api/v1/profile` - Get current user profile
+- `PUT /api/v1/profile` - Update current user profile
+
+### Settings
+- `GET /api/v1/settings` - Get user settings
+- `PUT /api/v1/settings` - Update user settings
+
+### Authentication
+- `POST /api/v1/auth/login` - User login
+- `POST /api/v1/auth/logout` - User logout
+
+## Query Parameters for User List
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| search | string | Search by name or email |
+| status | string | Filter by status (active, inactive, pending) |
+| role | string | Filter by role (admin, manager, user) |
+| sort_by | string | Sort field (name, email, created_at, last_login) |
+| order | string | Sort order (asc, desc) |
+| page | integer | Page number (default: 1) |
+| page_size | integer | Items per page (default: 20, max: 100) |
+
+## Sample Data
+
+The application comes pre-seeded with 5 sample users:
+- Alice Anderson (admin, active)
+- Bob Brown (manager, active)
+- Carol Chen (user, active)
+- David Davis (user, inactive)
+- Emma Edwards (user, pending)
