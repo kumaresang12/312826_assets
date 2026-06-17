@@ -1,28 +1,113 @@
-# 312826_riai-assets
+# Document Management Portal API
 
-This repository is part of the ReInvention.AI platform.
+API for document management system with user authentication, document uploads, notifications, and admin dashboard.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **User Management**: Create, read, update, and delete user accounts with role-based access (admin, user, viewer)
+- **Document Management**: Upload, organize, and track documents with categorization and approval workflows
+- **Notifications**: Real-time notification system for document status changes and user activities
+- **Admin Dashboard**: Aggregated statistics for system monitoring
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Prerequisites
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+- Python 3.11+
+- pip
 
-## Continuous Integration (CI) Pipeline
+### Installation
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+3. Run the application:
+
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+### Using Docker
+
+Build and run the Docker container:
+
+```bash
+docker build -t document-management-portal .
+docker run -p 8000:8000 document-management-portal
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation:
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check API health status
+
+### Users
+- `GET /api/v1/users` - List all users (with filtering, sorting, pagination)
+- `POST /api/v1/users` - Create a new user
+- `GET /api/v1/users/{user_id}` - Get user by ID
+- `PUT /api/v1/users/{user_id}` - Update user
+- `DELETE /api/v1/users/{user_id}` - Delete user
+
+### Documents
+- `GET /api/v1/documents` - List all documents (with filtering, sorting, pagination)
+- `POST /api/v1/documents` - Upload a new document
+- `GET /api/v1/documents/{document_id}` - Get document by ID
+- `PUT /api/v1/documents/{document_id}` - Update document
+- `DELETE /api/v1/documents/{document_id}` - Delete document
+
+### Notifications
+- `GET /api/v1/notifications` - List notifications
+- `POST /api/v1/notifications` - Create a notification
+- `GET /api/v1/notifications/{notification_id}` - Get notification by ID
+- `PUT /api/v1/notifications/{notification_id}` - Update notification (mark as read)
+- `DELETE /api/v1/notifications/{notification_id}` - Delete notification
+- `POST /api/v1/notifications/mark-all-read` - Mark all notifications as read for a user
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get aggregated dashboard statistics
+
+## Data Model
+
+### User
+- Roles: `admin`, `user`, `viewer`
+- Status: `active`, `inactive`, `pending`
+
+### Document
+- Categories: `report`, `contract`, `invoice`, `policy`, `other`
+- Status: `draft`, `pending_review`, `approved`, `rejected`
+
+### Notification
+- Types: `document_uploaded`, `document_approved`, `document_rejected`, `user_registered`, `system`
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path prefix for all routes | (empty) |
+
+## Sample Data
+
+The application seeds sample data on startup including:
+- 4 sample users with different roles
+- 5 sample documents in various categories and statuses
+- 4 sample notifications
+
+## Technology Stack
+
+- **Framework**: FastAPI
+- **Server**: Uvicorn
+- **Validation**: Pydantic v2
+- **Storage**: In-memory dictionary (no external database required)
