@@ -1,28 +1,91 @@
-# 312826_riai-assets
+# Medication Worklist API
 
-This repository is part of the ReInvention.AI platform.
+HIPAA-compliant medication worklist and task management API for healthcare workflows.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Task management with priority levels and status tracking
+- Patient management with medical record numbers (MRN)
+- Medication tracking with review workflows
+- User workload management
+- Dashboard statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+Or with uvicorn directly:
+```bash
+uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+3. Access the API:
+- API Documentation: http://localhost:8000/docs
+- Health Check: http://localhost:8000/api/v1/health
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t medication-worklist-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 medication-worklist-api
+```
+
+## API Endpoints
+
+### Tasks
+- `GET /api/v1/tasks` - List tasks with filtering and pagination
+- `POST /api/v1/tasks` - Create a new task
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PUT /api/v1/tasks/{task_id}` - Update task
+- `DELETE /api/v1/tasks/{task_id}` - Delete/cancel task
+- `POST /api/v1/tasks/{task_id}/assign` - Assign task to user
+- `PATCH /api/v1/tasks/{task_id}/status` - Update task status
+
+### Patients
+- `GET /api/v1/patients` - List patients
+- `POST /api/v1/patients` - Create patient
+- `GET /api/v1/patients/{patient_id}` - Get patient details
+- `PUT /api/v1/patients/{patient_id}` - Update patient
+- `GET /api/v1/patients/{patient_id}/medications` - List patient medications
+- `POST /api/v1/patients/{patient_id}/medications` - Add medication
+
+### Medications
+- `GET /api/v1/medications/{medication_id}` - Get medication details
+- `PUT /api/v1/medications/{medication_id}` - Update medication
+- `DELETE /api/v1/medications/{medication_id}` - Discontinue medication
+- `POST /api/v1/medications/{medication_id}/review` - Submit medication review
+
+### Users
+- `GET /api/v1/users` - List users
+- `GET /api/v1/users/{user_id}` - Get user details
+- `GET /api/v1/users/{user_id}/workload` - Get user workload summary
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
+
+## Data Storage
+
+This application uses in-memory storage for demonstration purposes. Data will be reset when the application restarts. The application seeds sample data on startup including:
+- 4 healthcare users (physician, nurse, pharmacist, care coordinator)
+- 3 patients with medical histories
+- 5 medications across patients
+- 5 tasks of various types and priorities
