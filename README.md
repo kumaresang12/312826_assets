@@ -1,28 +1,100 @@
-# 312826_riai-assets
+# Exam Tracking System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing student exams, registrations, and results.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Student management with status tracking
+- Exam scheduling and configuration
+- Exam registration with eligibility validation
+- Result tracking with automatic grade calculation
+- Dashboard statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Setup
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-## Continuous Integration (CI) Pipeline
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Run the application:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t exam-tracking-system .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 exam-tracking-system
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Students
+- `GET /api/v1/students` - List students with filtering and pagination
+- `POST /api/v1/students` - Register a new student
+- `GET /api/v1/students/{student_id}` - Get student details
+- `PUT /api/v1/students/{student_id}` - Update student profile
+- `DELETE /api/v1/students/{student_id}` - Delete a student
+
+### Exams
+- `GET /api/v1/exams` - List exams with filtering and pagination
+- `POST /api/v1/exams` - Create a new exam
+- `GET /api/v1/exams/{exam_id}` - Get exam details
+- `PUT /api/v1/exams/{exam_id}` - Update an exam
+- `DELETE /api/v1/exams/{exam_id}` - Delete an exam
+
+### Registrations
+- `GET /api/v1/registrations` - List registrations with filtering
+- `POST /api/v1/registrations` - Register a student for an exam
+- `GET /api/v1/registrations/{registration_id}` - Get registration details
+- `PUT /api/v1/registrations/{registration_id}` - Update registration status
+- `DELETE /api/v1/registrations/{registration_id}` - Cancel a registration
+
+### Results
+- `GET /api/v1/results` - List results with filtering
+- `POST /api/v1/results` - Enter exam result
+- `GET /api/v1/results/{result_id}` - Get result details
+- `PUT /api/v1/results/{result_id}` - Update exam result
+- `DELETE /api/v1/results/{result_id}` - Delete a result
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Data Storage
+
+This application uses in-memory storage. Data is seeded with sample records on startup and will be reset when the application restarts.
+
+## Grade Calculation
+
+Grades are automatically calculated based on percentage scores:
+- A: ≥90%
+- B: ≥80%
+- C: ≥70%
+- D: ≥60%
+- F: <60%
