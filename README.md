@@ -1,28 +1,89 @@
-# 312826_riai-assets
+# Personal Loan Management Platform API
 
-This repository is part of the ReInvention.AI platform.
+REST API for personal loan application, underwriting, and disbursement workflows.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Loan application submission and management
+- Identity and credit verification workflow
+- Underwriting decision processing
+- Loan offer generation and acceptance
+- Fund disbursement management
+- Document upload and management
+- Underwriting notes tracking
+- Dashboard statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at http://localhost:8000
+
+### Docker
+
+Build and run with Docker:
+```bash
+docker build -t loan-platform .
+docker run -p 8000:8000 loan-platform
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## API Endpoints
+
+### Applications
+- `GET /api/v1/applications` - List all applications
+- `POST /api/v1/applications` - Create new application
+- `GET /api/v1/applications/{id}` - Get application details
+- `PUT /api/v1/applications/{id}` - Update application
+- `DELETE /api/v1/applications/{id}` - Delete application
+
+### Application Workflow
+- `POST /api/v1/applications/{id}/verify` - Run verification
+- `POST /api/v1/applications/{id}/decision` - Submit underwriting decision
+- `POST /api/v1/applications/{id}/offer` - Create loan offer
+- `POST /api/v1/applications/{id}/offer/accept` - Accept offer
+- `POST /api/v1/applications/{id}/disburse` - Initiate disbursement
+
+### Documents
+- `GET /api/v1/documents` - List documents
+- `POST /api/v1/documents` - Upload document
+- `GET /api/v1/documents/{id}` - Get document
+- `DELETE /api/v1/documents/{id}` - Delete document
+
+### Underwriting Notes
+- `GET /api/v1/underwriting-notes` - List notes
+- `POST /api/v1/underwriting-notes` - Create note
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get statistics
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+## Loan Application Workflow
+
+1. **Submit Application** - Create new loan application
+2. **Verify** - Run identity and credit verification
+3. **Decision** - Underwriter approves or declines
+4. **Offer** - Generate loan offer for approved applications
+5. **Accept** - Applicant accepts the offer
+6. **Disburse** - Funds are disbursed to applicant
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for reverse proxy deployments
