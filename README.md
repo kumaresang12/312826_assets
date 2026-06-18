@@ -1,28 +1,97 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration progress across components and waves.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Wave Management**: Create and manage migration waves with target dates and coverage goals
+- **Component Tracking**: Track individual component migration status, complexity, and test coverage
+- **Quality Gates**: Define and monitor quality thresholds for each wave
+- **Dashboard Stats**: View overall migration progress and statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+Build and run with Docker:
+
+```bash
+docker build -t migration-tracker-api .
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Waves
+- `GET /api/v1/waves` - List all migration waves
+- `POST /api/v1/waves` - Create a new wave
+- `GET /api/v1/waves/{wave_id}` - Get wave details
+- `PUT /api/v1/waves/{wave_id}` - Update a wave
+- `DELETE /api/v1/waves/{wave_id}` - Delete a wave
+
+### Components
+- `GET /api/v1/components` - List components (with filtering, sorting, pagination)
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{component_id}` - Get component details
+- `PUT /api/v1/components/{component_id}` - Update a component
+- `DELETE /api/v1/components/{component_id}` - Delete a component
+
+### Quality Gates
+- `GET /api/v1/quality-gates` - List quality gates
+- `POST /api/v1/quality-gates` - Create a new quality gate
+- `GET /api/v1/quality-gates/{gate_id}` - Get quality gate details
+- `PUT /api/v1/quality-gates/{gate_id}` - Update a quality gate
+- `DELETE /api/v1/quality-gates/{gate_id}` - Delete a quality gate
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get migration statistics
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Model
+
+### Wave
+Represents a migration wave with:
+- Wave number (1-10)
+- Name and description
+- Start and end dates
+- Status (planned, in_progress, completed, blocked)
+- Target and actual coverage percentages
+
+### Component
+Tracks individual components being migrated:
+- Name, description, and file paths
+- Complexity level (low, medium, high, critical)
+- Migration status (pending, in_progress, migrated, verified, rollback)
+- Priority score and test coverage
+
+### Quality Gate
+Defines quality thresholds:
+- Metric type (test_coverage, performance_lcp, bundle_size, e2e_pass_rate)
+- Threshold and current value
+- Auto-computed pass/fail status
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes
