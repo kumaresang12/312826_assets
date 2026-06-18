@@ -1,28 +1,100 @@
-# 312826_riai-assets
+# AWS Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking AWS EKS migration waves, applications, and deployment pipelines.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Applications**: Register and track applications for migration with criticality levels and status
+- **Migration Waves**: Organize migrations into waves with planned dates and status tracking
+- **Deployments**: Track deployment pipelines across environments (dev, staging, production)
+- **Dashboard**: View aggregated statistics and recent deployment activity
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the application
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at http://localhost:8000
+
+### Docker
+
+```bash
+# Build the image
+docker build -t aws-migration-tracker .
+
+# Run the container
+docker run -p 8000:8000 aws-migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Applications
+- `GET /api/v1/applications` - List all applications (with filtering, sorting, pagination)
+- `POST /api/v1/applications` - Register a new application
+- `GET /api/v1/applications/{id}` - Get application details
+- `PUT /api/v1/applications/{id}` - Update application
+- `DELETE /api/v1/applications/{id}` - Remove application
+
+### Migration Waves
+- `GET /api/v1/waves` - List all waves
+- `POST /api/v1/waves` - Create a new wave
+- `GET /api/v1/waves/{id}` - Get wave details with assigned applications
+- `PUT /api/v1/waves/{id}` - Update wave
+- `DELETE /api/v1/waves/{id}` - Delete wave (only if no applications assigned)
+
+### Deployments
+- `GET /api/v1/deployments` - List all deployments
+- `POST /api/v1/deployments` - Trigger a new deployment
+- `GET /api/v1/deployments/{id}` - Get deployment details
+- `POST /api/v1/deployments/{id}/rollback` - Rollback a deployment
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get migration statistics
+
+## Query Parameters
+
+### Applications
+- `search` - Search by name or description
+- `wave_id` - Filter by migration wave
+- `status` - Filter by status (pending, in_progress, migrated, failed, rolled_back)
+- `criticality` - Filter by criticality (low, medium, high, critical)
+- `sort_by` - Sort field (name, criticality, status, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page (1-100)
+
+### Waves
+- `status` - Filter by status (planned, in_progress, completed, on_hold)
+- `sort_by` - Sort field (name, start_date, status, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page (1-100)
+
+### Deployments
+- `application_id` - Filter by application
+- `status` - Filter by status (pending, building, deploying, succeeded, failed, rolled_back)
+- `environment` - Filter by environment (dev, staging, production)
+- `sort_by` - Sort field (created_at, status, environment)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page (1-100)
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
