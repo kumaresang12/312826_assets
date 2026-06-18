@@ -1,28 +1,85 @@
-# 312826_riai-assets
+# Employee Attendance Tracking API
 
-This repository is part of the ReInvention.AI platform.
+API for managing employee attendance, check-ins/check-outs, and leave requests.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Employee management (CRUD operations)
+- Attendance tracking (check-in/check-out)
+- Leave request management with approval workflow
+- Leave balance tracking per employee per year
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t employee-attendance-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 employee-attendance-api
+```
+
+## API Documentation
+
+Once running, access:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Employees
+- `GET /api/v1/employees` - List all employees
+- `POST /api/v1/employees` - Create a new employee
+- `GET /api/v1/employees/{id}` - Get employee by ID
+- `PUT /api/v1/employees/{id}` - Update an employee
+- `DELETE /api/v1/employees/{id}` - Deactivate an employee
+
+### Attendance
+- `GET /api/v1/attendance` - List attendance records
+- `POST /api/v1/attendance/check-in` - Record check-in
+- `POST /api/v1/attendance/{id}/check-out` - Record check-out
+- `GET /api/v1/attendance/summary` - Get attendance summary
+
+### Leave Requests
+- `GET /api/v1/leave-requests` - List leave requests
+- `POST /api/v1/leave-requests` - Submit leave request
+- `GET /api/v1/leave-requests/{id}` - Get leave request
+- `PUT /api/v1/leave-requests/{id}` - Update leave request
+- `DELETE /api/v1/leave-requests/{id}` - Cancel leave request
+- `POST /api/v1/leave-requests/{id}/approve` - Approve request
+- `POST /api/v1/leave-requests/{id}/reject` - Reject request
+- `POST /api/v1/leave-requests/{id}/request-changes` - Request changes
+
+### Leave Balances
+- `GET /api/v1/leave-balances` - List all balances
+- `GET /api/v1/leave-balances/{employee_id}` - Get employee balance
+- `PUT /api/v1/leave-balances/{employee_id}` - Update balance
+
+## Data Storage
+
+This application uses in-memory storage. Data persists while the application is running but resets on restart.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes
