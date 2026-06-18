@@ -1,0 +1,18 @@
+{
+  "agent_id": "54a9dcd9-ee6d-417c-89e0-2eb9cb381acb",
+  "agent_name": "LazyGuru",
+  "protocol": "a2a",
+  "build_id": "a2a-54a9dcd9",
+  "model": "bedrock-claude-haiku-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ]
+}
