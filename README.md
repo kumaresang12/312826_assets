@@ -1,28 +1,89 @@
-# 312826_riai-assets
+# Test Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing test cases, test executions, and quality metrics for software testing workflows.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Test Suites**: Organize test cases into logical groupings
+- **Test Cases**: Define detailed test cases with steps, preconditions, and expected results
+- **Test Executions**: Record execution results with duration, environment, and notes
+- **Dashboard**: View aggregated quality metrics and recent execution history
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at http://localhost:8000
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t test-management-system .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 test-management-system
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Test Suites
+- `GET /api/v1/test-suites` - List all test suites (with search, filter, sort, pagination)
+- `POST /api/v1/test-suites` - Create a new test suite
+- `GET /api/v1/test-suites/{id}` - Get a test suite by ID
+- `PUT /api/v1/test-suites/{id}` - Update a test suite
+- `DELETE /api/v1/test-suites/{id}` - Delete a test suite (cascades to test cases)
+
+### Test Cases
+- `GET /api/v1/test-cases` - List all test cases (with filters for suite, priority, type)
+- `POST /api/v1/test-cases` - Create a new test case
+- `GET /api/v1/test-cases/{id}` - Get a test case by ID
+- `PUT /api/v1/test-cases/{id}` - Update a test case
+- `DELETE /api/v1/test-cases/{id}` - Delete a test case (cascades to executions)
+
+### Test Executions
+- `GET /api/v1/test-executions` - List all executions (with date range filters)
+- `POST /api/v1/test-executions` - Record a new execution
+- `GET /api/v1/test-executions/{id}` - Get an execution by ID
+- `DELETE /api/v1/test-executions/{id}` - Delete an execution
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get aggregated quality metrics
+
+## Data Model
+
+### Test Suite
+- Unique name, description, status (active/archived/draft)
+- Tracks test case count
+
+### Test Case
+- Auto-generated number (TC-001, TC-002, etc.)
+- Title, description, preconditions, steps, expected result
+- Priority (critical/high/medium/low)
+- Type (unit/integration/functional/performance/acceptance)
+
+### Test Execution
+- Auto-generated number (EX-001, EX-002, etc.)
+- Result (passed/failed/blocked/skipped)
+- Duration, executed by, environment, notes, execution timestamp
+
+## API Documentation
+
+Interactive API documentation available at:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
