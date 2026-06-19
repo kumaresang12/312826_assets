@@ -8,18 +8,19 @@ from langchain_litellm import ChatLiteLLM
 
 from langgraph.prebuilt import ToolNode, tools_condition
 from em_tool import search_knowledge_base, set_subject_token
+from web_search_tool import web_search
 
 SYSTEM_INSTRUCTIONS = (Path(__file__).parent / "instructions.md").read_text(encoding="utf-8") if (Path(__file__).parent / "instructions.md").exists() else ""
 
 class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], lambda x, y: list(x) + list(y)]
 
-tools = [search_knowledge_base]
+tools = [search_knowledge_base, web_search]
 
 # Read LLM configuration from environment variables (set at runtime)
 llm_proxy_url = os.environ.get("LLM_PROXY_URL", "http://localhost:4000")
 llm_proxy_api_key = os.environ.get("LLM_PROXY_API_KEY", "")
-llm = ChatLiteLLM(model="openai/bedrock-claude-haiku-4-5", api_base=llm_proxy_url, api_key=llm_proxy_api_key, temperature=0.7)
+llm = ChatLiteLLM(model="openai/bedrock-claude-sonnet-3-7", api_base=llm_proxy_url, api_key=llm_proxy_api_key, temperature=0.7)
 llm_with_tools = llm.bind_tools(tools)
 
 def agent_node(state: AgentState) -> dict:
