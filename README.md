@@ -1,28 +1,105 @@
-# 312826_riai-assets
+# Student Onboarding Platform API
 
-This repository is part of the ReInvention.AI platform.
+API for student registration, onboarding workflow, course enrollment, and document management.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Student Management**: Register, update, and manage student accounts
+- **Profile Management**: Detailed student profile information
+- **Onboarding Workflow**: Step-by-step onboarding process with progress tracking
+- **Course Management**: Create and manage courses with enrollment capacity
+- **Enrollment System**: Student course enrollment with progress tracking
+- **Document Management**: Upload and verify student documents
+- **Dashboard Statistics**: Aggregate metrics for platform overview
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t student-onboarding-platform .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 student-onboarding-platform
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Students
+- `GET /api/v1/students` - List all students (with filtering, sorting, pagination)
+- `POST /api/v1/students` - Register a new student
+- `GET /api/v1/students/{student_id}` - Get student details
+- `PUT /api/v1/students/{student_id}` - Update student information
+- `DELETE /api/v1/students/{student_id}` - Delete a student
+
+### Student Profiles
+- `GET /api/v1/students/{student_id}/profile` - Get student profile
+- `PUT /api/v1/students/{student_id}/profile` - Update student profile
+
+### Onboarding Steps
+- `GET /api/v1/onboarding-steps` - List all onboarding steps
+- `POST /api/v1/onboarding-steps` - Create an onboarding step
+- `GET /api/v1/onboarding-steps/{step_id}` - Get step details
+- `PUT /api/v1/onboarding-steps/{step_id}` - Update a step
+- `DELETE /api/v1/onboarding-steps/{step_id}` - Delete a step
+
+### Onboarding Progress
+- `GET /api/v1/students/{student_id}/onboarding-progress` - Get student's progress
+- `PUT /api/v1/students/{student_id}/onboarding-progress/{step_id}` - Update progress
+
+### Courses
+- `GET /api/v1/courses` - List all courses
+- `POST /api/v1/courses` - Create a new course
+- `GET /api/v1/courses/{course_id}` - Get course details
+- `PUT /api/v1/courses/{course_id}` - Update a course
+- `DELETE /api/v1/courses/{course_id}` - Delete a course
+
+### Enrollments
+- `GET /api/v1/enrollments` - List all enrollments
+- `POST /api/v1/enrollments` - Create an enrollment
+- `GET /api/v1/enrollments/{enrollment_id}` - Get enrollment details
+- `PUT /api/v1/enrollments/{enrollment_id}` - Update an enrollment
+- `DELETE /api/v1/enrollments/{enrollment_id}` - Delete an enrollment
+
+### Documents
+- `GET /api/v1/documents` - List all documents
+- `POST /api/v1/documents` - Upload a document
+- `GET /api/v1/documents/{document_id}` - Get document details
+- `PUT /api/v1/documents/{document_id}` - Update document verification
+- `DELETE /api/v1/documents/{document_id}` - Delete a document
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get platform statistics
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses an in-memory data store. Data is seeded on startup with sample students, courses, onboarding steps, enrollments, and documents. All data is lost when the application restarts.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (e.g., `/app`)
