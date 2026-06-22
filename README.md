@@ -1,28 +1,101 @@
-# 312826_riai-assets
+# Java to Python Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Java-to-Python migration projects, performance benchmarks, and quality gates.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Application Management**: Track migration applications across multiple waves
+- **Performance Benchmarks**: Record and compare Java vs Python performance metrics
+- **Quality Gates**: Manage go/no-go decisions at key migration milestones
+- **Dashboard**: View aggregated migration progress and statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Applications
+- `GET /api/v1/applications` - List all applications (with filtering, sorting, pagination)
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{id}` - Get application by ID
+- `PUT /api/v1/applications/{id}` - Update an application
+- `DELETE /api/v1/applications/{id}` - Delete an application
+
+### Benchmarks
+- `GET /api/v1/benchmarks` - List all benchmarks
+- `POST /api/v1/benchmarks` - Create a new benchmark
+- `GET /api/v1/benchmarks/{id}` - Get benchmark by ID
+- `PUT /api/v1/benchmarks/{id}` - Update a benchmark
+- `DELETE /api/v1/benchmarks/{id}` - Delete a benchmark
+
+### Quality Gates
+- `GET /api/v1/quality-gates` - List all quality gates
+- `POST /api/v1/quality-gates` - Create a new quality gate
+- `GET /api/v1/quality-gates/{id}` - Get quality gate by ID
+- `PUT /api/v1/quality-gates/{id}` - Update a quality gate
+- `DELETE /api/v1/quality-gates/{id}` - Delete a quality gate
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary
+
+## Query Parameters
+
+### Application List Filters
+- `search` - Search by application name (case-insensitive)
+- `wave` - Filter by wave number (1-5)
+- `status` - Filter by status (not_started, in_progress, dev_complete, cutover_ready, in_hypercare, completed)
+- `sort_by` - Sort field (name, wave, status, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page (max 100)
+
+### Benchmark List Filters
+- `application_id` - Filter by application
+- `test_type` - Filter by test type (load, stress, endurance)
+- `result` - Filter by result (pass, fail, pending)
+
+### Quality Gate List Filters
+- `application_id` - Filter by application
+- `gate_type` - Filter by gate type (wave_readiness, dev_completion, pre_cutover, hypercare_closure, handover)
+- `decision` - Filter by decision (go, no_go, pending)
+
+## Benchmark SLO Criteria
+
+Benchmarks are automatically evaluated against SLO targets:
+- Python P95 response time ≤ 500ms
+- Throughput ratio (Python/Java) ≥ 95%
+- Python error rate < 0.1%
+
+## API Documentation
+
+Interactive API documentation available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
