@@ -1,28 +1,96 @@
-# 312826_riai-assets
+# Cloud Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking wave-based application migration with automated deployment pipelines.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Wave Management**: Organize migrations into waves with scheduling and status tracking
+- **Application Tracking**: Track applications with database types, complexity, and dependencies
+- **Deployment Pipelines**: Manage deployments with blue-green, canary, rolling, and parallel strategies
+- **Dashboard**: Real-time summary of migration progress
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the server
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+```bash
+# Build the image
+docker build -t cloud-migration-tracker .
+
+# Run the container
+docker run -p 8000:8000 cloud-migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Waves
+- `GET /api/v1/waves` - List all migration waves
+- `POST /api/v1/waves` - Create a new wave
+- `GET /api/v1/waves/{wave_id}` - Get wave details
+- `PUT /api/v1/waves/{wave_id}` - Update a wave
+- `DELETE /api/v1/waves/{wave_id}` - Delete a wave
+
+### Applications
+- `GET /api/v1/applications` - List applications (with filtering and pagination)
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{application_id}` - Get application details
+- `PUT /api/v1/applications/{application_id}` - Update an application
+- `DELETE /api/v1/applications/{application_id}` - Delete an application
+
+### Deployments
+- `GET /api/v1/deployments` - List deployments (with filtering and pagination)
+- `POST /api/v1/deployments` - Create a new deployment
+- `GET /api/v1/deployments/{deployment_id}` - Get deployment details
+- `PUT /api/v1/deployments/{deployment_id}` - Update a deployment
+- `DELETE /api/v1/deployments/{deployment_id}` - Delete a deployment
+- `POST /api/v1/deployments/{deployment_id}/rollback` - Rollback a deployment
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Models
+
+### Wave Status
+- `not_started` - Wave not yet begun
+- `in_progress` - Wave actively being executed
+- `completed` - All applications in wave migrated
+- `blocked` - Wave blocked due to issues
+
+### Application Status
+- `pending` - Awaiting migration
+- `migrating` - Currently being migrated
+- `validating` - Migration complete, validation in progress
+- `completed` - Successfully migrated
+- `failed` - Migration failed
+- `rolled_back` - Rolled back to previous state
+
+### Deployment Status
+- `pending` - Deployment queued
+- `running` - Deployment in progress
+- `success` - Deployment completed successfully
+- `failed` - Deployment failed
+- `rolled_back` - Deployment rolled back
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for the application (e.g., `/myapp`)
