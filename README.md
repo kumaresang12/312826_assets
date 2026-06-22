@@ -1,28 +1,108 @@
-# 312826_riai-assets
+# Cloud Migration Manager API
 
-This repository is part of the ReInvention.AI platform.
+API for managing wave-based cloud migration deployments with automated pipelines.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Waves**: Organize migrations into time-bound waves with priority levels
+- **Applications**: Track applications scheduled for migration with dependencies
+- **Deployments**: Manage deployment pipelines with multiple strategies (blue-green, rolling, canary, recreate)
+- **Dashboard**: Real-time migration progress and statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t cloud-migration-manager .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 cloud-migration-manager
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Waves
+- `GET /api/v1/waves` - List all migration waves
+- `POST /api/v1/waves` - Create a new wave
+- `GET /api/v1/waves/{wave_id}` - Get wave details
+- `PUT /api/v1/waves/{wave_id}` - Update a wave
+- `DELETE /api/v1/waves/{wave_id}` - Delete a wave
+
+### Applications
+- `GET /api/v1/applications` - List all applications
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{application_id}` - Get application details
+- `PUT /api/v1/applications/{application_id}` - Update an application
+- `DELETE /api/v1/applications/{application_id}` - Delete an application
+
+### Deployments
+- `GET /api/v1/deployments` - List all deployments
+- `POST /api/v1/deployments` - Trigger a new deployment
+- `GET /api/v1/deployments/{deployment_id}` - Get deployment details
+- `DELETE /api/v1/deployments/{deployment_id}` - Delete a deployment record
+- `POST /api/v1/deployments/{deployment_id}/rollback` - Rollback a deployment
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary
+
+## Data Models
+
+### Wave Status
+- `planned` - Wave is scheduled for future
+- `in_progress` - Wave is currently active
+- `completed` - All applications migrated
+- `paused` - Wave temporarily halted
+
+### Application Status
+- `pending` - Not yet started
+- `in_progress` - Currently being migrated
+- `migrated` - Successfully migrated
+- `failed` - Migration failed
+- `rollback` - Rolled back to previous state
+
+### Deployment Status
+- `queued` - Waiting to start
+- `running` - Currently executing
+- `success` - Completed successfully
+- `failed` - Deployment failed
+- `rolled_back` - Reverted to previous version
+
+### Deployment Strategies
+- `blue_green` - Zero-downtime with parallel environments
+- `rolling` - Gradual replacement of instances
+- `canary` - Incremental traffic shifting
+- `recreate` - Stop old, start new (with downtime)
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (e.g., `/myapp`)
+
+## Sample Data
+
+The application starts with pre-seeded sample data including:
+- 3 migration waves
+- 5 applications with dependencies
+- 3 deployment records
+
+This allows immediate testing and exploration of the API.
