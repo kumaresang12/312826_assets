@@ -1,28 +1,92 @@
-# 312826_riai-assets
+# Cloud Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking wave-based cloud migration of applications with deployment pipelines and validation gates.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Wave Management**: Organize migrations into numbered waves with scheduling
+- **Application Tracking**: Track applications with database types, complexity, and dependencies
+- **Deployment Pipeline**: Manage deployments with blue/green, canary, rolling strategies
+- **Validation Gates**: Run data consistency, performance, integration, and security validations
+- **Dashboard**: Get migration progress summary and statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t cloud-migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 cloud-migration-tracker
+```
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Waves
+- `GET /api/v1/waves` - List waves
+- `POST /api/v1/waves` - Create wave
+- `GET /api/v1/waves/{wave_id}` - Get wave
+- `PUT /api/v1/waves/{wave_id}` - Update wave
+- `DELETE /api/v1/waves/{wave_id}` - Delete wave
+
+### Applications
+- `GET /api/v1/applications` - List applications
+- `POST /api/v1/applications` - Create application
+- `GET /api/v1/applications/{application_id}` - Get application
+- `PUT /api/v1/applications/{application_id}` - Update application
+- `DELETE /api/v1/applications/{application_id}` - Delete application
+
+### Deployments
+- `GET /api/v1/deployments` - List deployments
+- `POST /api/v1/deployments` - Create deployment
+- `GET /api/v1/deployments/{deployment_id}` - Get deployment
+- `PUT /api/v1/deployments/{deployment_id}` - Update deployment
+- `DELETE /api/v1/deployments/{deployment_id}` - Delete deployment
+- `POST /api/v1/deployments/{deployment_id}/rollback` - Rollback deployment
+
+### Validations
+- `GET /api/v1/validations` - List validations
+- `POST /api/v1/validations` - Create validation
+- `GET /api/v1/validations/{validation_id}` - Get validation
+- `PUT /api/v1/validations/{validation_id}` - Update validation
+- `DELETE /api/v1/validations/{validation_id}` - Delete validation
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration summary
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses an in-memory data store. Data is persisted only for the lifetime of the process. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path for reverse proxy setups | (empty) |
