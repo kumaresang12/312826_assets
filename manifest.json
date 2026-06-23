@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-971ed0ce",
+  "agent_id": "971ed0ce-2c31-443a-a182-10204c75a6ea",
+  "agent_name": "Live News Assistant Agent",
+  "display_name": "Live News Assistant Agent",
+  "description": "This agent provides summarized news updates across categories such as technology, business, and global events. It presents concise and relevant information to users",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 40479,
+  "created_at": "2026-06-23T09:48:13.017241+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://uat01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "c7541d49-74bd-497f-9af7-c09cfe1252e2"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
