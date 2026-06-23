@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-150ec764",
+  "agent_id": "150ec764-34f3-48bf-a55e-6c02d280aa5b",
+  "agent_name": "testing",
+  "display_name": "testing",
+  "description": "IST to UTC conversion",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 59335,
+  "created_at": "2026-06-23T10:24:25.844461+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
