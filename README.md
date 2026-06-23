@@ -1,28 +1,92 @@
-# 312826_riai-assets
+# Hospital Consultation System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing hospital consultations, patients, and prescriptions.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Patient Management**: Create, read, update, and delete patient records with MRN tracking
+- **Consultation Management**: Schedule and manage medical consultations with SOAP notes
+- **Vital Signs**: Record and track patient vital signs during consultations
+- **Prescription Management**: Create and track prescriptions with refill management
+- **Medication Database**: Maintain a database of medications with drug information
+- **Dashboard Statistics**: View summary statistics and recent activity
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Running Locally
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Running with Docker
+
+1. Build the image:
+```bash
+docker build -t hospital-consultation-system .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 hospital-consultation-system
+```
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Patients
+- `GET /api/v1/patients` - List patients with filtering and pagination
+- `POST /api/v1/patients` - Create a new patient
+- `GET /api/v1/patients/{patient_id}` - Get patient details
+- `PUT /api/v1/patients/{patient_id}` - Update patient information
+- `DELETE /api/v1/patients/{patient_id}` - Delete a patient
+- `GET /api/v1/patients/{patient_id}/summary` - Get patient summary dashboard
+
+### Consultations
+- `GET /api/v1/consultations` - List consultations with filtering
+- `POST /api/v1/consultations` - Create a new consultation
+- `GET /api/v1/consultations/{consultation_id}` - Get consultation details
+- `PUT /api/v1/consultations/{consultation_id}` - Update consultation
+- `DELETE /api/v1/consultations/{consultation_id}` - Delete a consultation
+- `POST /api/v1/consultations/{consultation_id}/vitals` - Add vital signs
+
+### Prescriptions
+- `GET /api/v1/prescriptions` - List prescriptions with filtering
+- `POST /api/v1/prescriptions` - Create a new prescription
+- `GET /api/v1/prescriptions/{prescription_id}` - Get prescription details
+- `PUT /api/v1/prescriptions/{prescription_id}` - Update prescription
+- `DELETE /api/v1/prescriptions/{prescription_id}` - Delete a prescription
+
+### Medications
+- `GET /api/v1/medications` - Search medications database
+- `POST /api/v1/medications` - Add a new medication
+- `GET /api/v1/medications/{medication_id}` - Get medication details
+- `PUT /api/v1/medications/{medication_id}` - Update medication
+- `DELETE /api/v1/medications/{medication_id}` - Soft delete a medication
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Data Storage
+
+This application uses in-memory storage. All data is reset when the application restarts. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
