@@ -1,28 +1,82 @@
-# 312826_riai-assets
+# Forecast Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing business forecasts, forecast versions, and testing/validation workflows.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Forecasts**: Create, read, update, and delete business forecasts
+- **Forecast Versions**: Track multiple versions of each forecast with variance calculations
+- **Test Cases**: Manage test cases for validating forecasts
+- **Dashboard**: View summary statistics and recent activity
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t forecast-management-system .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 forecast-management-system
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Forecasts
+- `GET /api/v1/forecasts` - List all forecasts (with filtering and pagination)
+- `POST /api/v1/forecasts` - Create a new forecast
+- `GET /api/v1/forecasts/{forecast_id}` - Get a forecast by ID
+- `PUT /api/v1/forecasts/{forecast_id}` - Update a forecast
+- `DELETE /api/v1/forecasts/{forecast_id}` - Delete a forecast
+
+### Forecast Versions
+- `GET /api/v1/forecasts/{forecast_id}/versions` - List versions for a forecast
+- `POST /api/v1/forecasts/{forecast_id}/versions` - Create a new version
+- `GET /api/v1/forecast-versions/{version_id}` - Get a version by ID
+- `PUT /api/v1/forecast-versions/{version_id}` - Update a version
+- `DELETE /api/v1/forecast-versions/{version_id}` - Delete a version
+
+### Test Cases
+- `GET /api/v1/test-cases` - List all test cases (with filtering and pagination)
+- `POST /api/v1/test-cases` - Create a new test case
+- `GET /api/v1/test-cases/{test_case_id}` - Get a test case by ID
+- `PUT /api/v1/test-cases/{test_case_id}` - Update a test case
+- `DELETE /api/v1/test-cases/{test_case_id}` - Delete a test case
+- `POST /api/v1/test-cases/{test_case_id}/execute` - Execute a test case
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get dashboard summary statistics
+
+## API Documentation
+
+Once running, access the interactive API documentation:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses an in-memory data store. Data is seeded with sample records on startup and will be reset when the application restarts.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
