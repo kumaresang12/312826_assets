@@ -7,14 +7,14 @@ from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, Base
 from langchain_litellm import ChatLiteLLM
 
 from langgraph.prebuilt import ToolNode, tools_condition
-from web_search_tool import web_search
+# from web_search_tool import web_search
 
 SYSTEM_INSTRUCTIONS = (Path(__file__).parent / "instructions.md").read_text(encoding="utf-8") if (Path(__file__).parent / "instructions.md").exists() else ""
 
 class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], lambda x, y: list(x) + list(y)]
 
-tools = [web_search]
+tools = []
 
 # Read LLM configuration from environment variables (set at runtime)
 llm_proxy_url = os.environ.get("LLM_PROXY_URL", "http://localhost:4000")
