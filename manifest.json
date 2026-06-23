@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-eefc49e8",
+  "agent_id": "eefc49e8-b20b-4ab7-9d19-57cb079e24ea",
+  "agent_name": "Agile Delivery & QA Coordinator",
+  "display_name": "Agile Delivery & QA Coordinator",
+  "description": "An intelligent delivery and quality assurance agent that helps Agile teams manage user stories, defects, testing activities, sprint execution, and release readiness. The agent acts as a hybrid Scrum Master, QA Lead, Business Analyst, and Delivery Manager, ensuring requirements are clearly defined, defects are properly tracked, testing is comprehensive, and project delivery remains on schedule. It improves collaboration between Product Managers, Developers, QA Engineers, and Stakeholders by providing structured guidance, documentation, and best practices.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 52333,
+  "created_at": "2026-06-23T10:01:07.172864+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://devops11.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "129a1349-e2ab-4b75-a633-66e0af78627f"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
