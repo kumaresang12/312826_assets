@@ -1,28 +1,106 @@
-# 312826_riai-assets
+# Hospital Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing patients, appointments, and clinical workflows in a hospital setting.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Patient Management**: Create, read, update, and delete patient records
+- **Doctor Management**: Manage doctor profiles and specializations
+- **Appointment Scheduling**: Schedule and manage patient appointments with conflict detection
+- **Medical Records**: Maintain comprehensive medical records for patients
+- **Dashboard Statistics**: View summary statistics and recent activity
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Prerequisites
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+- Python 3.11+
+- pip
 
-## Continuous Integration (CI) Pipeline
+### Installation
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Clone the repository and navigate to the project directory
+
+2. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
+3. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+4. Run the application:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+### Using Docker
+
+1. Build the image:
+```bash
+docker build -t hospital-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 hospital-api
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check API health status
+
+### Patients
+- `GET /api/v1/patients` - List all patients (with filtering, sorting, pagination)
+- `POST /api/v1/patients` - Create a new patient
+- `GET /api/v1/patients/{patient_id}` - Get patient details
+- `PUT /api/v1/patients/{patient_id}` - Update patient
+- `DELETE /api/v1/patients/{patient_id}` - Delete patient
+
+### Doctors
+- `GET /api/v1/doctors` - List all doctors (with filtering, sorting, pagination)
+- `POST /api/v1/doctors` - Create a new doctor
+- `GET /api/v1/doctors/{doctor_id}` - Get doctor details
+- `PUT /api/v1/doctors/{doctor_id}` - Update doctor
+- `DELETE /api/v1/doctors/{doctor_id}` - Delete doctor
+
+### Appointments
+- `GET /api/v1/appointments` - List all appointments (with filtering, sorting, pagination)
+- `POST /api/v1/appointments` - Schedule a new appointment
+- `GET /api/v1/appointments/{appointment_id}` - Get appointment details
+- `PUT /api/v1/appointments/{appointment_id}` - Update appointment
+- `DELETE /api/v1/appointments/{appointment_id}` - Cancel/delete appointment
+
+### Medical Records
+- `GET /api/v1/medical-records` - List all medical records (with filtering, sorting, pagination)
+- `POST /api/v1/medical-records` - Create a new medical record
+- `GET /api/v1/medical-records/{record_id}` - Get medical record details
+- `PUT /api/v1/medical-records/{record_id}` - Update medical record
+- `DELETE /api/v1/medical-records/{record_id}` - Delete medical record
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Data Storage
+
+This application uses an in-memory data store. All data is lost when the application restarts. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
+
+## License
+
+MIT License
