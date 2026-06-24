@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-e5bbcbdd",
+  "agent_id": "e5bbcbdd-2271-4467-ab29-ec0b75b5fe55",
+  "agent_name": "Research Assistant 95",
+  "display_name": "Research Assistant 95",
+  "description": "research a subject/topic",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 56213,
+  "created_at": "2026-06-24T11:28:57.066134+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
