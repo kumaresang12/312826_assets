@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-504ee141",
+  "agent_id": "504ee141-328f-4403-bafd-6c9d5ce14350",
+  "agent_name": "News Assistant 99",
+  "display_name": "News Assistant 99",
+  "description": "News assistant",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 64586,
+  "created_at": "2026-06-24T11:13:44.775988+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
