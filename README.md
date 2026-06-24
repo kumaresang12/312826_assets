@@ -1,28 +1,82 @@
-# 312826_riai-assets
+# Texdvfdbdf Student Onboarding System API
 
-This repository is part of the ReInvention.AI platform.
+API for student onboarding with fee processing, Canvas LMS integration, and portal access.
 
----
+## Quick Start
 
-### Principles for each of these repositories:
+### Local Development
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-## Development Guidelines
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+3. Run the application:
+```bash
+python app.py
+```
 
-## Continuous Integration (CI) Pipeline
+The API will be available at `http://localhost:8000`
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+### Docker
+
+Build and run using Docker:
+
+```bash
+docker build -t student-onboarding-api .
+docker run -p 8000:8000 student-onboarding-api
+```
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Students
+- `GET /api/v1/students` - List all students (with filtering and pagination)
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{student_id}` - Get a student by ID
+- `PUT /api/v1/students/{student_id}` - Update a student
+- `DELETE /api/v1/students/{student_id}` - Delete a student
+
+### Cohorts
+- `GET /api/v1/cohorts` - List all cohorts
+- `POST /api/v1/cohorts` - Create a new cohort
+- `GET /api/v1/cohorts/{cohort_id}` - Get a cohort by ID
+- `PUT /api/v1/cohorts/{cohort_id}` - Update a cohort
+- `DELETE /api/v1/cohorts/{cohort_id}` - Delete a cohort
+
+### Fees
+- `GET /api/v1/fees` - List all fees
+- `POST /api/v1/fees` - Create a new fee
+- `GET /api/v1/fees/{fee_id}` - Get a fee by ID
+- `PUT /api/v1/fees/{fee_id}` - Update a fee
+- `DELETE /api/v1/fees/{fee_id}` - Delete a fee
+
+### Payments
+- `GET /api/v1/payments` - List all payments
+- `POST /api/v1/payments` - Record a new payment
+- `GET /api/v1/payments/{payment_id}` - Get a payment by ID
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Data Storage
+
+This application uses an in-memory data store. All data will be reset when the application restarts. Sample data is seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
