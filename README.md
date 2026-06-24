@@ -1,28 +1,125 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking PHP-to-Python codebase migration projects, applications, and issues.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Track applications being migrated from PHP to Python
+- Manage migration issues with severity and status tracking
+- Record test runs with coverage and execution metrics
+- Dashboard statistics for migration progress overview
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Applications
+- `GET /api/v1/applications` - List all applications
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{id}` - Get application details
+- `PUT /api/v1/applications/{id}` - Update an application
+- `DELETE /api/v1/applications/{id}` - Delete an application
+
+### Issues
+- `GET /api/v1/issues` - List all issues
+- `POST /api/v1/issues` - Create a new issue
+- `GET /api/v1/issues/{id}` - Get issue details
+- `PUT /api/v1/issues/{id}` - Update an issue
+- `DELETE /api/v1/issues/{id}` - Delete an issue
+
+### Test Runs
+- `GET /api/v1/test-runs` - List all test runs
+- `POST /api/v1/test-runs` - Create a new test run
+- `GET /api/v1/test-runs/{id}` - Get test run details
+- `PUT /api/v1/test-runs/{id}` - Update a test run
+- `DELETE /api/v1/test-runs/{id}` - Delete a test run
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get migration dashboard statistics
+
+## Query Parameters
+
+### Applications List
+- `search` - Search by application name
+- `status` - Filter by status (pending, in_progress, testing, deployed, decommissioned)
+- `sort_by` - Sort field (name, lines_of_code, progress_percent, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+### Issues List
+- `search` - Search by title or description
+- `application_id` - Filter by application
+- `severity` - Filter by severity (critical, high, medium, low)
+- `status` - Filter by status (open, in_progress, resolved, closed)
+- `sort_by` - Sort field (title, severity, status, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+### Test Runs List
+- `application_id` - Filter by application
+- `test_type` - Filter by type (unit, integration, load, security, e2e)
+- `status` - Filter by status (pending, running, passed, failed)
+- `sort_by` - Sort field (test_type, status, coverage_percent, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+## Data Model
+
+### Application
+- Tracks PHP applications being migrated to Python
+- Records source and target frameworks
+- Monitors lines of code, database tables, and external API integrations
+- Tracks migration status and progress percentage
+
+### Issue
+- Links to an application
+- Auto-generates issue numbers (ISS-001, ISS-002, etc.)
+- Supports severity levels and status tracking
+- Can be assigned to team members
+
+### Test Run
+- Links to an application
+- Supports multiple test types (unit, integration, load, security, e2e)
+- Records test counts, coverage percentage, and execution time
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for reverse proxy deployments
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
