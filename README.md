@@ -1,28 +1,105 @@
-# 312826_riai-assets
+# Migration Wave Planner API
 
-This repository is part of the ReInvention.AI platform.
+API for managing PHP-to-Python migration waves, tracking application bundles, and monitoring migration execution progress.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Waves Management**: Create, update, and track migration waves with scheduling
+- **Bundle Tracking**: Manage application bundles assigned to each wave
+- **Execution Monitoring**: Track migration execution progress and results
+- **Dashboard**: View aggregated statistics and overall migration progress
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-wave-planner .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-wave-planner
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Waves
+- `GET /api/v1/waves` - List all migration waves
+- `POST /api/v1/waves` - Create a new wave
+- `GET /api/v1/waves/{wave_id}` - Get wave details
+- `PUT /api/v1/waves/{wave_id}` - Update a wave
+- `DELETE /api/v1/waves/{wave_id}` - Delete a wave
+
+### Bundles
+- `GET /api/v1/bundles` - List all application bundles
+- `POST /api/v1/bundles` - Create a new bundle
+- `GET /api/v1/bundles/{bundle_id}` - Get bundle details
+- `PUT /api/v1/bundles/{bundle_id}` - Update a bundle
+- `DELETE /api/v1/bundles/{bundle_id}` - Delete a bundle
+
+### Executions
+- `GET /api/v1/executions` - List all executions
+- `POST /api/v1/executions` - Start a new execution
+- `GET /api/v1/executions/{execution_id}` - Get execution details
+- `DELETE /api/v1/executions/{execution_id}` - Cancel an execution
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration statistics
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Model
+
+### Wave Status
+- `planned` - Wave is scheduled but not started
+- `in_progress` - Wave is currently active
+- `completed` - Wave has finished
+- `on_hold` - Wave is temporarily paused
+
+### Bundle Status
+- `pending` - Not yet started
+- `migrating` - Currently being migrated
+- `testing` - In testing phase
+- `deployed` - Successfully deployed
+- `rolled_back` - Rolled back due to issues
+
+### Execution Status
+- `queued` - Waiting to start
+- `running` - Currently executing
+- `passed` - Completed successfully
+- `failed` - Completed with errors
+- `cancelled` - Manually cancelled
+
+### Complexity Levels
+- `low` - Simple migration
+- `medium` - Moderate complexity
+- `high` - Complex migration
+- `critical` - Mission-critical service
+
+### Migration Approaches
+- `strangler` - Gradual replacement pattern
+- `parallel_run` - Run both systems simultaneously
+- `big_bang` - Complete cutover at once
