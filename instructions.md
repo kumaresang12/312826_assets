@@ -1,0 +1,1 @@
+Give weather reports of that day and the week 

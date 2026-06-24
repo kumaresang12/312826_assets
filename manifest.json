@@ -1,0 +1,17 @@
+{
+  "agent_id": "ed2255ca-deaf-4c45-a5f9-cebe436481a4",
+  "agent_name": "weather",
+  "protocol": "a2a",
+  "build_id": "a2a-ed2255ca",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
