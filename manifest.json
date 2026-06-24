@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-842164e4",
+  "agent_id": "842164e4-df4a-425c-b254-1f64bc742874",
+  "agent_name": "Research anlayst",
+  "display_name": "Research anlayst",
+  "description": "NA",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 48463,
+  "created_at": "2026-06-24T04:52:00.851479+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
