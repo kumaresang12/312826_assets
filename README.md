@@ -1,28 +1,88 @@
-# 312826_riai-assets
+# Migration Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing C++ to Python migration waves, applications, and quality metrics.
 
----
+## Quick Start
 
-### Principles for each of these repositories:
+### Local Development
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Development Guidelines
+2. Run the application:
+```bash
+python app.py
+```
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+Or with uvicorn directly:
+```bash
+uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+```
 
-## Continuous Integration (CI) Pipeline
+3. Access the API:
+- API Base URL: http://localhost:8000/api/v1
+- Health Check: http://localhost:8000/api/v1/health
+- API Documentation: http://localhost:8000/docs
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-management-system .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-management-system
+```
+
+## API Endpoints
+
+### Waves
+- `GET /api/v1/waves` - List all migration waves
+- `POST /api/v1/waves` - Create a new migration wave
+- `GET /api/v1/waves/{wave_id}` - Get a specific wave
+- `PUT /api/v1/waves/{wave_id}` - Update a wave
+- `DELETE /api/v1/waves/{wave_id}` - Delete a wave
+
+### Applications
+- `GET /api/v1/applications` - List all applications
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{application_id}` - Get a specific application
+- `PUT /api/v1/applications/{application_id}` - Update an application
+- `DELETE /api/v1/applications/{application_id}` - Delete an application
+
+### Quality Metrics
+- `GET /api/v1/quality-metrics` - List all quality metrics
+- `POST /api/v1/quality-metrics` - Record a new quality metric
+- `GET /api/v1/quality-metrics/{metric_id}` - Get a specific metric
+- `PUT /api/v1/quality-metrics/{metric_id}` - Update a metric
+- `DELETE /api/v1/quality-metrics/{metric_id}` - Delete a metric
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get dashboard summary statistics
+
+## Data Model
+
+### Wave
+Represents a migration phase with a sequence number, date range, and status.
+
+### Application
+Represents a C++ application being migrated, with complexity rating and quality metrics.
+
+### Quality Metric
+Point-in-time quality measurements for an application with gate status computation.
+
+## Quality Gate Rules
+
+A quality gate is considered **passed** when:
+- Test coverage >= 85%
+- Critical defects = 0
+- Security issues = 0 (or null)
+- Performance variance between -15% and +15% (or null)
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path prefix for all routes (default: empty)
