@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-9e84a50c",
+  "agent_id": "9e84a50c-c3e6-4b90-8ba5-1c5cf79aec12",
+  "agent_name": "Data Anlayst",
+  "display_name": "Data Anlayst",
+  "description": "NA",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 47059,
+  "created_at": "2026-06-24T11:58:51.144658+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
