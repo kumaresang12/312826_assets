@@ -1,28 +1,100 @@
-# 312826_riai-assets
+# Code Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Java to Python code migration progress with AI/ML capability integration and validation benchmarks.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Module Management**: Track code modules being migrated from Java to Python
+- **Validation Runs**: Compare Java and Python implementation outputs
+- **Performance Benchmarks**: Record and compare performance metrics
+- **Dashboard Statistics**: Aggregated migration progress overview
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Prerequisites
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+- Python 3.11+
+- pip
 
-## Continuous Integration (CI) Pipeline
+### Installation
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+3. Run the application:
+
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`.
+
+### Using Docker
+
+Build and run the Docker container:
+
+```bash
+docker build -t code-migration-tracker .
+docker run -p 8000:8000 code-migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Modules
+- `GET /api/v1/modules` - List all modules
+- `POST /api/v1/modules` - Create a new module
+- `GET /api/v1/modules/{module_id}` - Get module by ID
+- `PUT /api/v1/modules/{module_id}` - Update a module
+- `DELETE /api/v1/modules/{module_id}` - Delete a module
+
+### Validations
+- `GET /api/v1/validations` - List all validation runs
+- `POST /api/v1/validations` - Trigger a new validation
+- `GET /api/v1/validations/{validation_id}` - Get validation by ID
+- `DELETE /api/v1/validations/{validation_id}` - Delete a validation
+
+### Benchmarks
+- `GET /api/v1/benchmarks` - List all benchmarks
+- `POST /api/v1/benchmarks` - Record a new benchmark
+- `GET /api/v1/benchmarks/{benchmark_id}` - Get benchmark by ID
+- `DELETE /api/v1/benchmarks/{benchmark_id}` - Delete a benchmark
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses an in-memory store for data persistence. All data is reset when the application restarts. Sample data is seeded on startup for demonstration purposes.
+
+## Module Status Values
+
+- `pending` - Not yet started
+- `in_progress` - Migration in progress
+- `completed` - Migration complete, awaiting validation
+- `validated` - Fully validated and verified
+
+## Priority Levels
+
+- `low` - Low priority
+- `medium` - Normal priority
+- `high` - High priority
+- `critical` - Critical priority
+
+## Benchmark Metric Types
+
+- `latency` - Response time measurements
+- `throughput` - Processing rate measurements
+- `memory` - Memory usage measurements
+- `cpu` - CPU utilization measurements
