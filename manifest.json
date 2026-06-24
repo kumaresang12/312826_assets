@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-ad3706ee",
+  "agent_id": "ad3706ee-cafb-48d7-8cce-68a32ed16627",
+  "agent_name": "test",
+  "display_name": "test",
+  "description": "provide me  end to end steps to learn aws for beginners",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 45311,
+  "created_at": "2026-06-24T13:45:23.998243+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}

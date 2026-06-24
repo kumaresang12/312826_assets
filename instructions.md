@@ -1,0 +1,1 @@
+provide me if the person starts to learn aws where the person to begin to learn completely
