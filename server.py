@@ -34,20 +34,6 @@ from agent import run_agent
 app = FastAPI(title="Reasearch Assistant 49", description="Canvas agent: Research assistant", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-# Strip the ALB path prefix (e.g. /user/app) injected by ECS listener rules.
-# ROOT_PATH is set by the deployer; empty in Lambda so this middleware is a no-op there.
-_ROOT_PATH = os.environ.get("ROOT_PATH", "").rstrip("/")
-
-@app.middleware("http")
-async def _strip_prefix_middleware(request, call_next):
-    if _ROOT_PATH:
-        path = request.scope.get("path", "")
-        if path == _ROOT_PATH or path.startswith(_ROOT_PATH + "/"):
-            stripped = path[len(_ROOT_PATH):] or "/"
-            request.scope["path"] = stripped
-            request.scope["raw_path"] = stripped.encode("utf-8")
-    return await call_next(request)
-
 _bearer = HTTPBearer(auto_error=False)
 handler = Mangum(app, lifespan="off")
 
