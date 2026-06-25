@@ -1,28 +1,87 @@
-# 312826_riai-assets
+# Student Attendance Application
 
-This repository is part of the ReInvention.AI platform.
+Teacher-focused attendance application with student management and daily attendance tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Class management (CRUD operations)
+- Student roster management
+- Daily attendance tracking with draft support
+- 7-day edit window for submitted attendance
+- Audit logging for attendance changes
+- Dashboard with statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t student-attendance-app .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 student-attendance-app
+```
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Health check endpoint
+
+### Classes
+- `GET /api/v1/classes` - List all classes
+- `POST /api/v1/classes` - Create a new class
+- `GET /api/v1/classes/{class_id}` - Get class details
+- `PUT /api/v1/classes/{class_id}` - Update class
+- `DELETE /api/v1/classes/{class_id}` - Delete class
+- `GET /api/v1/classes/{class_id}/students` - Get students in a class
+
+### Students
+- `GET /api/v1/students` - List all students (paginated)
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{student_id}` - Get student details
+- `PUT /api/v1/students/{student_id}` - Update student
+- `DELETE /api/v1/students/{student_id}` - Delete student
+
+### Attendance
+- `GET /api/v1/attendance` - List attendance records (paginated)
+- `POST /api/v1/attendance` - Submit final attendance
+- `GET /api/v1/attendance/{class_id}/{date}` - Get attendance by class and date
+- `GET /api/v1/attendance/{attendance_id}` - Get attendance by ID
+- `PUT /api/v1/attendance/{attendance_id}` - Update attendance (within 7-day window)
+
+### Drafts
+- `GET /api/v1/attendance/{class_id}/draft?date=YYYY-MM-DD` - Get draft
+- `POST /api/v1/attendance/{class_id}/draft` - Save draft
+
+### Audit
+- `GET /api/v1/audit/attendance/{attendance_id}` - Get audit logs
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Data Storage
+
+This application uses an in-memory data store. Data will be reset when the application restarts. Sample data is automatically seeded on startup.
