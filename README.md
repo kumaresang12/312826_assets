@@ -1,28 +1,83 @@
-# 312826_riai-assets
+# Attendance Tracking System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing student attendance with check-in/check-out functionality.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Student Management**: Create, update, delete, and list students
+- **Class Management**: Create, update, delete, and list classes
+- **Enrollment**: Enroll and unenroll students in classes
+- **Attendance Tracking**: Check-in, check-out, and mark absences
+- **Dashboard**: View attendance summaries and statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t attendance-tracking-system .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 attendance-tracking-system
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Students
+- `GET /api/v1/students` - List all students
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{student_id}` - Get student by ID
+- `PUT /api/v1/students/{student_id}` - Update student
+- `DELETE /api/v1/students/{student_id}` - Delete student
+- `GET /api/v1/students/{student_id}/attendance-history` - Get attendance history
+
+### Classes
+- `GET /api/v1/classes` - List all classes
+- `POST /api/v1/classes` - Create a new class
+- `GET /api/v1/classes/{class_id}` - Get class by ID
+- `PUT /api/v1/classes/{class_id}` - Update class
+- `DELETE /api/v1/classes/{class_id}` - Delete class
+- `GET /api/v1/classes/{class_id}/roster` - Get class roster with attendance
+- `POST /api/v1/classes/{class_id}/enrollments` - Enroll student
+- `DELETE /api/v1/classes/{class_id}/enrollments/{student_id}` - Unenroll student
+
+### Attendance
+- `POST /api/v1/attendance/check-in` - Record student check-in
+- `POST /api/v1/attendance/check-out` - Record student check-out
+- `POST /api/v1/attendance/mark-absent` - Mark student as absent
+- `GET /api/v1/attendance/records` - List attendance records
+- `GET /api/v1/attendance/records/{record_id}` - Get attendance record
+- `PUT /api/v1/attendance/records/{record_id}` - Update attendance record
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get attendance summary
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
