@@ -41,6 +41,21 @@ import type {
   HealthResponse,
   ArchiveChatRequest,
   MarkAllReadResponse,
+  AgentDraftResponse,
+  AgentDraftCreateRequest,
+  AgentDraftListResponse,
+  AgentDraftListParams,
+  AgentIdentityUpdateRequest,
+  AgentInstructionsUpdateRequest,
+  GenerateInstructionsRequest,
+  ImproveInstructionsRequest,
+  GeneratedInstructionsResponse,
+  KnowledgeFileResponse,
+  KnowledgeFileListResponse,
+  DraftProgressResponse,
+  InstructionTemplateResponse,
+  InstructionTemplateListResponse,
+  AgentIconListResponse,
 } from './types';
 
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -363,6 +378,124 @@ export async function upload_file(file: File, chat_id?: string): Promise<FileUpl
     method: 'POST',
     body: formData,
   });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function create_agent_draft(data: AgentDraftCreateRequest): Promise<AgentDraftResponse> {
+  const res = await fetch(`${API_BASE}/agent-drafts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function list_agent_drafts(params: AgentDraftListParams = {}): Promise<AgentDraftListResponse> {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v === undefined || v === '' || v === null) return;
+    q.set(k, String(v));
+  });
+  const res = await fetch(`${API_BASE}/agent-drafts?${q}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function get_agent_draft(draft_id: string): Promise<AgentDraftResponse> {
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function delete_agent_draft(draft_id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(await res.text());
+}
+
+export async function update_agent_identity(draft_id: string, data: AgentIdentityUpdateRequest): Promise<AgentDraftResponse> {
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}/identity`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function update_agent_instructions(draft_id: string, data: AgentInstructionsUpdateRequest): Promise<AgentDraftResponse> {
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}/instructions`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function generate_agent_instructions(draft_id: string, data: GenerateInstructionsRequest): Promise<GeneratedInstructionsResponse> {
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}/instructions/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function improve_agent_instructions(draft_id: string, data: ImproveInstructionsRequest): Promise<GeneratedInstructionsResponse> {
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}/instructions/improve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function get_agent_knowledge_files(draft_id: string): Promise<KnowledgeFileListResponse> {
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}/knowledge`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function upload_knowledge_file(draft_id: string, file: File): Promise<KnowledgeFileResponse> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}/knowledge`, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function delete_knowledge_file(draft_id: string, file_id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}/knowledge/${file_id}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(await res.text());
+}
+
+export async function get_draft_progress(draft_id: string): Promise<DraftProgressResponse> {
+  const res = await fetch(`${API_BASE}/agent-drafts/${draft_id}/progress`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function list_instruction_templates(): Promise<InstructionTemplateListResponse> {
+  const res = await fetch(`${API_BASE}/instruction-templates`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function get_instruction_template(template_id: string): Promise<InstructionTemplateResponse> {
+  const res = await fetch(`${API_BASE}/instruction-templates/${template_id}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function list_agent_icons(): Promise<AgentIconListResponse> {
+  const res = await fetch(`${API_BASE}/agent-icons`);
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }

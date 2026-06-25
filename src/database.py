@@ -1,3 +1,4 @@
+"""In-memory store for the AI Marketplace API."""
 from typing import Any
 
 # Module-level singleton — persists for the lifetime of the process

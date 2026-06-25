@@ -1,27 +1,27 @@
+"""Pydantic schemas for request/response validation."""
 from datetime import datetime, date
 from typing import Optional, List, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+# Error Response
 class ErrorResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     status_code: int
     error_type: str
     message: str
     details: Optional[dict[str, Any]] = None
 
 
+# Pagination
 class PaginationMeta(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     page: int
     page_size: int
     total_items: int
     total_pages: int
 
 
-# Agent schemas
+# Agent Schemas
 class AgentBase(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     name: str = Field(max_length=255)
     description: str
     short_description: Optional[str] = Field(default=None, max_length=500)
@@ -31,19 +31,11 @@ class AgentBase(BaseModel):
     tags: Optional[List[str]] = None
 
 
-class AgentCreateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    name: str = Field(max_length=255)
-    description: str
-    short_description: Optional[str] = Field(default=None, max_length=500)
-    category_id: str
-    icon_url: Optional[str] = None
-    capabilities: Optional[List[str]] = None
-    tags: Optional[List[str]] = None
+class AgentCreateRequest(AgentBase):
+    pass
 
 
 class AgentUpdateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     name: Optional[str] = Field(default=None, max_length=255)
     description: Optional[str] = None
     short_description: Optional[str] = Field(default=None, max_length=500)
@@ -77,28 +69,22 @@ class AgentResponse(BaseModel):
 
 
 class AgentListResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     items: List[AgentResponse]
     pagination: PaginationMeta
 
 
-# Category schemas
+# Category Schemas
 class CategoryBase(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     name: str = Field(max_length=100)
     description: Optional[str] = Field(default=None, max_length=500)
     icon: Optional[str] = Field(default=None, max_length=50)
 
 
-class CategoryCreateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    name: str = Field(max_length=100)
-    description: Optional[str] = Field(default=None, max_length=500)
-    icon: Optional[str] = Field(default=None, max_length=50)
+class CategoryCreateRequest(CategoryBase):
+    pass
 
 
 class CategoryUpdateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     name: Optional[str] = Field(default=None, max_length=100)
     description: Optional[str] = Field(default=None, max_length=500)
     icon: Optional[str] = Field(default=None, max_length=50)
@@ -110,19 +96,17 @@ class CategoryResponse(BaseModel):
     name: str
     description: Optional[str] = None
     icon: Optional[str] = None
-    agent_count: int
+    agent_count: int = 0
     created_at: datetime
     updated_at: datetime
 
 
 class CategoryListResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     items: List[CategoryResponse]
 
 
-# User schemas
+# User Schemas
 class UserUpdateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     name: Optional[str] = Field(default=None, max_length=255)
     title: Optional[str] = Field(default=None, max_length=255)
     avatar_url: Optional[str] = None
@@ -139,15 +123,17 @@ class UserResponse(BaseModel):
     updated_at: datetime
 
 
-# Project schemas
-class ProjectCreateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+# Project Schemas
+class ProjectBase(BaseModel):
     name: str = Field(max_length=255)
     description: Optional[str] = None
 
 
+class ProjectCreateRequest(ProjectBase):
+    pass
+
+
 class ProjectUpdateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     name: Optional[str] = Field(default=None, max_length=255)
     description: Optional[str] = None
 
@@ -158,20 +144,18 @@ class ProjectResponse(BaseModel):
     name: str
     description: Optional[str] = None
     owner_id: str
-    chat_count: int
+    chat_count: int = 0
     created_at: datetime
     updated_at: datetime
 
 
 class ProjectListResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     items: List[ProjectResponse]
     pagination: PaginationMeta
 
 
-# Chat schemas
+# Chat Schemas
 class ChatCreateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     title: Optional[str] = Field(default=None, max_length=255)
     project_id: Optional[str] = None
     initial_message: Optional[str] = None
@@ -186,25 +170,22 @@ class ChatResponse(BaseModel):
     user_id: str
     is_archived: bool
     last_message_at: Optional[datetime] = None
-    message_count: int
+    message_count: int = 0
     created_at: datetime
     updated_at: datetime
 
 
 class ChatListResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     items: List[ChatResponse]
     pagination: PaginationMeta
 
 
-class ArchiveChatRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class ChatArchiveRequest(BaseModel):
     is_archived: bool
 
 
-# Message schemas
+# Message Schemas
 class MessageCreateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     content: str
     file_ids: Optional[List[str]] = None
 
@@ -218,9 +199,8 @@ class MessageResponse(BaseModel):
     created_at: datetime
 
 
-# Favorite schemas
+# Favorite Schemas
 class FavoriteCreateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     agent_id: str
 
 
@@ -234,12 +214,11 @@ class FavoriteResponse(BaseModel):
 
 
 class FavoriteListResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     items: List[FavoriteResponse]
     pagination: PaginationMeta
 
 
-# Notification schemas
+# Notification Schemas
 class NotificationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
@@ -253,13 +232,12 @@ class NotificationResponse(BaseModel):
 
 
 class NotificationListResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     items: List[NotificationResponse]
     pagination: PaginationMeta
     unread_count: int
 
 
-# Connector schemas
+# Connector Schemas
 class ConnectorResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
@@ -273,13 +251,11 @@ class ConnectorResponse(BaseModel):
 
 
 class ConnectorListResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     items: List[ConnectorResponse]
 
 
-# Worklist schemas
-class WorklistItemCreateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+# Worklist Item Schemas
+class WorklistItemBase(BaseModel):
     title: str = Field(max_length=255)
     description: Optional[str] = None
     status: Optional[Literal["pending", "in_progress", "completed", "blocked"]] = "pending"
@@ -288,8 +264,11 @@ class WorklistItemCreateRequest(BaseModel):
     project_id: Optional[str] = None
 
 
+class WorklistItemCreateRequest(WorklistItemBase):
+    pass
+
+
 class WorklistItemUpdateRequest(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     title: Optional[str] = Field(default=None, max_length=255)
     description: Optional[str] = None
     status: Optional[Literal["pending", "in_progress", "completed", "blocked"]] = None
@@ -314,14 +293,12 @@ class WorklistItemResponse(BaseModel):
 
 
 class WorklistItemListResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     items: List[WorklistItemResponse]
     pagination: PaginationMeta
 
 
-# Dashboard schemas
+# Dashboard Stats
 class DashboardStatsResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     total_projects: int
     total_chats: int
     total_agents_used: int
@@ -330,7 +307,7 @@ class DashboardStatsResponse(BaseModel):
     favorite_agents: List[AgentResponse]
 
 
-# File upload schemas
+# File Upload
 class FileUploadResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
@@ -341,6 +318,133 @@ class FileUploadResponse(BaseModel):
     created_at: datetime
 
 
-class MarkAllReadResponse(BaseModel):
+# Agent Draft Schemas
+class AgentDraftCreateRequest(BaseModel):
+    name: Optional[str] = Field(default=None, max_length=100)
+    description: Optional[str] = Field(default=None, max_length=500)
+
+
+class AgentIdentityData(BaseModel):
+    name: Optional[str] = Field(default=None, max_length=100)
+    description: Optional[str] = Field(default=None, max_length=500)
+    icon_id: Optional[str] = None
+
+
+class AgentInstructionsData(BaseModel):
+    template_id: Optional[str] = None
+    template_name: Optional[str] = None
+    content: Optional[str] = None
+    purpose: Optional[str] = Field(default=None, max_length=1000)
+    responsibilities: Optional[str] = None
+    behavior_guidelines: Optional[str] = None
+
+
+class AgentDraftResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    updated_count: int
+    id: str
+    status: Literal["in_progress", "completed", "abandoned"]
+    current_step: int
+    completion_percentage: int
+    identity: Optional[AgentIdentityData] = None
+    instructions: Optional[AgentInstructionsData] = None
+    knowledge_file_count: int = 0
+    created_at: datetime
+    updated_at: datetime
+
+
+class AgentDraftListResponse(BaseModel):
+    items: List[AgentDraftResponse]
+    pagination: PaginationMeta
+
+
+class AgentIdentityUpdateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    description: Optional[str] = Field(default=None, max_length=500)
+    icon_id: Optional[str] = None
+
+
+class AgentInstructionsUpdateRequest(BaseModel):
+    template_id: Optional[str] = None
+    content: str = Field(min_length=1)
+    purpose: Optional[str] = Field(default=None, max_length=1000)
+    responsibilities: Optional[str] = None
+    behavior_guidelines: Optional[str] = None
+
+
+class GenerateInstructionsRequest(BaseModel):
+    template_id: str
+    context: Optional[str] = Field(default=None, max_length=2000)
+
+
+class ImproveInstructionsRequest(BaseModel):
+    current_instructions: str = Field(min_length=1)
+    improvement_focus: Optional[Literal["clarity", "completeness", "specificity", "all"]] = "all"
+
+
+class GeneratedInstructionsResponse(BaseModel):
+    content: str
+    purpose: Optional[str] = None
+    responsibilities: Optional[str] = None
+    behavior_guidelines: Optional[str] = None
+
+
+# Knowledge File Schemas
+class KnowledgeFileResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    filename: str
+    file_type: Literal["pdf", "docx", "csv", "txt"]
+    file_size: int
+    status: Literal["uploading", "processing", "ready", "failed"]
+    error_message: Optional[str] = None
+    created_at: datetime
+
+
+class KnowledgeFileListResponse(BaseModel):
+    items: List[KnowledgeFileResponse]
+    total_size: int
+
+
+# Draft Progress
+class StepStatus(BaseModel):
+    step_number: int
+    name: Literal["Identity", "Instructions", "Intelligence", "Knowledge", "Test & Preview", "Publish"]
+    status: Literal["not_started", "in_progress", "completed"]
+    is_current: Optional[bool] = None
+
+
+class DraftProgressResponse(BaseModel):
+    draft_id: str
+    current_step: int
+    completion_percentage: int
+    steps: List[StepStatus]
+
+
+# Instruction Template Schemas
+class InstructionTemplateResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    description: str
+    content: str
+    purpose_template: Optional[str] = None
+    responsibilities_template: Optional[str] = None
+    behavior_guidelines_template: Optional[str] = None
+    icon: Optional[str] = None
+
+
+class InstructionTemplateListResponse(BaseModel):
+    items: List[InstructionTemplateResponse]
+
+
+# Agent Icon Schemas
+class AgentIconResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    url: str
+    category: Optional[str] = None
+
+
+class AgentIconListResponse(BaseModel):
+    items: List[AgentIconResponse]

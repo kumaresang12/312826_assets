@@ -22,6 +22,24 @@ export type SortBy = typeof SORT_BY_OPTIONS[number];
 export const SORT_ORDER_OPTIONS = ['asc', 'desc'] as const;
 export type SortOrder = typeof SORT_ORDER_OPTIONS[number];
 
+export const DRAFT_STATUS_OPTIONS = ['in_progress', 'completed', 'abandoned'] as const;
+export type DraftStatus = typeof DRAFT_STATUS_OPTIONS[number];
+
+export const KNOWLEDGE_FILE_TYPE_OPTIONS = ['pdf', 'docx', 'csv', 'txt'] as const;
+export type KnowledgeFileType = typeof KNOWLEDGE_FILE_TYPE_OPTIONS[number];
+
+export const KNOWLEDGE_FILE_STATUS_OPTIONS = ['uploading', 'processing', 'ready', 'failed'] as const;
+export type KnowledgeFileStatus = typeof KNOWLEDGE_FILE_STATUS_OPTIONS[number];
+
+export const STEP_STATUS_OPTIONS = ['not_started', 'in_progress', 'completed'] as const;
+export type StepStatus = typeof STEP_STATUS_OPTIONS[number];
+
+export const STEP_NAME_OPTIONS = ['Identity', 'Instructions', 'Intelligence', 'Knowledge', 'Test & Preview', 'Publish'] as const;
+export type StepName = typeof STEP_NAME_OPTIONS[number];
+
+export const IMPROVEMENT_FOCUS_OPTIONS = ['clarity', 'completeness', 'specificity', 'all'] as const;
+export type ImprovementFocus = typeof IMPROVEMENT_FOCUS_OPTIONS[number];
+
 export interface PaginationMeta {
   page: number;
   page_size: number;
@@ -342,4 +360,133 @@ export interface ArchiveChatRequest {
 
 export interface MarkAllReadResponse {
   updated_count: number;
+}
+
+export interface AgentIdentityData {
+  name?: string;
+  description?: string;
+  icon_id?: string | null;
+}
+
+export interface AgentInstructionsData {
+  template_id?: string | null;
+  template_name?: string | null;
+  content?: string;
+  purpose?: string;
+  responsibilities?: string;
+  behavior_guidelines?: string;
+}
+
+export interface AgentDraftResponse {
+  id: string;
+  status: DraftStatus;
+  current_step: number;
+  completion_percentage: number;
+  identity?: AgentIdentityData;
+  instructions?: AgentInstructionsData;
+  knowledge_file_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AgentDraftCreateRequest {
+  name?: string;
+  description?: string;
+}
+
+export interface AgentDraftListResponse {
+  items: AgentDraftResponse[];
+  pagination: PaginationMeta;
+}
+
+export interface AgentDraftListParams {
+  page?: number;
+  page_size?: number;
+  status?: DraftStatus;
+}
+
+export interface AgentIdentityUpdateRequest {
+  name: string;
+  description?: string;
+  icon_id?: string | null;
+}
+
+export interface AgentInstructionsUpdateRequest {
+  template_id?: string | null;
+  content: string;
+  purpose?: string;
+  responsibilities?: string;
+  behavior_guidelines?: string;
+}
+
+export interface GenerateInstructionsRequest {
+  template_id: string;
+  context?: string;
+}
+
+export interface ImproveInstructionsRequest {
+  current_instructions: string;
+  improvement_focus?: ImprovementFocus;
+}
+
+export interface GeneratedInstructionsResponse {
+  content: string;
+  purpose?: string;
+  responsibilities?: string;
+  behavior_guidelines?: string;
+}
+
+export interface KnowledgeFileResponse {
+  id: string;
+  filename: string;
+  file_type: KnowledgeFileType;
+  file_size: number;
+  status: KnowledgeFileStatus;
+  error_message?: string | null;
+  created_at: string;
+}
+
+export interface KnowledgeFileListResponse {
+  items: KnowledgeFileResponse[];
+  total_size: number;
+}
+
+export interface StepStatusData {
+  step_number: number;
+  name: StepName;
+  status: StepStatus;
+  is_current?: boolean;
+}
+
+export interface DraftProgressResponse {
+  draft_id: string;
+  current_step: number;
+  completion_percentage: number;
+  steps: StepStatusData[];
+}
+
+export interface InstructionTemplateResponse {
+  id: string;
+  name: string;
+  description: string;
+  content: string;
+  purpose_template?: string;
+  responsibilities_template?: string;
+  behavior_guidelines_template?: string;
+  icon?: string;
+}
+
+export interface InstructionTemplateListResponse {
+  items: InstructionTemplateResponse[];
+}
+
+export interface AgentIconResponse {
+  id: string;
+  name: string;
+  url: string;
+  category?: string;
+}
+
+export interface AgentIconListResponse {
+  items: AgentIconResponse[];
 }

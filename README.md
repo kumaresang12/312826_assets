@@ -1,94 +1,90 @@
 # AI Marketplace API
 
-API for AI agent marketplace - Marketplace Home functionality
+API for AI agent marketplace with agent creation workflow, chat, projects, and notifications.
 
 ## Features
 
-- **Agents**: Browse, search, and manage AI agents
+- **Agents**: Browse, create, and manage AI agents
 - **Categories**: Organize agents by category
 - **Projects**: Create and manage projects
-- **Chats**: Chat conversations with AI agents
+- **Chats**: Have conversations with AI agents
 - **Favorites**: Save favorite agents
-- **Notifications**: User notifications
-- **Connectors**: Integration connectors
-- **Worklist**: Task management
+- **Notifications**: Receive updates and alerts
+- **Connectors**: Connect to external data sources
+- **Worklist**: Manage tasks and work items
+- **Agent Drafts**: Multi-step agent creation workflow
+- **Knowledge Base**: Upload files for agent context
 
 ## Quick Start
 
-### Local Development
+### Using Python directly
 
-1. Install dependencies:
 ```bash
+# Install dependencies
 pip install -r requirements.txt
-```
 
-2. Run the application:
-```bash
+# Run the server
 python app.py
 ```
 
-3. Access the API at `http://localhost:8000`
+### Using Docker
 
-### Docker
-
-1. Build the image:
 ```bash
+# Build the image
 docker build -t ai-marketplace-api .
-```
 
-2. Run the container:
-```bash
+# Run the container
 docker run -p 8000:8000 ai-marketplace-api
 ```
 
 ## API Documentation
 
-Once running, access the interactive API documentation at:
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
+Once running, visit:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
 
 ## API Endpoints
 
-### Health Check
-- `GET /api/v1/health` - Service health status
+### Health
+- `GET /api/v1/health` - Health check
 
 ### Agents
 - `GET /api/v1/agents` - List agents with search and filtering
-- `POST /api/v1/agents` - Create a new agent
+- `POST /api/v1/agents` - Create new agent
 - `GET /api/v1/agents/{agent_id}` - Get agent details
-- `PUT /api/v1/agents/{agent_id}` - Update an agent
-- `DELETE /api/v1/agents/{agent_id}` - Delete an agent
+- `PUT /api/v1/agents/{agent_id}` - Update agent
+- `DELETE /api/v1/agents/{agent_id}` - Delete agent
 
 ### Categories
-- `GET /api/v1/categories` - List all categories
-- `POST /api/v1/categories` - Create a category
-- `GET /api/v1/categories/{category_id}` - Get category details
-- `PUT /api/v1/categories/{category_id}` - Update a category
-- `DELETE /api/v1/categories/{category_id}` - Delete a category
+- `GET /api/v1/categories` - List categories
+- `POST /api/v1/categories` - Create category
+- `GET /api/v1/categories/{category_id}` - Get category
+- `PUT /api/v1/categories/{category_id}` - Update category
+- `DELETE /api/v1/categories/{category_id}` - Delete category
 
 ### Users
-- `GET /api/v1/users/me` - Get current user profile
-- `PUT /api/v1/users/me` - Update current user profile
+- `GET /api/v1/users/me` - Get current user
+- `PUT /api/v1/users/me` - Update current user
 
 ### Projects
-- `GET /api/v1/projects` - List user projects
-- `POST /api/v1/projects` - Create a project
-- `GET /api/v1/projects/{project_id}` - Get project details
-- `PUT /api/v1/projects/{project_id}` - Update a project
-- `DELETE /api/v1/projects/{project_id}` - Delete a project
+- `GET /api/v1/projects` - List projects
+- `POST /api/v1/projects` - Create project
+- `GET /api/v1/projects/{project_id}` - Get project
+- `PUT /api/v1/projects/{project_id}` - Update project
+- `DELETE /api/v1/projects/{project_id}` - Delete project
 
 ### Chats
-- `GET /api/v1/chats` - List chat conversations
-- `POST /api/v1/chats` - Create a new chat
-- `GET /api/v1/chats/{chat_id}` - Get chat details
-- `DELETE /api/v1/chats/{chat_id}` - Delete a chat
-- `PATCH /api/v1/chats/{chat_id}/archive` - Archive/unarchive a chat
-- `POST /api/v1/chats/{chat_id}/messages` - Send a message
+- `GET /api/v1/chats` - List chats
+- `POST /api/v1/chats` - Create chat
+- `GET /api/v1/chats/{chat_id}` - Get chat
+- `DELETE /api/v1/chats/{chat_id}` - Delete chat
+- `PATCH /api/v1/chats/{chat_id}/archive` - Archive/unarchive chat
+- `POST /api/v1/chats/{chat_id}/messages` - Send message
 
 ### Favorites
-- `GET /api/v1/favorites` - List favorite agents
-- `POST /api/v1/favorites` - Add to favorites
-- `DELETE /api/v1/favorites/{agent_id}` - Remove from favorites
+- `GET /api/v1/favorites` - List favorites
+- `POST /api/v1/favorites` - Add favorite
+- `DELETE /api/v1/favorites/{agent_id}` - Remove favorite
 
 ### Notifications
 - `GET /api/v1/notifications` - List notifications
@@ -97,7 +93,7 @@ Once running, access the interactive API documentation at:
 
 ### Connectors
 - `GET /api/v1/connectors` - List connectors
-- `GET /api/v1/connectors/{connector_id}` - Get connector details
+- `GET /api/v1/connectors/{connector_id}` - Get connector
 
 ### Worklist
 - `GET /api/v1/worklist` - List worklist items
@@ -110,8 +106,33 @@ Once running, access the interactive API documentation at:
 - `GET /api/v1/dashboard/stats` - Get dashboard statistics
 
 ### Files
-- `POST /api/v1/files/upload` - Upload a file
+- `POST /api/v1/files/upload` - Upload file
+
+### Agent Drafts
+- `POST /api/v1/agent-drafts` - Create draft
+- `GET /api/v1/agent-drafts` - List drafts
+- `GET /api/v1/agent-drafts/{draft_id}` - Get draft
+- `DELETE /api/v1/agent-drafts/{draft_id}` - Delete draft
+- `PUT /api/v1/agent-drafts/{draft_id}/identity` - Update identity
+- `PUT /api/v1/agent-drafts/{draft_id}/instructions` - Update instructions
+- `POST /api/v1/agent-drafts/{draft_id}/instructions/generate` - Generate instructions
+- `POST /api/v1/agent-drafts/{draft_id}/instructions/improve` - Improve instructions
+- `GET /api/v1/agent-drafts/{draft_id}/knowledge` - List knowledge files
+- `POST /api/v1/agent-drafts/{draft_id}/knowledge` - Upload knowledge file
+- `DELETE /api/v1/agent-drafts/{draft_id}/knowledge/{file_id}` - Delete knowledge file
+- `GET /api/v1/agent-drafts/{draft_id}/progress` - Get progress
+
+### Instruction Templates
+- `GET /api/v1/instruction-templates` - List templates
+- `GET /api/v1/instruction-templates/{template_id}` - Get template
+
+### Agent Icons
+- `GET /api/v1/agent-icons` - List icons
 
 ## Environment Variables
 
-- `APP_BASE_PATH` - Base path prefix for all routes (optional)
+- `APP_BASE_PATH` - Base path for the application (optional)
+
+## Data Storage
+
+This API uses in-memory storage. Data is seeded on startup with sample data and will be reset when the server restarts.
