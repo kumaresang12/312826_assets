@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-6f771e05",
+  "agent_id": "6f771e05-09ae-423a-bcf5-6bf694f66872",
+  "agent_name": "Research Agent 89",
+  "display_name": "Research Agent 89",
+  "description": "Research Agent 89",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 39205,
+  "created_at": "2026-06-25T07:14:35.183488+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
