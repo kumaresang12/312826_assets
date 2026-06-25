@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-d2d68131",
+  "agent_id": "d2d68131-4b30-4871-84ec-79137aae89b3",
+  "agent_name": "Learning",
+  "display_name": "Learning",
+  "description": "Learn about Reinvention.AI",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 52621,
+  "created_at": "2026-06-25T23:44:05.532077+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://demo02.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "4d4c553d-c9e7-49ab-aa19-16243eea8dc1"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
