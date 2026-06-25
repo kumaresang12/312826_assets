@@ -1,28 +1,86 @@
-# 312826_riai-assets
+# Migration Hypercare Dashboard API
 
-This repository is part of the ReInvention.AI platform.
+API for managing PHP to FastAPI migration with catalog/inventory synchronization, reconciliation, and exception handling.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Sync Jobs Management**: Create, update, trigger, and monitor synchronization jobs
+- **Exception Handling**: Track and resolve data reconciliation exceptions
+- **Audit Logging**: Complete audit trail for all operations
+- **Dashboard**: Real-time summary statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the application
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+```bash
+# Build the image
+docker build -t migration-hypercare-dashboard .
+
+# Run the container
+docker run -p 8000:8000 migration-hypercare-dashboard
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Sync Jobs
+- `GET /api/v1/sync-jobs` - List all sync jobs
+- `POST /api/v1/sync-jobs` - Create a new sync job
+- `GET /api/v1/sync-jobs/{id}` - Get sync job details
+- `PUT /api/v1/sync-jobs/{id}` - Update a sync job
+- `DELETE /api/v1/sync-jobs/{id}` - Delete a sync job
+- `POST /api/v1/sync-jobs/{id}/trigger` - Trigger a sync job
+
+### Exceptions
+- `GET /api/v1/exceptions` - List all exceptions
+- `POST /api/v1/exceptions` - Create an exception
+- `GET /api/v1/exceptions/{id}` - Get exception details
+- `PUT /api/v1/exceptions/{id}` - Update an exception
+- `DELETE /api/v1/exceptions/{id}` - Delete an exception
+- `POST /api/v1/exceptions/{id}/approve` - Approve an exception
+- `POST /api/v1/exceptions/{id}/reject` - Reject an exception
+
+### Audit Logs
+- `GET /api/v1/audit-logs` - List audit logs
+- `GET /api/v1/audit-logs/{id}` - Get audit log details
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get dashboard summary
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Model
+
+### Sync Job
+- Tracks synchronization jobs between source systems and FastAPI
+- Supports scheduling via cron expressions
+- Status: PENDING, RUNNING, COMPLETED, FAILED, CANCELLED
+
+### Exception
+- Records data reconciliation issues
+- Types: DATA_MISMATCH, MISSING_RECORD, DUPLICATE, VALIDATION_ERROR, SYNC_FAILURE
+- Severity: LOW, MEDIUM, HIGH, CRITICAL
+- Workflow: OPEN → UNDER_REVIEW → APPROVED/REJECTED
+
+### Audit Log
+- Immutable record of all system actions
+- Tracks entity changes with old/new values
