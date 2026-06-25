@@ -1,28 +1,92 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular-to-React migration progress, components, and test coverage.
 
----
+## Quick Start
 
-### Principles for each of these repositories:
+### Local Development
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-## Development Guidelines
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+3. Run the application:
+```bash
+python app.py
+```
 
-## Continuous Integration (CI) Pipeline
+The API will be available at `http://localhost:8000`.
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Components
+- `GET /api/v1/components` - List components with filtering and pagination
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{id}` - Get a component by ID
+- `PUT /api/v1/components/{id}` - Update a component
+- `DELETE /api/v1/components/{id}` - Delete a component
+
+### Test Runs
+- `GET /api/v1/test-runs` - List test runs with filtering
+- `POST /api/v1/test-runs` - Create a new test run
+- `GET /api/v1/test-runs/{id}` - Get a test run by ID
+- `DELETE /api/v1/test-runs/{id}` - Delete a test run
+
+### Waves
+- `GET /api/v1/waves` - List all migration waves
+- `POST /api/v1/waves` - Create a new wave
+- `GET /api/v1/waves/{id}` - Get a wave by ID
+- `PUT /api/v1/waves/{id}` - Update a wave
+- `DELETE /api/v1/waves/{id}` - Delete a wave
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get aggregated dashboard statistics
+
+## Query Parameters
+
+### Components List
+- `search` - Search by component name (case-insensitive)
+- `status` - Filter by status (pending, in_progress, migrated, verified)
+- `wave` - Filter by wave number (1-5)
+- `library` - Filter by source library
+- `sort_by` - Sort field (name, status, wave, created_at, updated_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+### Test Runs List
+- `component_id` - Filter by component
+- `test_type` - Filter by type (unit, visual, e2e, accessibility)
+- `result` - Filter by result (passed, failed, skipped)
+- `sort_by` - Sort field (run_date, coverage_percent, test_type)
+- `order` - Sort order (asc, desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
