@@ -1,28 +1,83 @@
-# 312826_riai-assets
+# MedClinic Patient Management API
 
-This repository is part of the ReInvention.AI platform.
+A simplified clinic management system for patient registration, appointment scheduling, and medical records.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Patient Management**: Register, update, and manage patient records with MRN auto-generation
+- **Doctor Management**: Maintain doctor profiles with specialties and availability status
+- **Appointment Scheduling**: Book, update, and track appointments with status management
+- **Dashboard**: View clinic statistics and upcoming appointments
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t medclinic-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 medclinic-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Patients
+- `GET /api/v1/patients` - List patients with filtering and pagination
+- `POST /api/v1/patients` - Register new patient
+- `GET /api/v1/patients/{id}` - Get patient details
+- `PUT /api/v1/patients/{id}` - Update patient
+- `DELETE /api/v1/patients/{id}` - Delete patient
+
+### Doctors
+- `GET /api/v1/doctors` - List doctors with filtering
+- `POST /api/v1/doctors` - Add new doctor
+- `GET /api/v1/doctors/{id}` - Get doctor details
+- `PUT /api/v1/doctors/{id}` - Update doctor
+- `DELETE /api/v1/doctors/{id}` - Remove doctor
+
+### Appointments
+- `GET /api/v1/appointments` - List appointments with filtering
+- `POST /api/v1/appointments` - Book new appointment
+- `GET /api/v1/appointments/{id}` - Get appointment details
+- `PUT /api/v1/appointments/{id}` - Update appointment
+- `DELETE /api/v1/appointments/{id}` - Delete appointment
+- `PATCH /api/v1/appointments/{id}/status` - Update appointment status
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get clinic statistics
+- `GET /api/v1/dashboard/upcoming-appointments` - Get today's upcoming appointments
+
+## API Documentation
+
+Once running, access interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses an in-memory data store. Data persists only while the application is running. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)

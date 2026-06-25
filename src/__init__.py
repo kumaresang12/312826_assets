@@ -1,0 +1,1 @@
+"""MedClinic Patient Management API"""
