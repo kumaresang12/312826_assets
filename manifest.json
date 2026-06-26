@@ -1,0 +1,17 @@
+{
+  "agent_id": "ee48a6e7-2bca-41bc-a72c-8d4107a58bc1",
+  "agent_name": "Research Assistant76",
+  "protocol": "a2a",
+  "build_id": "a2a-ee48a6e7",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
