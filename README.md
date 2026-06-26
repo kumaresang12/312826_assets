@@ -1,28 +1,94 @@
-# 312826_riai-assets
+# C++ Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking C to C++ migration progress, module status, and quality metrics.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Track migration modules with status, progress, and quality metrics
+- Record quality checks (compilation, test coverage, memory leak, smart pointer adoption, regression)
+- Manage migration issues with severity levels and status tracking
+- Dashboard with aggregated metrics and statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t cpp-migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 cpp-migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Modules
+- `GET /api/v1/modules` - List all modules (with filtering, sorting, pagination)
+- `POST /api/v1/modules` - Create a new module
+- `GET /api/v1/modules/{module_id}` - Get module by ID
+- `PUT /api/v1/modules/{module_id}` - Update a module
+- `DELETE /api/v1/modules/{module_id}` - Delete a module
+
+### Quality Checks
+- `GET /api/v1/quality-checks` - List quality checks
+- `POST /api/v1/quality-checks` - Record a quality check
+- `GET /api/v1/quality-checks/{check_id}` - Get quality check by ID
+- `DELETE /api/v1/quality-checks/{check_id}` - Delete a quality check
+
+### Issues
+- `GET /api/v1/issues` - List migration issues
+- `POST /api/v1/issues` - Create an issue
+- `GET /api/v1/issues/{issue_id}` - Get issue by ID
+- `PUT /api/v1/issues/{issue_id}` - Update an issue
+- `DELETE /api/v1/issues/{issue_id}` - Delete an issue
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get aggregated migration metrics
+
+## API Documentation
+
+Once the server is running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Model
+
+### Module
+- Tracks C modules being migrated to C++
+- Fields: name, description, wave (1-4), complexity, lines of code, status, progress, adoption metrics
+
+### Quality Check
+- Records quality gate results for modules
+- Types: compilation, test_coverage, memory_leak, smart_pointer, regression
+
+### Issue
+- Tracks migration issues and regressions
+- Severity levels: critical, major, minor
+- Types: regression, wrapper_issue, memory_leak, compilation, other
+
+## Sample Data
+
+The application seeds sample data on startup for demonstration purposes, including:
+- 5 sample modules across different waves and complexity levels
+- 5 quality check records
+- 4 migration issues
