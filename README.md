@@ -1,28 +1,124 @@
-# 312826_riai-assets
+# Student Onboarding Platform API
 
-This repository is part of the ReInvention.AI platform.
+A FastAPI-based student registration, profile management, and course enrollment system.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Student Management**: Create and manage student profiles with comprehensive information
+- **Program Administration**: Handle different program types (undergraduate, graduate, professional, certificate)
+- **Course Enrollment**: Course search, registration, and waitlist management
+- **Document Management**: Upload and verify student documents with status tracking
+- **Dashboard Analytics**: Real-time statistics and completion tracking
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Prerequisites
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+- Python 3.11+
+- Docker (optional)
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. **Clone and install dependencies:**
+   ```bash
+   git clone <repository-url>
+   cd student-onboarding-platform
+   pip install -r requirements.txt
+   ```
+
+2. **Run the application:**
+   ```bash
+   python app.py
+   ```
+
+3. **Access the API:**
+   - API Documentation: http://localhost:8000/docs
+   - Health Check: http://localhost:8000/api/v1/health
+
+### Docker Deployment
+
+```bash
+docker build -t student-onboarding-platform .
+docker run -p 8000:8000 student-onboarding-platform
+```
+
+## API Endpoints
+
+### Students
+- `GET /api/v1/students` - List students with filtering and search
+- `POST /api/v1/students` - Create new student profile
+- `GET /api/v1/students/{id}` - Get student details
+- `PUT /api/v1/students/{id}` - Update student profile
+
+### Programs
+- `GET /api/v1/programs` - List available programs
+- `GET /api/v1/programs/{id}` - Get program details
+
+### Courses
+- `GET /api/v1/courses` - Search and filter courses by term
+
+### Registrations
+- `GET /api/v1/registrations` - List student registrations
+- `POST /api/v1/registrations` - Register for a course
+- `DELETE /api/v1/registrations/{id}` - Drop a course
+
+### Documents
+- `GET /api/v1/documents` - List student documents
+- `POST /api/v1/documents` - Upload document
+- `PATCH /api/v1/documents/{id}/verify` - Verify or reject document
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Data Model
+
+### Student Profile
+- Personal information (name, DOB, contact details)
+- Academic program association
+- Profile completion tracking
+- Status management (pending, active, complete, hold)
+
+### Course Registration
+- Enrollment with capacity management
+- Automatic waitlist handling
+- Prerequisites validation
+- Term-based organization
+
+### Document Verification
+- Multi-type document support (identity, transcript, diploma, etc.)
+- Upload with file validation
+- Verification workflow with approval/rejection
+
+## Business Rules
+
+- **Email Uniqueness**: Each student must have a unique email address
+- **Registration Limits**: Students cannot register for the same course twice
+- **Capacity Management**: Automatic waitlist when courses reach capacity
+- **Profile Completion**: Calculated based on required field completion
+- **Document Validation**: File size (10MB max) and type restrictions (PDF, JPG, PNG)
+
+## Sample Data
+
+The application includes seed data with:
+- 4 academic programs across different types
+- 4 courses with realistic scheduling
+- 4 student profiles with varying completion status
+- Proper relationships between students, programs, and courses
+
+## Environment Configuration
+
+Create a `.env` file for customization:
+```bash
+APP_BASE_PATH=/student-portal
+PORT=8080
+```
+
+## Development Notes
+
+- Uses in-memory storage for simplicity (data resets on restart)
+- Implements full pagination for list endpoints
+- Includes comprehensive error handling and validation
+- Supports file upload with multipart/form-data
+- CORS enabled for frontend integration
+
+For production deployment, consider implementing persistent storage and authentication mechanisms.
