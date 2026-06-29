@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-0c1d4db6",
+  "agent_id": "0c1d4db6-7c21-4e63-9c4c-1655361f27bd",
+  "agent_name": "HR Onboarding Assistant",
+  "display_name": "HR Onboarding Assistant",
+  "description": "Helps new employees navigate onboarding tasks and HR policies.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "nova-lite",
+  "port": 52047,
+  "created_at": "2026-06-29T04:25:17.378474+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
