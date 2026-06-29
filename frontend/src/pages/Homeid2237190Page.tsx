@@ -10,8 +10,9 @@ const Homeid2237190Page: React.FC = () => {
   const [projects, setProjects] = useState<ProjectResponse[]>([]);
   const [recentChats, setRecentChats] = useState<ChatResponse[]>([]);
   const [loading, setLoading] = useState(true);
-  const [chatInput, setChatInput] = useState('');
+  const [chatInput, setChatInput] = useState('I am looking for help with reinvention journey to create a strategic roadmap with a journey plan');
   const [creatingChat, setCreatingChat] = useState(false);
+  const [showAddMenu, setShowAddMenu] = useState(false);
 
   useEffect(() => {
     const loadData = async () => {
@@ -53,6 +54,28 @@ const Homeid2237190Page: React.FC = () => {
   };
 
   const isActive = (path: string) => location.pathname === path;
+
+  const handleAddClick = () => {
+    setShowAddMenu(!showAddMenu);
+  };
+
+  const handleCreateAgent = () => {
+    setShowAddMenu(false);
+    navigate('/agents/create');
+  };
+
+  const handleAddFiles = () => {
+    setShowAddMenu(false);
+  };
+
+  const handleAddToProject = () => {
+    setShowAddMenu(false);
+  };
+
+  const handleAddConnectors = () => {
+    setShowAddMenu(false);
+    navigate('/connectors');
+  };
 
   return (
     <>
@@ -220,41 +243,77 @@ const Homeid2237190Page: React.FC = () => {
                   <div className="dot" />
                   <div className="dot" />
                 </div>
-                <div className="chat-box">
-                  <div className="chat-input-top">
-                    <input
-                      type="text"
-                      placeholder="Ask anything..."
-                      className="chat-placeholder"
-                      value={chatInput}
-                      onChange={(e) => setChatInput(e.target.value)}
-                      onKeyDown={handleChatSubmit}
-                      style={{ border: 'none', outline: 'none', background: 'transparent', flex: 1, fontSize: 14, fontFamily: 'var(--font-family-inter)' }}
-                    />
-                  </div>
-                  <div className="chat-input-bottom">
-                    <div className="chat-dropdowns">
-                      <button className="chat-dropdown">
-                        <span className="chat-dropdown-text">Agent</span>
-                        <img src={`${BASE}/icons/chevron-down.svg`} alt="dropdown" className="chat-dropdown-icon" />
-                      </button>
-                      <button className="chat-dropdown">
-                        <span className="chat-dropdown-text">Auto</span>
-                        <img src={`${BASE}/icons/chevron-down.svg`} alt="dropdown" className="chat-dropdown-icon" />
-                      </button>
+                <div className="chat-box-container">
+                  <div className="chat-box chat-box-gradient">
+                    <div className="chat-input-top">
+                      <textarea
+                        className="chat-textarea"
+                        value={chatInput}
+                        onChange={(e) => setChatInput(e.target.value)}
+                        onKeyDown={handleChatSubmit}
+                        rows={2}
+                      />
                     </div>
-                    <div className="chat-actions">
-                      <button className="chat-action-btn">
-                        <img src={`${BASE}/icons/plus.svg`} alt="add" />
-                      </button>
-                      <button className="chat-action-btn">
-                        <img src={`${BASE}/icons/microphone-01.svg`} alt="mic" />
-                      </button>
-                      <button className="chat-action-btn" onClick={handleNewChat} disabled={creatingChat}>
-                        <img src={`${BASE}/icons/arrow-3.svg`} alt="send" style={{ transform: 'rotate(-90deg)' }} />
-                      </button>
+                    <div className="chat-input-bottom">
+                      <div className="chat-dropdowns">
+                        <button className="chat-dropdown">
+                          <span className="chat-dropdown-text">Agent</span>
+                          <img src={`${BASE}/icons/chevron-down.svg`} alt="dropdown" className="chat-dropdown-icon" />
+                        </button>
+                        <button className="chat-dropdown">
+                          <span className="chat-dropdown-text">Auto</span>
+                          <img src={`${BASE}/icons/chevron-down.svg`} alt="dropdown" className="chat-dropdown-icon" />
+                        </button>
+                      </div>
+                      <div className="chat-actions">
+                        <button className="chat-action-btn chat-action-btn-accent" onClick={handleAddClick}>
+                          <img src={`${BASE}/icons/plus.svg`} alt="add" style={{ width: 16, height: 16 }} />
+                        </button>
+                        <button className="chat-action-btn">
+                          <img src={`${BASE}/icons/microphone-01.svg`} alt="mic" style={{ width: 16, height: 16 }} />
+                        </button>
+                        <button className="chat-action-btn chat-action-btn-send" onClick={handleNewChat} disabled={creatingChat}>
+                          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 10V2M6 2L2 6M6 2L10 6" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        </button>
+                      </div>
                     </div>
                   </div>
+                  {showAddMenu && (
+                    <div className="add-menu">
+                      <div className="add-menu-inner">
+                        <div className="add-menu-section">
+                          <button className="add-menu-item" onClick={handleAddFiles}>
+                            <img src={`${BASE}/icons/paperclip.svg`} alt="files" style={{ width: 20, height: 20 }} />
+                            <span className="add-menu-item-text">Add files or photos</span>
+                          </button>
+                          <button className="add-menu-item" onClick={handleAddToProject}>
+                            <img src={`${BASE}/icons/vector.svg`} alt="project" style={{ width: 17, height: 14 }} />
+                            <span className="add-menu-item-text">Add to project</span>
+                            <img src={`${BASE}/icons/chevron-down.svg`} alt="expand" className="add-menu-chevron" style={{ transform: 'rotate(-90deg)' }} />
+                          </button>
+                        </div>
+                        <div className="add-menu-divider" />
+                        <div className="add-menu-section">
+                          <button className="add-menu-item add-menu-item-highlight" onClick={handleCreateAgent}>
+                            <div className="add-menu-agent-icon">
+                              <div className="agent-icon-face">
+                                <div className="agent-icon-eye" />
+                                <div className="agent-icon-eye" />
+                              </div>
+                              <div className="agent-icon-body" />
+                            </div>
+                            <span className="add-menu-item-text add-menu-item-text-dark">Create an Agent</span>
+                          </button>
+                          <button className="add-menu-item" onClick={handleAddConnectors}>
+                            <img src={`${BASE}/icons/route.svg`} alt="connectors" style={{ width: 20, height: 20 }} />
+                            <span className="add-menu-item-text add-menu-item-text-muted">Add Connectors</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
