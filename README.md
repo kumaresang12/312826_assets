@@ -1,28 +1,99 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular-to-Vue migration projects, components, and test coverage.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Projects**: Track migration projects with status, progress, and target dates
+- **Components**: Manage individual components being migrated (pages, services, directives, pipes)
+- **Test Results**: Record and track test coverage for migrated components
+- **Dashboard**: Get aggregated statistics across all projects
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+   ```bash
+   python app.py
+   ```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+   ```bash
+   docker build -t migration-tracker-api .
+   ```
+
+2. Run the container:
+   ```bash
+   docker run -p 8000:8000 migration-tracker-api
+   ```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Projects
+- `GET /api/v1/projects` - List all projects (with filtering, sorting, pagination)
+- `POST /api/v1/projects` - Create a new project
+- `GET /api/v1/projects/{id}` - Get project details
+- `PUT /api/v1/projects/{id}` - Update a project
+- `DELETE /api/v1/projects/{id}` - Delete a project
+
+### Components
+- `GET /api/v1/components` - List all components (with filtering, sorting, pagination)
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{id}` - Get component details
+- `PUT /api/v1/components/{id}` - Update a component
+- `DELETE /api/v1/components/{id}` - Delete a component
+
+### Test Results
+- `GET /api/v1/test-results` - List all test results (with filtering, sorting, pagination)
+- `POST /api/v1/test-results` - Record a new test result
+- `GET /api/v1/test-results/{id}` - Get test result details
+- `DELETE /api/v1/test-results/{id}` - Delete a test result
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get aggregated statistics
+
+## Query Parameters
+
+### Filtering
+- Projects: `search`, `status`
+- Components: `search`, `project_id`, `status`, `component_type`
+- Test Results: `project_id`, `component_id`, `test_type`, `passed`
+
+### Sorting
+- `sort_by` - Field to sort by
+- `order` - `asc` or `desc`
+
+### Pagination
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+## Data Model
+
+### Project Status
+- `planning`, `in_progress`, `testing`, `completed`, `on_hold`
+
+### Component Types
+- `page`, `component`, `service`, `directive`, `pipe`
+
+### Component Status
+- `pending`, `in_progress`, `migrated`, `tested`, `verified`
+
+### Test Types
+- `unit`, `integration`, `e2e`, `visual_regression`
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes
