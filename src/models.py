@@ -1,0 +1,21 @@
+# Collection keys used in the in-memory store — one per entity
+ENTITY_KEYS: list[str] = [
+    "users",
+    "workspaces",
+    "projects",
+    "chats",
+    "chat_messages",
+    "agents",
+    "knowledge_files",
+    "example_prompts",
+    "intelligence_models",
+    "instruction_templates",
+    "connectors",
+    "user_connectors",
+    "worklist_items",
+    "marketplace_agents",
+    "user_marketplace_installs",
+    "notifications",
+    "uploaded_files",
+    "agent_preview_sessions",
+]
