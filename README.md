@@ -1,28 +1,85 @@
-# 312826_riai-assets
+# MMO Student Registration Platform API
 
-This repository is part of the ReInvention.AI platform.
+API for student registration, profile management, and document verification.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Student registration and management
+- Profile management with completion tracking
+- Document upload and verification
+- Dashboard statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Requirements
 
-## Development Guidelines
+- Python 3.11+
+- pip
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+## Setup
 
-## Continuous Integration (CI) Pipeline
+1. Create virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+3. Copy environment file (optional):
+```bash
+cp .env.example .env
+```
+
+4. Run the application:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`.
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Students
+- `GET /api/v1/students` - List all students (with filtering and pagination)
+- `POST /api/v1/students` - Register a new student
+- `GET /api/v1/students/{student_id}` - Get student by ID
+- `PUT /api/v1/students/{student_id}` - Update student information
+- `DELETE /api/v1/students/{student_id}` - Delete a student
+
+### Profiles
+- `GET /api/v1/students/{student_id}/profile` - Get student profile
+- `PUT /api/v1/students/{student_id}/profile` - Update student profile
+
+### Documents
+- `GET /api/v1/documents` - List all documents (with filtering)
+- `POST /api/v1/documents` - Upload a new document
+- `GET /api/v1/documents/{document_id}` - Get document by ID
+- `PUT /api/v1/documents/{document_id}` - Update document metadata
+- `DELETE /api/v1/documents/{document_id}` - Delete a document
+- `POST /api/v1/documents/{document_id}/verify` - Verify or reject a document
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Docker
+
+Build and run with Docker:
+
+```bash
+docker build -t mmo-student-registration .
+docker run -p 8000:8000 mmo-student-registration
+```
+
+## Data Storage
+
+This application uses in-memory storage. Data will be reset when the application restarts. Sample data is seeded on startup.
