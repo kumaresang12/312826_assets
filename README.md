@@ -1,28 +1,86 @@
-# 312826_riai-assets
+# E-commerce Storefront API
 
-This repository is part of the ReInvention.AI platform.
+REST API for product catalog, reviews, and categories management.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Categories**: Browse product categories with product counts
+- **Products**: List, filter, sort, and paginate products
+- **Product Details**: Full product information with images and variants
+- **Related Products**: Get products in the same category
+- **Reviews**: Create and list product reviews
+- **Helpful Votes**: Mark reviews as helpful
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t ecommerce-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 ecommerce-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Categories
+- `GET /api/v1/categories` - List all categories
+- `GET /api/v1/categories/{category_id}` - Get category by ID
+
+### Products
+- `GET /api/v1/products` - List products with filtering and pagination
+  - Query params: `search`, `category_id`, `min_price`, `max_price`, `min_rating`, `in_stock`, `sort_by`, `order`, `page`, `page_size`
+- `GET /api/v1/products/{product_id}` - Get product details
+- `GET /api/v1/products/{product_id}/related` - Get related products
+
+### Reviews
+- `GET /api/v1/products/{product_id}/reviews` - List product reviews
+- `POST /api/v1/products/{product_id}/reviews` - Create a review
+- `POST /api/v1/reviews/{review_id}/helpful` - Mark review as helpful
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path prefix for all routes | (empty) |
+
+## Sample Data
+
+The application starts with pre-seeded sample data including:
+- 4 categories (Electronics, Clothing, Home & Garden, Sports & Outdoors)
+- 5 products with images, variants, and specifications
+- Multiple product reviews
+
+## Technology Stack
+
+- **Framework**: FastAPI
+- **Server**: Uvicorn
+- **Validation**: Pydantic v2
+- **Storage**: In-memory (no database required)
