@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-06467a90",
+  "agent_id": "06467a90-5a99-4809-ad8d-0b6b32945d2c",
+  "agent_name": "Agile Delivery & QA Coordinator",
+  "display_name": "Agile Delivery & QA Coordinator",
+  "description": "An intelligent delivery and quality assurance agent that helps Agile teams manage user stories, defects, testing activities, sprint execution, and release readiness. The agent acts as a hybrid Scrum Master, QA Lead, Business Analyst, and Delivery Manager, ensuring requirements are clearly defined, defects are properly tracked, testing is comprehensive, and project delivery remains on schedule. It improves collaboration between Product Managers, Developers, QA Engineers, and Stakeholders by providing structured guidance, documentation, and best practices.\n",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-haiku-4-5",
+  "port": 36045,
+  "created_at": "2026-06-30T02:47:37.757341+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
