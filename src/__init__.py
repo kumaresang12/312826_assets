@@ -1,0 +1,1 @@
+"""Student Onboarding Portal - FastAPI Backend"""
