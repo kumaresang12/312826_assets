@@ -1,9 +1,3 @@
-export interface ErrorResponse {
-  status_code: number;
-  error_type: string;
-  message: string;
-  details: Record<string, unknown> | null;
-}
 export interface PaginationMeta {
   page: number;
   page_size: number;
@@ -19,8 +13,6 @@ export interface UserResponse {
   created_at: string;
   updated_at: string;
 }
-export const PROJECT_STATUS_OPTIONS = ['active', 'archived', 'completed'] as const;
-export type ProjectStatus = typeof PROJECT_STATUS_OPTIONS[number];
 export interface ProjectCreate {
   name: string;
   description?: string | null;
@@ -43,14 +35,8 @@ export interface ProjectListResponse {
   items: ProjectResponse[];
   pagination: PaginationMeta;
 }
-export interface ProjectListParams {
-  search?: string;
-  status?: ProjectStatus;
-  sort_by?: 'name' | 'created_at' | 'updated_at';
-  order?: 'asc' | 'desc';
-  page?: number;
-  page_size?: number;
-}
+export const PROJECT_STATUS_OPTIONS = ['active', 'archived', 'completed'] as const;
+export type ProjectStatus = typeof PROJECT_STATUS_OPTIONS[number];
 export interface ChatCreate {
   title?: string | null;
   project_id?: string | null;
@@ -89,15 +75,6 @@ export interface ChatDetailResponse {
 export interface ChatListResponse {
   items: ChatResponse[];
   pagination: PaginationMeta;
-}
-export interface ChatListParams {
-  search?: string;
-  project_id?: string;
-  is_archived?: boolean;
-  sort_by?: 'title' | 'created_at' | 'updated_at';
-  order?: 'asc' | 'desc';
-  page?: number;
-  page_size?: number;
 }
 export const MESSAGE_ROLE_OPTIONS = ['user', 'assistant', 'system'] as const;
 export type MessageRole = typeof MESSAGE_ROLE_OPTIONS[number];
@@ -168,14 +145,6 @@ export interface AgentListResponse {
   items: AgentResponse[];
   pagination: PaginationMeta;
 }
-export interface AgentListParams {
-  search?: string;
-  status?: AgentStatus;
-  sort_by?: 'name' | 'created_at' | 'updated_at';
-  order?: 'asc' | 'desc';
-  page?: number;
-  page_size?: number;
-}
 export interface AgentPreviewRequest {
   message: string;
 }
@@ -203,18 +172,18 @@ export interface InstructionTemplateResponse {
   template_content: string;
   category: InstructionTemplateCategory;
 }
-export const SPEED_RATING_OPTIONS = ['fast', 'balanced', 'slow'] as const;
-export type SpeedRating = typeof SPEED_RATING_OPTIONS[number];
-export const QUALITY_RATING_OPTIONS = ['good', 'great', 'excellent'] as const;
-export type QualityRating = typeof QUALITY_RATING_OPTIONS[number];
+export const AI_MODEL_SPEED_OPTIONS = ['fast', 'balanced', 'slow'] as const;
+export type AIModelSpeed = typeof AI_MODEL_SPEED_OPTIONS[number];
+export const AI_MODEL_QUALITY_OPTIONS = ['good', 'great', 'excellent'] as const;
+export type AIModelQuality = typeof AI_MODEL_QUALITY_OPTIONS[number];
 export interface AIModelResponse {
   id: string;
   name: string;
   description: string;
   is_recommended: boolean;
   capabilities: string[];
-  speed_rating: SpeedRating;
-  quality_rating: QualityRating;
+  speed_rating: AIModelSpeed;
+  quality_rating: AIModelQuality;
 }
 export interface ModelRecommendationRequest {
   instructions: string;
@@ -240,11 +209,6 @@ export interface KnowledgeFileListResponse {
   items: KnowledgeFileResponse[];
   pagination: PaginationMeta;
 }
-export interface KnowledgeFileListParams {
-  agent_id: string;
-  page?: number;
-  page_size?: number;
-}
 export const ENTITY_TYPE_OPTIONS = ['agent', 'chat', 'project'] as const;
 export type EntityType = typeof ENTITY_TYPE_OPTIONS[number];
 export interface FavoriteCreate {
@@ -261,11 +225,6 @@ export interface FavoriteResponse {
 export interface FavoriteListResponse {
   items: FavoriteResponse[];
   pagination: PaginationMeta;
-}
-export interface FavoriteListParams {
-  entity_type?: EntityType;
-  page?: number;
-  page_size?: number;
 }
 export const MARKETPLACE_CATEGORY_OPTIONS = ['research', 'data_analysis', 'support', 'creative', 'automation'] as const;
 export type MarketplaceCategory = typeof MARKETPLACE_CATEGORY_OPTIONS[number];
@@ -284,14 +243,6 @@ export interface MarketplaceAgentResponse {
 export interface MarketplaceAgentListResponse {
   items: MarketplaceAgentResponse[];
   pagination: PaginationMeta;
-}
-export interface MarketplaceAgentListParams {
-  search?: string;
-  category?: MarketplaceCategory;
-  sort_by?: 'name' | 'created_at' | 'popularity';
-  order?: 'asc' | 'desc';
-  page?: number;
-  page_size?: number;
 }
 export const WORKLIST_PRIORITY_OPTIONS = ['low', 'medium', 'high', 'urgent'] as const;
 export type WorklistPriority = typeof WORKLIST_PRIORITY_OPTIONS[number];
@@ -328,14 +279,6 @@ export interface WorklistItemListResponse {
   items: WorklistItemResponse[];
   pagination: PaginationMeta;
 }
-export interface WorklistItemListParams {
-  status?: WorklistStatus;
-  priority?: WorklistPriority;
-  sort_by?: 'created_at' | 'due_date' | 'priority';
-  order?: 'asc' | 'desc';
-  page?: number;
-  page_size?: number;
-}
 export const NOTIFICATION_TYPE_OPTIONS = ['agent_published', 'chat_message', 'worklist_due', 'system'] as const;
 export type NotificationType = typeof NOTIFICATION_TYPE_OPTIONS[number];
 export interface NotificationResponse {
@@ -352,11 +295,6 @@ export interface NotificationListResponse {
   items: NotificationResponse[];
   pagination: PaginationMeta;
 }
-export interface NotificationListParams {
-  is_read?: boolean;
-  page?: number;
-  page_size?: number;
-}
 export const CONNECTOR_CATEGORY_OPTIONS = ['data', 'communication', 'storage', 'api'] as const;
 export type ConnectorCategory = typeof CONNECTOR_CATEGORY_OPTIONS[number];
 export interface ConnectorResponse {
@@ -371,10 +309,6 @@ export interface ConnectorResponse {
 export interface ConnectorConnectRequest {
   config?: Record<string, unknown> | null;
 }
-export interface ConnectorListParams {
-  category?: ConnectorCategory;
-  is_connected?: boolean;
-}
 export interface DashboardStatsResponse {
   total_agents: number;
   published_agents: number;
@@ -388,7 +322,9 @@ export interface GlobalSearchResponse {
   chats: ChatResponse[];
   projects: ProjectResponse[];
 }
-export interface GlobalSearchParams {
-  q: string;
-  entity_types?: EntityType[];
+export interface ErrorResponse {
+  status_code: number;
+  error_type: string;
+  message: string;
+  details: Record<string, unknown> | null;
 }

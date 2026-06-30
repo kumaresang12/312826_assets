@@ -1,15 +1,16 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Layout from './components/Layout';
-import HomePage from './pages/11322:37190Page';
+import { AgentCreationProvider } from './contexts/AgentCreationContext';
+import AgentcreationwizardWizard from './components/AgentcreationwizardWizard';
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '');
 function App() {
   return (
     <BrowserRouter basename={basename}>
-      <Routes>
-        <Route path="/" element={<Layout><HomePage /></Layout>} />
-        <Route path="/dashboard" element={<Layout><HomePage /></Layout>} />
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
+      <AgentCreationProvider>
+        <Routes>
+          <Route path="/" element={<Navigate to="/create-agent" />} />
+          <Route path="/create-agent/*" element={<AgentcreationwizardWizard />} />
+        </Routes>
+      </AgentCreationProvider>
     </BrowserRouter>
   );
 }

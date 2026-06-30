@@ -1,61 +1,55 @@
-import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { BASE } from '../api-client';
 interface LayoutProps {
   children: React.ReactNode;
 }
 export default function Layout({ children }: LayoutProps) {
-  const navigate = useNavigate();
   const location = useLocation();
+  const navigate = useNavigate();
   const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: 'svg.svg' },
-    { path: '/worklist', label: 'Worklist', icon: 'svg-1.svg' },
-    { path: '/marketplace', label: 'Marketplace', icon: 'svg-2.svg' },
-    { path: '/projects', label: 'Projects', icon: 'svg-3.svg' },
-    { path: '/favorites', label: 'Favorites', icon: 'bookmark.svg' }
+    { icon: 'stars-01-1.svg', path: '/create-agent', alt: 'Create Agent' },
+    { icon: 'home-05.svg', path: '/dashboard', alt: 'Home' },
+    { icon: 'clipboard-check.svg', path: '/worklist', alt: 'Worklist' },
+    { icon: 'grid-01.svg', path: '/agents', alt: 'Agents' },
   ];
-  const isActive = (path: string) => location.pathname === path || (path === '/dashboard' && location.pathname === '/');
   return (
-    <div className="app-container">
+    <div className="wizard-layout">
       <aside className="sidebar">
-        <div>
-          <div className="sidebar-header">
-            <div className="sidebar-new-chat" onClick={() => navigate('/')}>
-              <div className="sidebar-new-chat-icon">
-                <img src={`${BASE}/icons/plus.svg`} alt="New" style={{ width: 16, height: 16 }} />
-              </div>
-              <span className="sidebar-new-chat-text">New Chat</span>
-            </div>
-          </div>
-          <nav className="sidebar-nav" style={{ marginTop: 20 }}>
-            {navItems.map(item => (
-              <div
-                key={item.path}
-                className={`sidebar-nav-item ${isActive(item.path) ? 'active' : ''}`}
-                onClick={() => navigate(item.path)}
-              >
-                <div className="sidebar-nav-icon">
-                  <img src={`${BASE}/icons/${item.icon}`} alt={item.label} />
-                </div>
-                <span className="sidebar-nav-text">{item.label}</span>
-              </div>
-            ))}
-          </nav>
+        <div className="sidebar-logo">
+          <img src={`${BASE}/icons/group-2061-1.svg`} alt="Logo" style={{ width: 24, height: 24 }} />
         </div>
-        <div className="sidebar-user">
-          <div className="sidebar-user-container">
-            <div className="sidebar-avatar">
-              <img src={`${BASE}/icons/ellipse-1154.svg`} alt="Avatar" />
-              <div className="sidebar-avatar-status" />
+        <nav className="sidebar-nav">
+          {navItems.map((item) => (
+            <div
+              key={item.path}
+              className={`sidebar-nav-item ${location.pathname.startsWith(item.path) ? 'active' : ''}`}
+              onClick={() => navigate(item.path)}
+            >
+              <img src={`${BASE}/icons/${item.icon}`} alt={item.alt} className="icon" />
             </div>
-            <div className="sidebar-user-info">
-              <span className="sidebar-user-name">Matthew Hogger</span>
-              <span className="sidebar-user-role">Solution Architect</span>
-            </div>
-          </div>
-        </div>
+          ))}
+        </nav>
+        <div className="sidebar-avatar" />
       </aside>
       <main className="main-content">
+        <header className="topbar">
+          <div className="topbar-brand">
+            <img src={`${BASE}/icons/group-2061-1.svg`} alt="Logo" className="topbar-brand-icon" />
+            <span className="topbar-brand-text">REINVENTION.AI</span>
+          </div>
+          <div className="topbar-actions">
+            <button className="topbar-btn" onClick={() => navigate('/search')}>
+              <img src={`${BASE}/icons/search-lg.svg`} alt="Search" className="icon" />
+            </button>
+            <button className="topbar-btn" onClick={() => navigate('/settings')}>
+              <img src={`${BASE}/icons/moon-01-1.svg`} alt="Theme" className="icon" />
+            </button>
+            <button className="topbar-btn">
+              <img src={`${BASE}/icons/bell-01-1.svg`} alt="Notifications" className="icon" />
+              <span className="notification-dot" />
+            </button>
+          </div>
+        </header>
         {children}
       </main>
     </div>

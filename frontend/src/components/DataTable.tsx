@@ -8,36 +8,69 @@ interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
   onRowClick?: (row: T) => void;
-  keyField: keyof T;
 }
-export default function DataTable<T>({ data, columns, onRowClick, keyField }: DataTableProps<T>) {
-  if (data.length === 0) {
-    return <div className="empty-state">No items found.</div>;
-  }
+export default function DataTable<T>({ data, columns, onRowClick }: DataTableProps<T>) {
   return (
-    <div className="data-table-wrap">
-      <table className="data-table">
+    <div className="table-wrap" style={{ overflowX: 'auto' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
-            {columns.map(col => (
-              <th key={String(col.key)}>{col.header}</th>
+            {columns.map((col) => (
+              <th
+                key={String(col.key)}
+                style={{
+                  textAlign: 'left',
+                  padding: 'var(--spacing-md)',
+                  borderBottom: '1px solid var(--color-border-light)',
+                  fontSize: 'var(--font-size-sm)',
+                  color: 'var(--color-text-muted)',
+                  fontWeight: 'var(--font-weight-medium)',
+                }}
+              >
+                {col.header}
+              </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {data.map(row => (
-            <tr
-              key={String(row[keyField])}
-              onClick={() => onRowClick?.(row)}
-              style={{ cursor: onRowClick ? 'pointer' : 'default' }}
-            >
-              {columns.map(col => (
-                <td key={String(col.key)}>
-                  {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
-                </td>
-              ))}
+          {data.length === 0 ? (
+            <tr>
+              <td
+                colSpan={columns.length}
+                style={{
+                  textAlign: 'center',
+                  padding: 'var(--spacing-2xl)',
+                  color: 'var(--color-text-muted)',
+                }}
+              >
+                No data found.
+              </td>
             </tr>
-          ))}
+          ) : (
+            data.map((row, idx) => (
+              <tr
+                key={idx}
+                onClick={() => onRowClick?.(row)}
+                style={{ cursor: onRowClick ? 'pointer' : 'default' }}
+              >
+                {columns.map((col) => (
+                  <td
+                    key={String(col.key)}
+                    style={{
+                      padding: 'var(--spacing-md)',
+                      borderBottom: '1px solid var(--color-border-light)',
+                      fontSize: 'var(--font-size-md)',
+                      color: 'var(--color-text-dark)',
+                    }}
+                  >
+                    {col.render
+                      ? col.render(row[col.key], row)
+                      : String(row[col.key] ?? '')}
+                  </td>
+                ))}
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>

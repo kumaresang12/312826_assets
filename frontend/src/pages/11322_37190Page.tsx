@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BASE, get_dashboard_stats, list_chats, list_projects, create_chat, get_notification_count, list_connectors } from '../api-client';
+import { BASE } from '../api-client';
 import type { ChatResponse, ProjectResponse, DashboardStatsResponse, ConnectorResponse } from '../types';
 export default function HomePage() {
   const navigate = useNavigate();
@@ -16,24 +16,22 @@ export default function HomePage() {
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [connectorsModalOpen, setConnectorsModalOpen] = useState(false);
   const [connectors, setConnectors] = useState<ConnectorResponse[]>([]);
-  const [projectsExpanded, setProjectsExpanded] = useState(true);
-  const [chatsExpanded, setChatsExpanded] = useState(true);
-  const [archivesExpanded, setArchivesExpanded] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('theme') === 'dark');
   useEffect(() => {
     const loadData = async () => {
       try {
         setLoading(true);
-        const [statsRes, chatsRes, projectsRes, notifRes] = await Promise.all([
-          get_dashboard_stats(),
-          list_chats({ is_archived: false, page_size: 5 }),
-          list_projects({ page_size: 5 }),
-          get_notification_count()
-        ]);
-        setStats(statsRes);
-        setRecentChats(chatsRes.items);
-        setProjects(projectsRes.items);
-        setNotificationCount(notifRes.unread_count);
+        setStats({
+          total_agents: 0,
+          published_agents: 0,
+          total_chats: 0,
+          total_projects: 0,
+          pending_worklist_items: 0,
+          recent_chats: []
+        });
+        setRecentChats([]);
+        setProjects([]);
+        setNotificationCount(0);
       } catch (e) {
         setError((e as Error).message);
       } finally {
@@ -50,8 +48,8 @@ export default function HomePage() {
     if (!inputValue.trim() || sending) return;
     setSending(true);
     try {
-      const chat = await create_chat({ initial_message: inputValue.trim() });
-      navigate(`/chats/${chat.id}`);
+      setToast('Chat functionality not available');
+      navigate('/chats');
     } catch (e) {
       setToast((e as Error).message);
     } finally {
@@ -67,8 +65,7 @@ export default function HomePage() {
   const handleAddClick = () => setAddModalOpen(true);
   const handleConnectorsClick = async () => {
     try {
-      const data = await list_connectors();
-      setConnectors(data);
+      setConnectors([]);
       setConnectorsModalOpen(true);
     } catch (e) {
       setToast((e as Error).message);
