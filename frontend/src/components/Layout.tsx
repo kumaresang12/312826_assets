@@ -1,57 +1,92 @@
+import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BASE } from '../api-client';
+
 interface LayoutProps {
   children: React.ReactNode;
 }
-export default function Layout({ children }: LayoutProps) {
+
+const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
+
   const navItems = [
-    { icon: 'stars-01-1.svg', path: '/create-agent', alt: 'Create Agent' },
-    { icon: 'home-05.svg', path: '/dashboard', alt: 'Home' },
-    { icon: 'clipboard-check.svg', path: '/worklist', alt: 'Worklist' },
-    { icon: 'grid-01.svg', path: '/agents', alt: 'Agents' },
+    { path: '/dashboard', label: 'Dashboard', icon: 'svg.svg' },
+    { path: '/worklist', label: 'Worklist', icon: 'svg-1.svg' },
+    { path: '/marketplace', label: 'Marketplace', icon: 'svg-2.svg' },
+    { path: '/projects', label: 'Projects', icon: 'svg-3.svg' },
+    { path: '/favorites', label: 'Favorites', icon: 'svg-3.svg' },
   ];
+
   return (
-    <div className="wizard-layout">
+    <div className="home-page">
+      <div className="home-bg-effects">
+        <div className="bg-ellipse bg-ellipse-1" />
+        <div className="bg-ellipse bg-ellipse-2" />
+        <div className="bg-ellipse bg-ellipse-3" />
+        <div className="bg-ellipse bg-ellipse-4" />
+        <div className="bg-ellipse bg-ellipse-5" />
+      </div>
+      <header className="home-header">
+        <div className="header-logo">
+          <img src={`${BASE}/icons/group-2061.svg`} alt="Logo" className="logo-icon" />
+          <span className="logo-text"><span>RE</span><span>INVENTION.AI</span></span>
+        </div>
+        <div className="header-actions">
+          <button className="header-icon-btn" onClick={() => navigate('/')}>
+            <img src={`${BASE}/icons/svg.svg`} alt="Search" />
+          </button>
+          <button className="header-icon-btn">
+            <img src={`${BASE}/icons/svg.svg`} alt="Theme" />
+          </button>
+          <button className="header-icon-btn">
+            <img src={`${BASE}/icons/svg.svg`} alt="Notifications" />
+            <span className="notification-dot" />
+          </button>
+        </div>
+      </header>
       <aside className="sidebar">
-        <div className="sidebar-logo">
-          <img src={`${BASE}/icons/group-2061-1.svg`} alt="Logo" style={{ width: 24, height: 24 }} />
+        <div className="sidebar-top">
+          <button className="new-chat-btn" onClick={() => navigate('/')}>
+            <div className="new-chat-icon">
+              <img src={`${BASE}/icons/svg.svg`} alt="New Chat" style={{ width: 20, height: 20 }} />
+            </div>
+            <span className="new-chat-text">New Chat</span>
+          </button>
         </div>
         <nav className="sidebar-nav">
-          {navItems.map((item) => (
-            <div
+          {navItems.map(item => (
+            <button
               key={item.path}
-              className={`sidebar-nav-item ${location.pathname.startsWith(item.path) ? 'active' : ''}`}
+              className={`nav-btn ${location.pathname === item.path ? 'active' : ''}`}
               onClick={() => navigate(item.path)}
             >
-              <img src={`${BASE}/icons/${item.icon}`} alt={item.alt} className="icon" />
-            </div>
+              <div className="nav-icon-wrapper">
+                <img src={`${BASE}/icons/${item.icon}`} alt={item.label} />
+              </div>
+              <span className="nav-text">{item.label}</span>
+            </button>
           ))}
         </nav>
-        <div className="sidebar-avatar" />
+        <div className="sidebar-middle" />
+        <div className="sidebar-bottom">
+          <div className="user-profile">
+            <div className="user-avatar-wrapper">
+              <div className="user-avatar" />
+              <div className="user-status" />
+            </div>
+            <div className="user-info">
+              <span className="user-name">Matthew Hogger</span>
+              <span className="user-role">Solution Architect</span>
+            </div>
+          </div>
+        </div>
       </aside>
       <main className="main-content">
-        <header className="topbar">
-          <div className="topbar-brand">
-            <img src={`${BASE}/icons/group-2061-1.svg`} alt="Logo" className="topbar-brand-icon" />
-            <span className="topbar-brand-text">REINVENTION.AI</span>
-          </div>
-          <div className="topbar-actions">
-            <button className="topbar-btn" onClick={() => navigate('/search')}>
-              <img src={`${BASE}/icons/search-lg.svg`} alt="Search" className="icon" />
-            </button>
-            <button className="topbar-btn" onClick={() => navigate('/settings')}>
-              <img src={`${BASE}/icons/moon-01-1.svg`} alt="Theme" className="icon" />
-            </button>
-            <button className="topbar-btn">
-              <img src={`${BASE}/icons/bell-01-1.svg`} alt="Notifications" className="icon" />
-              <span className="notification-dot" />
-            </button>
-          </div>
-        </header>
         {children}
       </main>
     </div>
   );
-}
+};
+
+export default Layout;
