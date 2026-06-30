@@ -1,14 +1,14 @@
 import React from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { BASE } from '../api-client';
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
-const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const location = useLocation();
+export default function Layout({ children }: LayoutProps) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: 'svg.svg' },
@@ -18,75 +18,79 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     { path: '/favorites', label: 'Favorites', icon: 'svg-3.svg' },
   ];
 
+  const isActive = (path: string) => location.pathname === path;
+
   return (
     <div className="home-page">
-      <div className="home-bg-effects">
-        <div className="bg-ellipse bg-ellipse-1" />
-        <div className="bg-ellipse bg-ellipse-2" />
-        <div className="bg-ellipse bg-ellipse-3" />
-        <div className="bg-ellipse bg-ellipse-4" />
-        <div className="bg-ellipse bg-ellipse-5" />
-      </div>
-      <header className="home-header">
-        <div className="header-logo">
-          <img src={`${BASE}/icons/group-2061.svg`} alt="Logo" className="logo-icon" />
-          <span className="logo-text"><span>RE</span><span>INVENTION.AI</span></span>
-        </div>
-        <div className="header-actions">
-          <button className="header-icon-btn" onClick={() => navigate('/')}>
-            <img src={`${BASE}/icons/svg.svg`} alt="Search" />
-          </button>
-          <button className="header-icon-btn">
-            <img src={`${BASE}/icons/svg.svg`} alt="Theme" />
-          </button>
-          <button className="header-icon-btn">
-            <img src={`${BASE}/icons/svg.svg`} alt="Notifications" />
-            <span className="notification-dot" />
-          </button>
-        </div>
-      </header>
       <aside className="sidebar">
-        <div className="sidebar-top">
-          <button className="new-chat-btn" onClick={() => navigate('/')}>
-            <div className="new-chat-icon">
-              <img src={`${BASE}/icons/svg.svg`} alt="New Chat" style={{ width: 20, height: 20 }} />
-            </div>
-            <span className="new-chat-text">New Chat</span>
-          </button>
-        </div>
-        <nav className="sidebar-nav">
-          {navItems.map(item => (
-            <button
-              key={item.path}
-              className={`nav-btn ${location.pathname === item.path ? 'active' : ''}`}
-              onClick={() => navigate(item.path)}
-            >
-              <div className="nav-icon-wrapper">
-                <img src={`${BASE}/icons/${item.icon}`} alt={item.label} />
+        <div>
+          <div className="sidebar-top">
+            <button className="new-chat-btn" onClick={() => navigate('/')}>
+              <div className="new-chat-icon">
+                <div className="new-chat-icon-inner" />
               </div>
-              <span className="nav-text">{item.label}</span>
+              <span className="new-chat-text">New Chat</span>
             </button>
-          ))}
-        </nav>
-        <div className="sidebar-middle" />
-        <div className="sidebar-bottom">
+          </div>
+          <nav className="sidebar-nav">
+            {navItems.map((item) => (
+              <button
+                key={item.path}
+                className="nav-item"
+                onClick={() => navigate(item.path)}
+                style={{ background: isActive(item.path) ? 'rgba(0,0,0,0.04)' : undefined }}
+              >
+                <div className="nav-icon-container">
+                  <img src={`${BASE}/icons/${item.icon}`} alt={item.label} className="nav-icon" />
+                </div>
+                <span className="nav-text" style={{ color: isActive(item.path) ? '#1D163D' : undefined }}>
+                  {item.label}
+                </span>
+              </button>
+            ))}
+          </nav>
+        </div>
+        <div className="sidebar-user">
           <div className="user-profile">
-            <div className="user-avatar-wrapper">
-              <div className="user-avatar" />
+            <div className="user-avatar-container">
+              <div className="user-avatar">
+                <div style={{ width: 42, height: 42, background: '#E1E6EA', borderRadius: '50%' }} />
+              </div>
               <div className="user-status" />
             </div>
             <div className="user-info">
-              <span className="user-name">Matthew Hogger</span>
-              <span className="user-role">Solution Architect</span>
+              <span className="user-name">User</span>
+              <span className="user-role">Member</span>
             </div>
           </div>
         </div>
       </aside>
-      <main className="main-content">
-        {children}
+      <main className="main-wrapper">
+        <header className="topbar">
+          <div className="logo">
+            <img src={`${BASE}/icons/group-2061.svg`} alt="Logo" className="logo-icon" />
+            <span className="logo-text"><span>RE</span>INVENTION.AI</span>
+          </div>
+          <div className="topbar-actions">
+            <button className="topbar-btn">
+              <svg className="topbar-icon" viewBox="0 0 20 20" fill="none" stroke="#808283" strokeWidth="1.5">
+                <circle cx="9" cy="9" r="6" />
+                <path d="M14 14L18 18" />
+              </svg>
+            </button>
+            <button className="topbar-btn">
+              <svg className="topbar-icon" viewBox="0 0 20 20" fill="none" stroke="#808283" strokeWidth="1.5">
+                <path d="M10 2a6 6 0 00-6 6c0 2.5-1 5-1 5h14s-1-2.5-1-5a6 6 0 00-6-6z" />
+                <path d="M8.5 17a2 2 0 003 0" />
+              </svg>
+              <span className="notification-badge" />
+            </button>
+          </div>
+        </header>
+        <div style={{ flex: 1, padding: '80px 24px 24px', overflowY: 'auto' }}>
+          {children}
+        </div>
       </main>
     </div>
   );
-};
-
-export default Layout;
+}
