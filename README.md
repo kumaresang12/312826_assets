@@ -1,28 +1,86 @@
-# 312826_riai-assets
+# Financial Account Management API
 
-This repository is part of the ReInvention.AI platform.
+API for managing accounts, portfolios, and payment transfers.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Accounts**: Create, read, update, and delete financial accounts (checking, savings, investment, credit)
+- **Beneficiaries**: Manage payment recipients with bank details
+- **Transfers**: Initiate and track money transfers with idempotency support
+- **Transactions**: View transaction history per account
+- **Portfolio**: Get aggregated portfolio summary across all accounts
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t financial-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 financial-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Accounts
+- `GET /api/v1/accounts` - List accounts with filtering and pagination
+- `POST /api/v1/accounts` - Create a new account
+- `GET /api/v1/accounts/{id}` - Get account details
+- `PUT /api/v1/accounts/{id}` - Update an account
+- `DELETE /api/v1/accounts/{id}` - Close an account
+- `GET /api/v1/accounts/{id}/transactions` - Get transaction history
+
+### Beneficiaries
+- `GET /api/v1/beneficiaries` - List beneficiaries
+- `POST /api/v1/beneficiaries` - Add a beneficiary
+- `GET /api/v1/beneficiaries/{id}` - Get beneficiary details
+- `PUT /api/v1/beneficiaries/{id}` - Update a beneficiary
+- `DELETE /api/v1/beneficiaries/{id}` - Remove a beneficiary
+
+### Transfers
+- `GET /api/v1/transfers` - List transfers with filtering
+- `POST /api/v1/transfers` - Initiate a transfer
+- `GET /api/v1/transfers/{id}` - Get transfer details
+- `POST /api/v1/transfers/{id}/cancel` - Cancel a pending transfer
+
+### Portfolio
+- `GET /api/v1/portfolio/summary` - Get portfolio summary
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Sample Data
+
+The API comes pre-populated with sample data including:
+- 3 accounts (checking, savings, investment)
+- 3 beneficiaries
+- 2 transfers
+- 3 transactions
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
