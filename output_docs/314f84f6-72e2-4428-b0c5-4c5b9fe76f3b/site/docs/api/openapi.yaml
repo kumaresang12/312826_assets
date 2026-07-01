@@ -1,0 +1,379 @@
+openapi: 3.1.0
+info:
+  title: "AI-driven software delivery automation \u2014 natural-language requirements to generated, built, and cloud-deployed\
+    \ applications Documentation"
+  version: 0.0.0
+paths:
+  /:
+    get:
+      summary: Serve main frontend.
+      operationId: get_root
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: string
+  /agents:
+    get:
+      summary: Serve multi-agent test frontend.
+      operationId: get_agents_frontend
+      tags:
+      - agents
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: string
+  /api/health:
+    get:
+      summary: Health check.
+      operationId: get_health
+      tags:
+      - api
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: string
+  /api/agents:
+    get:
+      summary: List available agent types and the current default.
+      operationId: get_list_agents
+      tags:
+      - api
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: string
+  /api/query:
+    post:
+      summary: Process user query with optional file uploads and advanced options.
+      operationId: post_process_query
+      tags:
+      - api
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadFile'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueryResponse'
+        '503':
+          description: HTTP 503
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/build:
+    post:
+      summary: Generate application code from product requirements and upload build to S3.
+      operationId: post_create_build
+      description: "Accepts product requirements as a form field plus optional architecture/design\n    documents (PDF, DOCX,\
+        \ TXT, MD) as file uploads. The tech stack is always\n    Python FastAPI backend + simple HTML frontend \u2014 uploaded\
+        \ files provide\n    additional context but cannot change this constraint."
+      tags:
+      - api
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadFile'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuildResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          description: HTTP 503
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/builds:
+    get:
+      summary: List available builds in S3.
+      operationId: get_list_builds
+      parameters:
+      - name: project_name
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      tags:
+      - api
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: string
+        '503':
+          description: HTTP 503
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/deploy:
+    post:
+      summary: Deploy a build from S3 to the target container service (ECS).
+      operationId: post_deploy_build
+      description: "Accepts the S3 build directory and build number, downloads the build,\n    builds a Docker image, pushes\
+        \ to ECR, and updates the ECS service."
+      tags:
+      - api
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeployRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeployResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          description: HTTP 503
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/builds/{build_path{path}}/presigned:
+    get:
+      summary: Generate a presigned S3 URL for a specific build directory listing.
+      operationId: get_get_build_presigned_url
+      parameters:
+      - name: build_path
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: expiry
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 3600
+      description: "Returns presigned download URLs for every file in the given S3 prefix,\n    allowing the user to browse\
+        \ or download all generated build artefacts."
+      tags:
+      - api
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: string
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          description: HTTP 503
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/deploy/{deployment_id}/status:
+    get:
+      summary: Check the status of a running deployment.
+      operationId: get_deployment_status
+      parameters:
+      - name: deployment_id
+        in: path
+        required: true
+        schema:
+          type: string
+      tags:
+      - api
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeployResponse'
+        '503':
+          description: HTTP 503
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/deploy/rollback:
+    post:
+      summary: Rollback to the previous stable deployment.
+      operationId: post_rollback_deployment
+      tags:
+      - api
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeployResponse'
+        '503':
+          description: HTTP 503
+          content:
+            application/json:
+              schema:
+                type: object
+externalDocs:
+  url: https://github.com/Accenture-NEU/312826_assets.git
+  description: Source repository
+components:
+  schemas:
+    BuildResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        build_number:
+          type: string
+        project_name:
+          type: string
+        description:
+          type: string
+        s3_path:
+          type: string
+        presigned_url:
+          type: string
+        files_count:
+          type: integer
+        timestamp:
+          type: string
+        error:
+          type: string
+        gitlab_enabled:
+          type: boolean
+        gitlab_repo_url:
+          type: string
+        gitlab_branch:
+          type: string
+        gitlab_namespace:
+          type: string
+        gitlab_project_url:
+          type: string
+        gitlab_project_id:
+          type: integer
+      required:
+      - success
+    DeployRequest:
+      type: object
+      properties:
+        build_s3_path:
+          type: string
+        build_number:
+          type: string
+        environment:
+          type: string
+        cloud_provider:
+          type: string
+        service_config:
+          type: string
+      required:
+      - build_s3_path
+      - build_number
+    DeployResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        deployment_id:
+          type: string
+        build_number:
+          type: string
+        cloud_provider:
+          type: string
+        service_name:
+          type: string
+        cluster_name:
+          type: string
+        task_definition:
+          type: string
+        image_uri:
+          type: string
+        app_url:
+          type: string
+        status:
+          type: string
+        health_check:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+        error:
+          type: string
+      required:
+      - success
+    QueryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        html_content:
+          type: string
+        md_content:
+          type: string
+        output_format:
+          type: string
+        agent_type:
+          type: string
+        files_processed:
+          type: integer
+        error:
+          type: string
+      required:
+      - success
+    UploadFile:
+      type: object
