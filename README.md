@@ -1,28 +1,92 @@
-# 312826_riai-assets
+# Student Registration & Profile Management API
 
-This repository is part of the ReInvention.AI platform.
+API for student registration, email verification, authentication, and profile management.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Student registration with email verification
+- Email verification with 24-hour expiring tokens
+- Secure login with account lockout (5 failed attempts = 30 min lock)
+- Session management with httpOnly cookies
+- Profile management (view, update)
+- Password change functionality
+- Login history tracking
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at http://localhost:8000
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t student-registration-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 student-registration-api
+```
+
+## API Documentation
+
+Once running, access:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## Default Test Users
+
+The application seeds with sample data:
+
+| Email | Password | Status |
+|-------|----------|--------|
+| john.doe@university.edu | Password123 | Verified, Active |
+| jane.smith@university.edu | SecurePass1 | Unverified |
+| bob.wilson@university.edu | TestPass99 | Verified, Locked |
+
+## API Endpoints
+
+### Authentication
+- `POST /api/v1/auth/register` - Register new student
+- `POST /api/v1/auth/verify-email` - Verify email with token
+- `POST /api/v1/auth/resend-verification` - Resend verification email
+- `POST /api/v1/auth/login` - Login
+- `POST /api/v1/auth/logout` - Logout
+- `GET /api/v1/auth/session` - Get current session
+
+### Profile Management
+- `GET /api/v1/students/profile` - Get profile
+- `PUT /api/v1/students/profile` - Update profile
+- `GET /api/v1/students/profile/exists` - Check if email exists
+- `POST /api/v1/students/profile/change-password` - Change password
+- `GET /api/v1/students/login-history` - Get login history
+
+### Health
+- `GET /api/v1/health` - Health check
+
+## Password Requirements
+
+- Minimum 8 characters
+- At least 1 uppercase letter
+- At least 1 lowercase letter
+- At least 1 number
+
+## Security Features
+
+- Passwords hashed with PBKDF2-SHA256
+- Account lockout after 5 failed login attempts (30 min)
+- Email verification tokens expire after 24 hours
+- Session tokens in httpOnly cookies (30 min expiry)
+- Rate limiting on verification email resend (3 per hour)

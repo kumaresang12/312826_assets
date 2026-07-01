@@ -1,0 +1,49 @@
+import type { ReactNode } from 'react';
+
+export interface Column<T> {
+  key: keyof T;
+  header: string;
+  render?: (value: T[keyof T], row: T) => ReactNode;
+}
+
+interface DataTableProps<T> {
+  data: T[];
+  columns: Column<T>[];
+  emptyMessage?: string;
+}
+
+export default function DataTable<T>({ data, columns, emptyMessage = 'No data found' }: DataTableProps<T>) {
+  if (data.length === 0) {
+    return (
+      <div className="empty-state">
+        <div className="empty-state-icon">📭</div>
+        <p>{emptyMessage}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="table-wrapper">
+      <table className="data-table">
+        <thead>
+          <tr>
+            {columns.map((col) => (
+              <th key={String(col.key)}>{col.header}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((row, idx) => (
+            <tr key={idx}>
+              {columns.map((col) => (
+                <td key={String(col.key)}>
+                  {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
