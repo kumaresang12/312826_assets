@@ -179,15 +179,17 @@ export default function UserGuidePageid7155303Page({ initialTab = 'user_guide' }
       ) : (
         <>
           <div className="documents-grid">
-            {documents.map((doc, index) => (
+            {documents.map((doc) => (
               <div key={doc.id} className="document-card">
                 <div className="document-thumbnail">
-                  <img 
-                    src={`${BASE}/icons/group-2147207847${index > 0 ? `-${index}` : ''}.svg`} 
-                    alt="Play" 
-                    className="document-play-icon"
-                    style={{ width: '48px', height: '48px' }}
-                  />
+                  <div className="document-thumbnail-content">
+                    <img 
+                      src={`${BASE}/icons/group-2147207847.svg`} 
+                      alt="play" 
+                      className="document-play-icon"
+                      style={{ width: '48px', height: '48px' }}
+                    />
+                  </div>
                 </div>
                 <div className="document-card-content">
                   <div className="document-date">{formatDate(doc.published_date)}</div>
@@ -280,7 +282,7 @@ export default function UserGuidePageid7155303Page({ initialTab = 'user_guide' }
 
         <div className="support-contact">
           <p className="support-contact-text">
-            Can't find the answer you're looking for?  For more details, contact <a href="mailto:reinvention@accenture.com" className="support-contact-link">reinvention@accenture.com</a>
+            Can't find the answer you're looking for? For more details, contact <a href="mailto:reinvention@accenture.com" className="support-contact-link">reinvention@accenture.com</a>
           </p>
         </div>
       </div>
