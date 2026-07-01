@@ -1,28 +1,81 @@
-# 312826_riai-assets
+# My Worklist API
 
-This repository is part of the ReInvention.AI platform.
+API for managing tasks, projects, and clients in a worklist application.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Clients**: Create, read, update, and delete clients
+- **Projects**: Manage projects associated with clients
+- **Steps**: Define workflow steps within projects
+- **Tasks**: Track tasks assigned to steps with status management
+- **Filtering**: Search and filter tasks by multiple criteria
+- **Pagination**: Paginated list endpoints
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+   ```bash
+   python app.py
+   ```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+   ```bash
+   docker build -t my-worklist-api .
+   ```
+
+2. Run the container:
+   ```bash
+   docker run -p 8000:8000 my-worklist-api
+   ```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Returns service health status
+
+### Tasks
+- `GET /api/v1/tasks` - List tasks with filtering and pagination
+- `GET /api/v1/tasks/{task_id}` - Get a single task
+- `PATCH /api/v1/tasks/{task_id}` - Update task status
+
+### Clients
+- `GET /api/v1/clients` - List all clients
+- `POST /api/v1/clients` - Create a new client
+- `GET /api/v1/clients/{client_id}` - Get a single client
+- `PUT /api/v1/clients/{client_id}` - Update a client
+- `DELETE /api/v1/clients/{client_id}` - Delete a client
+
+### Projects
+- `GET /api/v1/projects` - List projects with filtering and pagination
+- `POST /api/v1/projects` - Create a new project
+- `GET /api/v1/projects/{project_id}` - Get project details with steps
+- `PUT /api/v1/projects/{project_id}` - Update a project
+- `DELETE /api/v1/projects/{project_id}` - Delete a project
+
+### Steps
+- `GET /api/v1/projects/{project_id}/steps` - List steps for a project
+- `POST /api/v1/projects/{project_id}/steps` - Create a step
+- `PUT /api/v1/steps/{step_id}` - Update a step
+- `DELETE /api/v1/steps/{step_id}` - Delete a step
+
+### Filter Options
+- `GET /api/v1/filter-options` - Get available filter options
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path prefix for all routes (optional)
+
+## Data Storage
+
+This application uses an in-memory data store. Data will be reset when the application restarts. Sample data is automatically seeded on startup.
