@@ -1,28 +1,81 @@
-# 312826_riai-assets
+# Task Management System API
 
-This repository is part of the ReInvention.AI platform.
+A task and project management application for team collaboration.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Projects**: Create, update, delete, and list projects with filtering and pagination
+- **Tasks**: Manage tasks with assignment, priorities, and status tracking
+- **Team Members**: Manage team members with role-based organization
+- **Dashboard**: Get summary statistics and recent activity
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t task-management-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 task-management-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Projects
+- `GET /api/v1/projects` - List all projects
+- `POST /api/v1/projects` - Create a new project
+- `GET /api/v1/projects/{project_id}` - Get project by ID
+- `PUT /api/v1/projects/{project_id}` - Update a project
+- `DELETE /api/v1/projects/{project_id}` - Delete a project
+
+### Tasks
+- `GET /api/v1/tasks` - List all tasks
+- `POST /api/v1/tasks` - Create a new task
+- `GET /api/v1/tasks/{task_id}` - Get task by ID
+- `PUT /api/v1/tasks/{task_id}` - Update a task
+- `DELETE /api/v1/tasks/{task_id}` - Delete a task
+
+### Team Members
+- `GET /api/v1/team-members` - List all team members
+- `POST /api/v1/team-members` - Create a new team member
+- `GET /api/v1/team-members/{member_id}` - Get team member by ID
+- `PUT /api/v1/team-members/{member_id}` - Update a team member
+- `DELETE /api/v1/team-members/{member_id}` - Delete a team member
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get dashboard statistics
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses in-memory storage. Data is seeded with sample projects, tasks, and team members on startup. Note that all data will be lost when the application restarts.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
