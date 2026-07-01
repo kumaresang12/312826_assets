@@ -1,0 +1,1 @@
+"""Poptimus Task Manager - FastAPI Application"""
