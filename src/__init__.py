@@ -1,0 +1,1 @@
+"""Laravel Migration Manager API package."""
