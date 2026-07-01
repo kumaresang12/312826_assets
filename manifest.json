@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-a3a5e0e7",
+  "agent_id": "a3a5e0e7-8ae4-45a1-9a79-276203be688e",
+  "agent_name": "Hi",
+  "display_name": "Hi",
+  "description": "Test",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "nova-pro",
+  "port": 41681,
+  "created_at": "2026-07-01T12:42:32.576121+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
