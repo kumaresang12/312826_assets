@@ -1,28 +1,78 @@
-# 312826_riai-assets
+# Apex Corp Enterprise Dashboard API
 
-This repository is part of the ReInvention.AI platform.
+Backend API for the Angular enterprise dashboard application with user management, dashboard statistics, and settings.
 
----
+## Features
 
-### Principles for each of these repositories:
+- User authentication (login/logout)
+- User management (CRUD operations)
+- Dashboard statistics and recent activities
+- Application settings management
+- Notification preferences
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t apex-dashboard-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 apex-dashboard-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check API health status
+
+### Authentication
+- `POST /api/v1/auth/login` - User login
+- `POST /api/v1/auth/logout` - User logout
+- `GET /api/v1/auth/me` - Get current user
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+- `GET /api/v1/dashboard/activities` - Get recent activities
+
+### Users
+- `GET /api/v1/users` - List all users (with filtering, sorting, pagination)
+- `POST /api/v1/users` - Create a new user
+- `GET /api/v1/users/{user_id}` - Get user by ID
+- `PUT /api/v1/users/{user_id}` - Update user
+- `DELETE /api/v1/users/{user_id}` - Delete user
+
+### Settings
+- `GET /api/v1/settings` - Get application settings
+- `PUT /api/v1/settings` - Update application settings
+- `GET /api/v1/settings/notifications` - Get notification preferences
+- `PUT /api/v1/settings/notifications` - Update notification preferences
+
+## Sample Credentials
+
+For testing purposes:
+- **Admin**: admin@apexcorp.com / admin123456
+- **Manager**: j.martinez@apexcorp.com / manager12345
+
+## API Documentation
+
+Once the server is running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
