@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-3efd3727",
+  "agent_id": "3efd3727-7f2d-481c-893f-8047d8933c54",
+  "agent_name": "HR Assistant",
+  "display_name": "HR Assistant",
+  "description": "Answers HR-related queries",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "nova-pro",
+  "port": 50184,
+  "created_at": "2026-07-02T11:34:30.416660+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
