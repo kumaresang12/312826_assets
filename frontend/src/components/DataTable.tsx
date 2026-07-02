@@ -9,44 +9,21 @@ export interface Column<T> {
 interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
-  keyField: keyof T;
+  keyExtractor: (row: T) => string;
   emptyMessage?: string;
-  onRowClick?: (row: T) => void;
 }
 
-export default function DataTable<T>({
-  data,
-  columns,
-  keyField,
-  emptyMessage = 'No items found.',
-  onRowClick,
-}: DataTableProps<T>) {
+function DataTable<T>({ data, columns, keyExtractor, emptyMessage = 'No data found.' }: DataTableProps<T>) {
   if (data.length === 0) {
-    return (
-      <div style={{ padding: '40px', textAlign: 'center', color: 'var(--color-primary)' }}>
-        {emptyMessage}
-      </div>
-    );
+    return <div style={{ padding: '40px', textAlign: 'center', color: 'var(--color-primary)' }}>{emptyMessage}</div>;
   }
-
   return (
     <div style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
             {columns.map((col) => (
-              <th
-                key={String(col.key)}
-                style={{
-                  padding: '12px 16px',
-                  textAlign: 'left',
-                  fontWeight: 500,
-                  fontSize: '12px',
-                  color: 'var(--color-primary)',
-                  borderBottom: '1px solid var(--color-border)',
-                  background: 'var(--color-light)',
-                }}
-              >
+              <th key={String(col.key)} style={{ textAlign: 'left', padding: '12px 16px', borderBottom: '1px solid var(--color-border)', fontWeight: 500, fontSize: '14px', color: 'var(--color-primary)' }}>
                 {col.header}
               </th>
             ))}
@@ -54,21 +31,9 @@ export default function DataTable<T>({
         </thead>
         <tbody>
           {data.map((row) => (
-            <tr
-              key={String(row[keyField])}
-              onClick={() => onRowClick?.(row)}
-              style={{ cursor: onRowClick ? 'pointer' : 'default' }}
-            >
+            <tr key={keyExtractor(row)}>
               {columns.map((col) => (
-                <td
-                  key={String(col.key)}
-                  style={{
-                    padding: '12px 16px',
-                    fontSize: '14px',
-                    color: 'var(--color-accent)',
-                    borderBottom: '1px solid var(--color-border)',
-                  }}
-                >
+                <td key={String(col.key)} style={{ padding: '12px 16px', borderBottom: '1px solid var(--color-border)', fontSize: '14px', color: 'var(--color-dark-text)' }}>
                   {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
                 </td>
               ))}
@@ -79,3 +44,5 @@ export default function DataTable<T>({
     </div>
   );
 }
+
+export default DataTable;

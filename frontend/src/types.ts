@@ -30,6 +30,58 @@ export type AgentCategory = typeof AGENT_CATEGORY_OPTIONS[number];
 export const INSTRUCTION_TEMPLATE_OPTIONS = ['news_digest', 'data_analyst', 'support_agent', 'researcher', 'custom'] as const;
 export type InstructionTemplate = typeof INSTRUCTION_TEMPLATE_OPTIONS[number];
 
+export const SPEED_RATING_OPTIONS = ['fast', 'balanced', 'slow'] as const;
+export type SpeedRating = typeof SPEED_RATING_OPTIONS[number];
+
+export const QUALITY_RATING_OPTIONS = ['standard', 'high', 'best'] as const;
+export type QualityRating = typeof QUALITY_RATING_OPTIONS[number];
+
+export interface AIModelResponse {
+  id: string;
+  name: string;
+  description: string;
+  capabilities: string[];
+  is_recommended: boolean;
+  speed_rating: SpeedRating;
+  quality_rating: QualityRating;
+}
+
+export interface FileResponse {
+  id: string;
+  filename: string;
+  original_filename: string;
+  file_type: FileType;
+  mime_type: string;
+  file_size: number;
+  agent_id: string | null;
+  project_id: string | null;
+  uploaded_by: string;
+  created_at: string;
+}
+
+export const FILE_TYPE_OPTIONS = ['pdf', 'docx', 'csv', 'txt', 'image'] as const;
+export type FileType = typeof FILE_TYPE_OPTIONS[number];
+
+export interface AgentResponse {
+  id: string;
+  name: string;
+  description: string | null;
+  icon: string | null;
+  instructions: string | null;
+  instruction_template: InstructionTemplate | null;
+  model_id: string | null;
+  model: AIModelResponse | null;
+  prompt_examples: string[];
+  category: AgentCategory;
+  status: AgentStatus;
+  usage_count: number;
+  created_by: string;
+  creator: UserResponse | null;
+  knowledge_files: FileResponse[];
+  created_at: string;
+  updated_at: string;
+}
+
 export interface AgentCreateRequest {
   name: string;
   description?: string | null;
@@ -50,49 +102,6 @@ export interface AgentUpdateRequest {
   model_id?: string | null;
   prompt_examples?: string[];
   category?: AgentCategory;
-}
-
-export interface AIModelResponse {
-  id: string;
-  name: string;
-  description: string;
-  capabilities: string[];
-  is_recommended: boolean;
-  speed_rating: 'fast' | 'balanced' | 'slow';
-  quality_rating: 'standard' | 'high' | 'best';
-}
-
-export interface FileResponse {
-  id: string;
-  filename: string;
-  original_filename: string;
-  file_type: 'pdf' | 'docx' | 'csv' | 'txt' | 'image';
-  mime_type: string;
-  file_size: number;
-  agent_id: string | null;
-  project_id: string | null;
-  uploaded_by: string;
-  created_at: string;
-}
-
-export interface AgentResponse {
-  id: string;
-  name: string;
-  description: string | null;
-  icon: string | null;
-  instructions: string | null;
-  instruction_template: InstructionTemplate | null;
-  model_id: string | null;
-  model: AIModelResponse | null;
-  prompt_examples: string[];
-  category: AgentCategory;
-  status: AgentStatus;
-  usage_count: number;
-  created_by: string;
-  creator: UserResponse | null;
-  knowledge_files: FileResponse[];
-  created_at: string;
-  updated_at: string;
 }
 
 export interface AgentListResponse {
@@ -152,16 +161,6 @@ export interface InstructionTemplateResponse {
   template_content: string;
 }
 
-export interface ProjectCreateRequest {
-  name: string;
-  description?: string | null;
-}
-
-export interface ProjectUpdateRequest {
-  name?: string;
-  description?: string | null;
-}
-
 export interface ProjectResponse {
   id: string;
   name: string;
@@ -172,6 +171,16 @@ export interface ProjectResponse {
   chat_count: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface ProjectCreateRequest {
+  name: string;
+  description?: string | null;
+}
+
+export interface ProjectUpdateRequest {
+  name?: string;
+  description?: string | null;
 }
 
 export interface ProjectListResponse {
@@ -187,27 +196,40 @@ export interface ProjectListParams {
   page_size?: number;
 }
 
-export interface ChatCreateRequest {
-  title?: string | null;
-  agent_id?: string | null;
-  project_id?: string | null;
-  initial_message?: string | null;
-}
+export const MESSAGE_ROLE_OPTIONS = ['user', 'assistant', 'system'] as const;
+export type MessageRole = typeof MESSAGE_ROLE_OPTIONS[number];
 
-export interface ChatUpdateRequest {
-  title?: string;
-  project_id?: string | null;
-}
+export const MESSAGE_FEEDBACK_OPTIONS = ['positive', 'negative'] as const;
+export type MessageFeedback = typeof MESSAGE_FEEDBACK_OPTIONS[number];
 
 export interface MessageResponse {
   id: string;
   chat_id: string;
-  role: 'user' | 'assistant' | 'system';
+  role: MessageRole;
   content: string;
   attachments: FileResponse[];
-  feedback: 'positive' | 'negative' | null;
+  feedback: MessageFeedback | null;
   response_time_ms: number | null;
   created_at: string;
+}
+
+export interface MessageCreateRequest {
+  content: string;
+  attachments?: string[];
+}
+
+export interface MessageFeedbackRequest {
+  feedback: MessageFeedback;
+}
+
+export interface MessagePairResponse {
+  user_message: MessageResponse;
+  assistant_message: MessageResponse;
+}
+
+export interface MessageListResponse {
+  items: MessageResponse[];
+  pagination: PaginationMeta;
 }
 
 export interface ChatResponse {
@@ -235,6 +257,18 @@ export interface ChatDetailResponse {
   updated_at: string;
 }
 
+export interface ChatCreateRequest {
+  title?: string | null;
+  agent_id?: string | null;
+  project_id?: string | null;
+  initial_message?: string | null;
+}
+
+export interface ChatUpdateRequest {
+  title?: string;
+  project_id?: string | null;
+}
+
 export interface ChatListResponse {
   items: ChatResponse[];
   pagination: PaginationMeta;
@@ -251,25 +285,6 @@ export interface ChatListParams {
   page_size?: number;
 }
 
-export interface MessageCreateRequest {
-  content: string;
-  attachments?: string[];
-}
-
-export interface MessageFeedbackRequest {
-  feedback: 'positive' | 'negative';
-}
-
-export interface MessagePairResponse {
-  user_message: MessageResponse;
-  assistant_message: MessageResponse;
-}
-
-export interface MessageListResponse {
-  items: MessageResponse[];
-  pagination: PaginationMeta;
-}
-
 export interface FileListResponse {
   items: FileResponse[];
   pagination: PaginationMeta;
@@ -277,7 +292,7 @@ export interface FileListResponse {
 
 export interface FileListParams {
   search?: string;
-  file_type?: 'pdf' | 'docx' | 'csv' | 'txt' | 'image';
+  file_type?: FileType;
   agent_id?: string;
   project_id?: string;
   sort_by?: 'filename' | 'created_at' | 'file_size';
@@ -321,7 +336,7 @@ export interface MarketplaceAgentListResponse {
   pagination: PaginationMeta;
 }
 
-export interface MarketplaceListParams {
+export interface MarketplaceAgentListParams {
   search?: string;
   category?: AgentCategory;
   model_id?: string;
@@ -331,18 +346,21 @@ export interface MarketplaceListParams {
   page_size?: number;
 }
 
-export interface FavoriteCreateRequest {
-  item_type: 'agent' | 'project';
-  item_id: string;
-}
+export const FAVORITE_ITEM_TYPE_OPTIONS = ['agent', 'project'] as const;
+export type FavoriteItemType = typeof FAVORITE_ITEM_TYPE_OPTIONS[number];
 
 export interface FavoriteResponse {
   id: string;
-  item_type: 'agent' | 'project';
+  item_type: FavoriteItemType;
   item_id: string;
   agent: AgentResponse | null;
   project: ProjectResponse | null;
   created_at: string;
+}
+
+export interface FavoriteCreateRequest {
+  item_type: FavoriteItemType;
+  item_id: string;
 }
 
 export interface FavoriteListResponse {
@@ -351,7 +369,7 @@ export interface FavoriteListResponse {
 }
 
 export interface FavoriteListParams {
-  type?: 'agent' | 'project';
+  type?: FavoriteItemType;
   page?: number;
   page_size?: number;
 }
@@ -361,6 +379,18 @@ export type ConnectorType = typeof CONNECTOR_TYPE_OPTIONS[number];
 
 export const CONNECTOR_STATUS_OPTIONS = ['active', 'inactive', 'error'] as const;
 export type ConnectorStatus = typeof CONNECTOR_STATUS_OPTIONS[number];
+
+export interface ConnectorResponse {
+  id: string;
+  name: string;
+  type: ConnectorType;
+  description: string | null;
+  status: ConnectorStatus;
+  configuration: Record<string, unknown>;
+  last_tested_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface ConnectorCreateRequest {
   name: string;
@@ -374,18 +404,6 @@ export interface ConnectorUpdateRequest {
   description?: string | null;
   configuration?: Record<string, unknown>;
   status?: 'active' | 'inactive';
-}
-
-export interface ConnectorResponse {
-  id: string;
-  name: string;
-  type: ConnectorType;
-  description: string | null;
-  status: ConnectorStatus;
-  configuration: Record<string, unknown>;
-  last_tested_at: string | null;
-  created_at: string;
-  updated_at: string;
 }
 
 export interface ConnectorListResponse {
@@ -437,6 +455,21 @@ export type WorklistStatus = typeof WORKLIST_STATUS_OPTIONS[number];
 export const WORKLIST_PRIORITY_OPTIONS = ['high', 'medium', 'low'] as const;
 export type WorklistPriority = typeof WORKLIST_PRIORITY_OPTIONS[number];
 
+export interface WorklistItemResponse {
+  id: string;
+  title: string;
+  description: string | null;
+  priority: WorklistPriority;
+  status: WorklistStatus;
+  due_date: string | null;
+  is_overdue: boolean;
+  agent_id: string | null;
+  project_id: string | null;
+  owner_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface WorklistItemCreateRequest {
   title: string;
   description?: string | null;
@@ -454,29 +487,14 @@ export interface WorklistItemUpdateRequest {
   due_date?: string | null;
 }
 
-export interface WorklistItemResponse {
-  id: string;
-  title: string;
-  description: string | null;
-  priority: WorklistPriority;
-  status: WorklistStatus;
-  due_date: string | null;
-  is_overdue: boolean;
-  agent_id: string | null;
-  project_id: string | null;
-  owner_id: string;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface WorklistItemListResponse {
   items: WorklistItemResponse[];
   pagination: PaginationMeta;
 }
 
-export interface WorklistListParams {
-  status?: WorklistStatus;
-  priority?: WorklistPriority;
+export interface WorklistItemListParams {
+  status?: WorklistStatus[];
+  priority?: WorklistPriority[];
   sort_by?: 'title' | 'created_at' | 'due_date' | 'priority';
   order?: 'asc' | 'desc';
   page?: number;
@@ -490,16 +508,9 @@ export interface DashboardStatsResponse {
   total_chats: number;
   total_messages: number;
   pending_tasks: number;
-  recent_activity: Array<{
+  recent_activity: {
     type: string;
     description: string;
     timestamp: string;
-  }>;
-}
-
-export interface ErrorResponse {
-  status_code: number;
-  error_type: string;
-  message: string;
-  details: Record<string, unknown> | null;
+  }[];
 }
