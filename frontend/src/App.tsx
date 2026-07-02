@@ -1,18 +1,14 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { BASE } from './api-client';
-import Homeid2237190Page from './pages/Homeid2237190Page';
-
-const basename = BASE;
-
-function PlaceholderPage({ title }: { title: string }) {
-  return <div style={{ padding: '2rem' }}><h1>{title}</h1><p>Coming soon...</p></div>;
-}
-
-export default function App() {
+import HomePage from './pages/Homeid2237190Page';
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '');
+const PlaceholderPage = ({ title }: { title: string }) => (
+  <div style={{ padding: '2rem' }}><h1>{title}</h1><p>Coming soon...</p></div>
+);
+function App() {
   return (
     <BrowserRouter basename={basename}>
       <Routes>
-        <Route path="/" element={<Homeid2237190Page />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/agents/new/identity" element={<PlaceholderPage title="Agent Creation - Identity" />} />
         <Route path="/agents/new/intelligence" element={<PlaceholderPage title="Agent Creation - Intelligence" />} />
         <Route path="/agents/new/knowledge" element={<PlaceholderPage title="Agent Creation - Knowledge" />} />
@@ -23,9 +19,9 @@ export default function App() {
         <Route path="/worklist" element={<PlaceholderPage title="Worklist" />} />
         <Route path="/dashboard" element={<PlaceholderPage title="Dashboard" />} />
         <Route path="/archives" element={<PlaceholderPage title="Archives" />} />
-        <Route path="/chat/:id" element={<PlaceholderPage title="Chat" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
 }
+export default App;

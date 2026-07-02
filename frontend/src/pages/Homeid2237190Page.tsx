@@ -1,82 +1,61 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BASE, get_current_user, get_chat_sessions, get_notifications, get_notification_count } from '../api-client';
-import type { UserResponse, ChatSessionResponse, NotificationResponse } from '../types';
-
-export default function Homeid2237190Page() {
+import { get_current_user, get_chat_sessions, get_notification_count, BASE } from '../api-client';
+import type { UserResponse, ChatSessionResponse } from '../types';
+const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState<UserResponse | null>(null);
   const [chatSessions, setChatSessions] = useState<ChatSessionResponse[]>([]);
-  const [notifications, setNotifications] = useState<NotificationResponse[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
-  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [projectsExpanded, setProjectsExpanded] = useState(true);
   const [chatsExpanded, setChatsExpanded] = useState(true);
   const [chatInput, setChatInput] = useState('');
-  const [loading, setLoading] = useState(false);
-
   useEffect(() => {
     const loadData = async () => {
       try {
         const [userData, sessionsData, countData] = await Promise.all([
           get_current_user(),
-          get_chat_sessions({ is_archived: false, page_size: 4 }),
+          get_chat_sessions({ page_size: 4, is_archived: false }),
           get_notification_count()
         ]);
         setUser(userData);
-        setChatSessions(sessionsData.items);
-        setUnreadCount(countData.unread_count);
+        setChatSessions(sessionsData.items || []);
+        setUnreadCount(countData.unread_count || 0);
       } catch (e) {
         console.error(e);
       }
     };
     loadData();
   }, []);
-
-  const handleNotificationClick = async () => {
-    if (!isNotificationOpen) {
-      try {
-        const data = await get_notifications({ page_size: 10 });
-        setNotifications(data.items);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    setIsNotificationOpen(!isNotificationOpen);
+  const handleCreateAgent = () => {
+    setIsAddMenuOpen(false);
+    navigate('/agents/new/identity');
   };
-
-  const handleNewChat = async () => {
-    if (!chatInput.trim()) return;
-    setLoading(true);
-    try {
-      const { create_chat_session } = await import('../api-client');
-      const session = await create_chat_session({ title: chatInput });
-      navigate(`/chat/${session.id}`);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
+  const handleAddFiles = () => {
+    setIsAddMenuOpen(false);
   };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleNewChat();
-    }
+  const handleAddToProject = () => {
+    setIsAddMenuOpen(false);
   };
-
-  const projects = [
-    { id: '1', name: 'Technology Reinv…' },
-    { id: '2', name: 'Technology Reinventi…' },
-    { id: '3', name: 'Technology Reinventi…' }
-  ];
-
+  const handleAddConnectors = () => {
+    setIsAddMenuOpen(false);
+  };
   const hasInput = chatInput.trim().length > 0;
-
   return (
     <div className="home-container">
+      <svg style={{ position: 'absolute', width: 0, height: 0 }}>
+        <defs>
+          <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#46AFB8" />
+            <stop offset="100%" stopColor="#D9A439" />
+          </linearGradient>
+          <linearGradient id="borderGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#46AFB8" />
+            <stop offset="100%" stopColor="#D9A439" />
+          </linearGradient>
+        </defs>
+      </svg>
       <div className="bg-decorations">
         <div className="bg-ellipse bg-ellipse-1" />
         <div className="bg-ellipse bg-ellipse-2" />
@@ -85,213 +64,160 @@ export default function Homeid2237190Page() {
         <div className="bg-ellipse bg-ellipse-5" />
         <div className="bg-ellipse bg-ellipse-6" />
       </div>
-      <div className="top-bar">
+      <header className="top-header">
         <div className="logo-section">
           <div className="logo-icon" />
           <span className="logo-text"><span>RE</span><span>INVENTION.AI</span></span>
         </div>
-        <div className="top-actions">
-          <button className="icon-btn" aria-label="Search">
-            <img src={`${BASE}/icons/search-lg.svg`} alt="search" />
+        <div className="header-actions">
+          <button className="header-btn" title="Search">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#808283" strokeWidth="1">
+              <circle cx="9" cy="9" r="6" /><path d="M13.5 13.5L17 17" />
+            </svg>
           </button>
-          <button className="icon-btn" aria-label="Toggle theme">
-            <img src={`${BASE}/icons/moon-01.svg`} alt="theme" />
+          <button className="header-btn" title="Theme">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#808283" strokeWidth="1">
+              <path d="M17 10.5A7 7 0 1 1 9.5 3a5.5 5.5 0 0 0 7.5 7.5Z" />
+            </svg>
           </button>
-          <button className="icon-btn" onClick={handleNotificationClick} aria-label="Notifications" style={{ position: 'relative' }}>
-            <img src={`${BASE}/icons/bell-01.svg`} alt="notifications" />
+          <button className="header-btn" title="Notifications">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#808283" strokeWidth="1">
+              <path d="M15 7a5 5 0 0 0-10 0c0 5-2 6-2 6h14s-2-1-2-6ZM11.7 17a2 2 0 0 1-3.4 0" />
+            </svg>
             {unreadCount > 0 && <span className="notification-dot" />}
-            {isNotificationOpen && (
-              <div className="notification-dropdown">
-                <div className="notification-header">
-                  <span className="notification-title">Notifications</span>
-                  <span className="notification-count">{unreadCount} unread</span>
-                </div>
-                {notifications.length === 0 ? (
-                  <div className="notification-empty">No notifications</div>
-                ) : (
-                  <div className="notification-list">
-                    {notifications.map(n => (
-                      <div key={n.id} className={`notification-item ${!n.is_read ? 'unread' : ''}`}>
-                        <div className="notification-icon">
-                          <img src={`${BASE}/icons/bell-01.svg`} alt="" style={{ width: 16, height: 16 }} />
-                        </div>
-                        <div className="notification-content">
-                          <div className="notification-item-title">{n.title}</div>
-                          <div className="notification-message">{n.message}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
           </button>
         </div>
-      </div>
+      </header>
       <aside className="sidebar">
         <div className="sidebar-top">
-          <button className="new-chat-btn" onClick={() => navigate('/chat/new')}>
+          <button className="new-chat-btn" onClick={() => navigate('/')}>
             <div className="new-chat-icon">
-              <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--gradient-brand)' }} />
+              <img src={`${BASE}/icons/ai-starters.svg`} alt="AI" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             </div>
             <span className="new-chat-text">New Chat</span>
           </button>
         </div>
-        <nav className="nav-section">
+        <nav className="sidebar-nav">
           <button className="nav-item" onClick={() => navigate('/dashboard')}>
-            <div className="nav-icon-wrapper">
-              <svg className="nav-icon" viewBox="0 0 22 22" fill="none">
-                <path d="M3 8L11 2L19 8V18C19 19.1 18.1 20 17 20H5C3.9 20 3 19.1 3 18V8Z" stroke="#75787A" strokeWidth="1" fill="none"/>
-                <path d="M9 20V12H13V20" stroke="#75787A" strokeWidth="1" fill="none"/>
-              </svg>
-            </div>
-            <span className="nav-label">Dashboard</span>
+            <span className="nav-icon">
+              <svg viewBox="0 0 22 22"><rect x="3" y="3" width="6" height="8" rx="1" /><rect x="13" y="3" width="6" height="5" rx="1" /><rect x="3" y="14" width="6" height="5" rx="1" /><rect x="13" y="11" width="6" height="8" rx="1" /></svg>
+            </span>
+            <span className="nav-text">Dashboard</span>
           </button>
           <button className="nav-item" onClick={() => navigate('/worklist')}>
-            <div className="nav-icon-wrapper">
-              <svg className="nav-icon" viewBox="0 0 22 22" fill="none">
-                <rect x="4" y="4" width="15" height="16" rx="2" stroke="#75787A" strokeWidth="1" fill="none"/>
-                <path d="M7 2V6" stroke="#75787A" strokeWidth="1"/>
-                <path d="M15 2V6" stroke="#75787A" strokeWidth="1"/>
-                <path d="M8 11H14" stroke="#75787A" strokeWidth="1"/>
-                <path d="M8 15H11" stroke="#75787A" strokeWidth="1"/>
-              </svg>
-            </div>
-            <span className="nav-label">Worklist</span>
+            <span className="nav-icon">
+              <svg viewBox="0 0 22 22"><rect x="4" y="4" width="14" height="14" rx="2" /><path d="M8 11h6M8 8h3" /></svg>
+            </span>
+            <span className="nav-text">Worklist</span>
           </button>
           <button className="nav-item" onClick={() => navigate('/marketplace')}>
-            <div className="nav-icon-wrapper">
-              <svg className="nav-icon" viewBox="0 0 22 22" fill="none">
-                <rect x="3" y="3" width="6" height="6" rx="1" stroke="#75787A" strokeWidth="1" fill="none"/>
-                <rect x="13" y="3" width="6" height="6" rx="1" stroke="#75787A" strokeWidth="1" fill="none"/>
-                <rect x="3" y="13" width="6" height="6" rx="1" stroke="#75787A" strokeWidth="1" fill="none"/>
-                <rect x="13" y="13" width="6" height="6" rx="1" stroke="#75787A" strokeWidth="1" fill="none"/>
-              </svg>
-            </div>
-            <span className="nav-label">Marketplace</span>
+            <span className="nav-icon">
+              <svg viewBox="0 0 22 22"><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="13" y="3" width="6" height="6" rx="1" /><rect x="3" y="13" width="6" height="6" rx="1" /><rect x="13" y="13" width="6" height="6" rx="1" /></svg>
+            </span>
+            <span className="nav-text">Marketplace</span>
           </button>
           <button className="nav-item" onClick={() => navigate('/projects')}>
-            <div className="nav-icon-wrapper">
-              <svg className="nav-icon" viewBox="0 0 22 22" fill="none">
-                <path d="M2 7L11 2L20 7V15L11 20L2 15V7Z" stroke="#75787A" strokeWidth="1" fill="none"/>
-                <path d="M11 12L20 7" stroke="#75787A" strokeWidth="1"/>
-                <path d="M11 12L2 7" stroke="#75787A" strokeWidth="1"/>
-                <path d="M11 12V20" stroke="#75787A" strokeWidth="1"/>
-              </svg>
-            </div>
-            <span className="nav-label">Projects</span>
+            <span className="nav-icon">
+              <svg viewBox="0 0 22 22"><path d="M3 7l8-4 8 4v9l-8 4-8-4V7z" /><path d="M11 11v6M3 7l8 4 8-4" /></svg>
+            </span>
+            <span className="nav-text">Projects</span>
           </button>
           <button className="nav-item" onClick={() => navigate('/favorites')}>
-            <div className="nav-icon-wrapper">
-              <svg className="nav-icon" viewBox="0 0 22 22" fill="none">
-                <path d="M6 3H16C17.1 3 18 3.9 18 5V19L12 15L6 19V5C6 3.9 6.9 3 8 3Z" stroke="#75787A" strokeWidth="1" fill="none"/>
-              </svg>
-            </div>
-            <span className="nav-label">Favorites</span>
+            <span className="nav-icon">
+              <svg viewBox="0 0 22 22"><path d="M6 3h10a2 2 0 012 2v14l-7-4-7 4V5a2 2 0 012-2z" /></svg>
+            </span>
+            <span className="nav-text">Favorites</span>
           </button>
         </nav>
         <div className="sidebar-middle">
-          <div className="sidebar-scroll">
-            <div className="sidebar-divider" />
-            <div className="sidebar-section">
-              <button className="section-header" onClick={() => setProjectsExpanded(!projectsExpanded)}>
-                <span className="section-title">Projects</span>
-                <svg className={`section-chevron ${projectsExpanded ? 'expanded' : ''}`} viewBox="0 0 14 14" fill="none">
-                  <path d="M4 5L7 8L10 5" stroke="#1B203C" strokeWidth="1"/>
-                </svg>
-              </button>
-              {projectsExpanded && (
-                <div className="section-list">
-                  <button className="section-item" onClick={() => navigate('/projects/new')}>
-                    <svg className="section-item-icon" viewBox="0 0 18 18" fill="none">
-                      <rect x="2" y="2" width="14" height="14" rx="2" stroke="#75787A" strokeWidth="1" fill="none"/>
-                      <path d="M9 6V12M6 9H12" stroke="#75787A" strokeWidth="1"/>
-                    </svg>
-                    <span className="section-item-text">Create Project</span>
+          <div className="divider" />
+          <div className="sidebar-section">
+            <button className="section-header" onClick={() => setProjectsExpanded(!projectsExpanded)}>
+              <span className="section-title">Projects</span>
+              <span className="section-chevron">
+                <svg viewBox="0 0 14 14" style={{ transform: projectsExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}><path d="M4 5l3 3 3-3" stroke="#1B203C" fill="none" /></svg>
+              </span>
+            </button>
+            {projectsExpanded && (
+              <div className="section-list">
+                <button className="section-item">
+                  <span className="section-item-icon">
+                    <svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="2" /><path d="M6 9h6M9 6v6" /></svg>
+                  </span>
+                  <span className="section-item-text">Create Project</span>
+                </button>
+                <button className="section-item" onClick={() => navigate('/projects')}>
+                  <span className="section-item-icon">
+                    <svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="2" /></svg>
+                  </span>
+                  <span className="section-item-text">Technology Reinv…</span>
+                </button>
+                <button className="section-item" onClick={() => navigate('/projects')}>
+                  <span className="section-item-icon">
+                    <svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="2" /></svg>
+                  </span>
+                  <span className="section-item-text">Technology Reinventi…</span>
+                </button>
+                <button className="section-item" onClick={() => navigate('/projects')}>
+                  <span className="section-item-icon">
+                    <svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="2" /></svg>
+                  </span>
+                  <span className="section-item-text">Technology Reinventi…</span>
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="divider" />
+          <div className="sidebar-section">
+            <button className="section-header" onClick={() => setChatsExpanded(!chatsExpanded)}>
+              <span className="section-title">Recent Chats</span>
+              <span className="section-chevron">
+                <svg viewBox="0 0 14 14" style={{ transform: chatsExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}><path d="M4 5l3 3 3-3" stroke="#1B203C" fill="none" /></svg>
+              </span>
+            </button>
+            {chatsExpanded && (
+              <div className="section-list">
+                <button className="section-item">
+                  <span className="section-item-icon">
+                    <svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="7" /><path d="M6 9h6M9 6v6" /></svg>
+                  </span>
+                  <span className="section-item-text">Start new chat</span>
+                </button>
+                {chatSessions.slice(0, 3).map((session) => (
+                  <button key={session.id} className="section-item" onClick={() => navigate(`/chat/${session.id}`)}>
+                    <span className="section-item-icon">
+                      <svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="7" /></svg>
+                    </span>
+                    <span className="section-item-text">{session.title || 'Untitled Chat'}</span>
                   </button>
-                  {projects.map(p => (
-                    <button key={p.id} className="section-item" onClick={() => navigate(`/projects/${p.id}`)}>
-                      <svg className="section-item-icon" viewBox="0 0 18 18" fill="none">
-                        <path d="M2 5L9 2L16 5V13L9 16L2 13V5Z" stroke="#75787A" strokeWidth="1" fill="none"/>
-                        <path d="M9 9L16 5M9 9L2 5M9 9V16" stroke="#75787A" strokeWidth="1"/>
-                      </svg>
-                      <span className="section-item-text">{p.name}</span>
-                      <svg className="section-item-chevron" viewBox="0 0 14 14" fill="none">
-                        <path d="M4 5L7 8L10 5" stroke="#75787A" strokeWidth="1"/>
-                      </svg>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="sidebar-divider" />
-            <div className="sidebar-section">
-              <button className="section-header" onClick={() => setChatsExpanded(!chatsExpanded)}>
-                <span className="section-title">Recent Chats</span>
-                <svg className={`section-chevron ${chatsExpanded ? 'expanded' : ''}`} viewBox="0 0 14 14" fill="none">
-                  <path d="M4 5L7 8L10 5" stroke="#1B203C" strokeWidth="1"/>
-                </svg>
-              </button>
-              {chatsExpanded && (
-                <div className="section-list">
-                  <button className="section-item" onClick={() => navigate('/chat/new')}>
-                    <svg className="section-item-icon" viewBox="0 0 18 18" fill="none">
-                      <rect x="2" y="2" width="14" height="14" rx="7" stroke="#75787A" strokeWidth="1" fill="none"/>
-                      <path d="M9 6V12M6 9H12" stroke="#75787A" strokeWidth="1"/>
-                    </svg>
-                    <span className="section-item-text">Start new chat</span>
-                  </button>
-                  {chatSessions.slice(0, 3).map(s => (
-                    <button key={s.id} className="section-item" onClick={() => navigate(`/chat/${s.id}`)}>
-                      <svg className="section-item-icon" viewBox="0 0 18 18" fill="none">
-                        <rect x="2" y="2" width="14" height="14" rx="7" stroke="#75787A" strokeWidth="1" fill="none"/>
-                      </svg>
-                      <span className="section-item-text">{s.title || 'Technology Reinventi…'}</span>
-                    </button>
-                  ))}
-                  {chatSessions.length === 0 && (
-                    <>
-                      <button className="section-item" onClick={() => navigate('/chat/1')}>
-                        <svg className="section-item-icon" viewBox="0 0 18 18" fill="none">
-                          <rect x="2" y="2" width="14" height="14" rx="7" stroke="#75787A" strokeWidth="1" fill="none"/>
-                        </svg>
-                        <span className="section-item-text">Technology Reinventi…</span>
-                      </button>
-                      <button className="section-item" onClick={() => navigate('/chat/2')}>
-                        <svg className="section-item-icon" viewBox="0 0 18 18" fill="none">
-                          <rect x="2" y="2" width="14" height="14" rx="7" stroke="#75787A" strokeWidth="1" fill="none"/>
-                        </svg>
-                        <span className="section-item-text">Technology Reinventi…</span>
-                      </button>
-                      <button className="section-item" onClick={() => navigate('/chat/3')}>
-                        <svg className="section-item-icon" viewBox="0 0 18 18" fill="none">
-                          <rect x="2" y="2" width="14" height="14" rx="7" stroke="#75787A" strokeWidth="1" fill="none"/>
-                        </svg>
-                        <span className="section-item-text">Technology Reinventi…</span>
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-            <div className="sidebar-divider" />
-            <div className="sidebar-section">
-              <button className="section-header" onClick={() => navigate('/archives')}>
-                <span className="section-title">Archives</span>
-                <svg className="section-chevron" viewBox="0 0 14 14" fill="none" style={{ transform: 'rotate(-90deg)' }}>
-                  <path d="M4 5L7 8L10 5" stroke="#1B203C" strokeWidth="1"/>
-                </svg>
-              </button>
-            </div>
+                ))}
+                {chatSessions.length === 0 && (
+                  <>
+                    <button className="section-item"><span className="section-item-icon"><svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="7" /></svg></span><span className="section-item-text">Technology Reinventi…</span></button>
+                    <button className="section-item"><span className="section-item-icon"><svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="7" /></svg></span><span className="section-item-text">Technology Reinventi…</span></button>
+                    <button className="section-item"><span className="section-item-icon"><svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="7" /></svg></span><span className="section-item-text">Technology Reinventi…</span></button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="divider" />
+          <div className="sidebar-section">
+            <button className="section-header" onClick={() => navigate('/archives')}>
+              <span className="section-title">Archives</span>
+              <span className="section-chevron">
+                <svg viewBox="0 0 14 14"><path d="M5 4l3 3 3-3" stroke="#1B203C" fill="none" transform="rotate(-90 7 7)" /></svg>
+              </span>
+            </button>
           </div>
         </div>
         <div className="sidebar-bottom">
           <div className="user-profile">
             <div className="user-avatar-wrapper">
-              <div className="user-avatar" style={{ background: 'var(--color-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 500, color: 'var(--color-dark-surface)' }}>
+              <div className="user-avatar" style={{ background: '#F3F5F7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: '#75787A' }}>
                 {user?.name?.charAt(0) || 'M'}
               </div>
-              <div className="user-status" />
+              <span className="online-indicator" />
             </div>
             <div className="user-info">
               <span className="user-name">{user?.name || 'Matthew Hogger'}</span>
@@ -301,159 +227,148 @@ export default function Homeid2237190Page() {
         </div>
       </aside>
       <main className="main-content">
-        <div className="decorative-orbs">
-          <div className="orb-glow" />
-          <div className="orb-inner-2" />
-          <div className="orb-inner-1" />
-          <div className="orb-outer" />
-          <div className="orb-bubbles">
-            <div className="bubble bubble-1" />
-            <div className="bubble bubble-2" />
-            <div className="bubble bubble-3" />
-            <div className="bubble bubble-4" />
-            <div className="bubble bubble-ring-1" />
-            <div className="bubble bubble-ring-2" />
-            <div className="bubble bubble-dot" />
-          </div>
-          <div className="small-dot" />
-        </div>
-        <section className="hero-section">
-          <div className="hero-title-section">
-            <h1 className="hero-title">Reinvent </h1>
-            <p className="hero-subtitle">What's Next.</p>
+        <div className="hero-section">
+          <div className="hero-header">
+            <span className="hero-title">Reinvent </span>
+            <span className="hero-subtitle">What's Next.</span>
             <button className="library-link">
-              <span className="library-text">Library</span>
-              <span className="library-arrow" />
+              <span>Library</span>
+              <span className="library-link-arrow" />
             </button>
           </div>
           <div className="feature-cards">
             <div className="feature-card">
-              <div className="feature-icon">
-                <svg width="31" height="29" viewBox="0 0 31 29" fill="none">
-                  <path d="M4 10L15.5 4L27 10V19L15.5 25L4 19V10Z" stroke="url(#grad1)" strokeWidth="2" fill="none"/>
-                  <path d="M15.5 14L27 10M15.5 14L4 10M15.5 14V25" stroke="url(#grad1)" strokeWidth="2"/>
-                  <defs><linearGradient id="grad1" x1="4" y1="4" x2="27" y2="25"><stop stopColor="#46AFB8"/><stop offset="1" stopColor="#D9A439"/></linearGradient></defs>
+              <span className="feature-icon">
+                <svg viewBox="0 0 31 29" stroke="url(#iconGradient)" strokeWidth="2" fill="none">
+                  <circle cx="8" cy="8" r="4" /><circle cx="23" cy="8" r="4" /><circle cx="15" cy="21" r="4" /><path d="M10 11l3 7M21 11l-3 7" />
                 </svg>
-              </div>
-              <p className="feature-text">Identify the <strong>next best move for your client and account​</strong></p>
+              </span>
+              <span className="feature-text">Identify the next best <strong>move for your client and account</strong>​</span>
             </div>
             <div className="feature-card">
-              <div className="feature-icon">
-                <svg width="31" height="31" viewBox="0 0 31 31" fill="none">
-                  <path d="M15.5 3L18.5 12H27.5L20.5 18L23.5 27L15.5 21L7.5 27L10.5 18L3.5 12H12.5L15.5 3Z" stroke="url(#grad2)" strokeWidth="2" fill="none"/>
-                  <defs><linearGradient id="grad2" x1="3.5" y1="3" x2="27.5" y2="27"><stop stopColor="#46AFB8"/><stop offset="1" stopColor="#D9A439"/></linearGradient></defs>
+              <span className="feature-icon">
+                <svg viewBox="0 0 31 31" stroke="url(#iconGradient)" strokeWidth="2" fill="none">
+                  <path d="M15 3l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9l3-9z" />
                 </svg>
-              </div>
-              <p className="feature-text">Surface <strong>white-space and growth opportunities </strong></p>
+              </span>
+              <span className="feature-text">Surface <strong>white-space and growth opportunities</strong> </span>
             </div>
             <div className="feature-card">
-              <div className="feature-icon">
-                <svg width="31" height="29" viewBox="0 0 31 29" fill="none">
-                  <path d="M4 10L15.5 4L27 10V19L15.5 25L4 19V10Z" stroke="url(#grad3)" strokeWidth="2" fill="none"/>
-                  <path d="M15.5 14L27 10M15.5 14L4 10M15.5 14V25" stroke="url(#grad3)" strokeWidth="2"/>
-                  <defs><linearGradient id="grad3" x1="4" y1="4" x2="27" y2="25"><stop stopColor="#46AFB8"/><stop offset="1" stopColor="#D9A439"/></linearGradient></defs>
+              <span className="feature-icon">
+                <svg viewBox="0 0 31 29" stroke="url(#iconGradient)" strokeWidth="2" fill="none">
+                  <circle cx="8" cy="8" r="4" /><circle cx="23" cy="8" r="4" /><circle cx="15" cy="21" r="4" /><path d="M10 11l3 7M21 11l-3 7" />
                 </svg>
-              </div>
-              <p className="feature-text">Identify <strong>next-wave reinvention opportunities</strong> in client processes </p>
+              </span>
+              <span className="feature-text">Identify next-wave <strong>reinvention opportunities in client processes</strong> </span>
             </div>
           </div>
           <div className="carousel-dots">
-            <div className="carousel-dot active" />
-            <div className="carousel-dot" />
-            <div className="carousel-dot" />
+            <span className="carousel-dot active" />
+            <span className="carousel-dot" />
+            <span className="carousel-dot" />
           </div>
-          <div className={`chat-box ${hasInput ? 'chat-box-active' : ''}`}>
-            <div className="chat-input-wrapper">
-              <textarea
-                className="chat-input chat-input-multiline"
-                placeholder="Ask anything..."
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                rows={hasInput ? 2 : 1}
-              />
-            </div>
-            <div className="chat-actions">
-              <div className="chat-left-actions">
-                <button className="chat-dropdown">
-                  <span>Agent</span>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ transform: 'rotate(-3deg)' }}>
-                    <path d="M3 4.5L6 7.5L9 4.5" stroke="#74777A" strokeWidth="1"/>
-                  </svg>
-                </button>
-                <button className="chat-dropdown">
-                  <span>Auto</span>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path d="M3 4.5L6 7.5L9 4.5" stroke="#74777A" strokeWidth="1"/>
-                  </svg>
-                </button>
+          <div className="chat-input-wrapper">
+            <div className={`chat-box ${hasInput ? 'chat-box-active' : ''}`}>
+              <div className="chat-box-top">
+                {hasInput ? (
+                  <textarea
+                    className="chat-textarea"
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    placeholder="Ask anything..."
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    className="chat-input-field"
+                    placeholder="Ask anything..."
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                  />
+                )}
               </div>
-              <div className="chat-right-actions">
-                <div className="add-btn-wrapper">
-                  <button 
-                    className={`chat-action-btn ${isAddMenuOpen ? 'chat-action-btn-active' : ''}`} 
-                    onClick={() => setIsAddMenuOpen(!isAddMenuOpen)} 
-                    aria-label="Add"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path d="M8 3V13M3 8H13" stroke={isAddMenuOpen ? '#1D163D' : '#74777A'} strokeWidth="1"/>
-                    </svg>
+              <div className="chat-box-bottom">
+                <div className="chat-left">
+                  <button className="chat-tag">
+                    <span>Agent</span>
+                    <svg viewBox="0 0 12 12" style={{ transform: 'rotate(-3deg)' }}><path d="M3 4.5l3 3 3-3" stroke="currentColor" fill="none" /></svg>
                   </button>
-                  {isAddMenuOpen && (
-                    <div className="quick-add-menu-positioned">
-                      <div className="quick-add-menu-arrow" />
-                      <div className="quick-add-menu">
-                        <div className="quick-add-section">
-                          <button className="quick-add-item" onClick={() => { setIsAddMenuOpen(false); }}>
-                            <img src={`${BASE}/icons/paperclip.svg`} alt="" style={{ width: 20, height: 20 }} />
-                            <span className="quick-add-item-text">Add files or photos</span>
-                          </button>
-                          <button className="quick-add-item quick-add-item-with-chevron" onClick={() => { setIsAddMenuOpen(false); }}>
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                              <path d="M3 6L10 3L17 6V14L10 17L3 14V6Z" stroke="#74777A" strokeWidth="1" fill="none"/>
-                            </svg>
-                            <span className="quick-add-item-text">Add to project</span>
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ marginLeft: 'auto', transform: 'rotate(-90deg)' }}>
-                              <path d="M6 8L10 12L14 8" stroke="#74777A" strokeWidth="1"/>
-                            </svg>
-                          </button>
-                        </div>
-                        <div className="quick-add-divider" />
-                        <div className="quick-add-section">
-                          <button className="quick-add-item quick-add-item-highlight" onClick={() => { setIsAddMenuOpen(false); navigate('/agents/new/identity'); }}>
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                              <rect x="4" y="1" width="12" height="9" rx="5" stroke="#1D163D" strokeWidth="1" fill="none"/>
-                              <rect x="2" y="12" width="16" height="7" rx="5" stroke="#1D163D" strokeWidth="1" fill="none"/>
-                              <rect x="7" y="5" width="2" height="2" rx="1" fill="#1D163D"/>
-                              <rect x="11" y="5" width="2" height="2" rx="1" fill="#1D163D"/>
-                            </svg>
-                            <span className="quick-add-item-text quick-add-item-text-dark">Create an Agent</span>
-                          </button>
-                          <button className="quick-add-item" onClick={() => { setIsAddMenuOpen(false); }}>
-                            <img src={`${BASE}/icons/route.svg`} alt="" style={{ width: 20, height: 20, transform: 'rotate(180deg)' }} />
-                            <span className="quick-add-item-text quick-add-item-text-muted">Add Connectors</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  <button className="chat-tag">
+                    <span>Auto</span>
+                    <svg viewBox="0 0 12 12" style={{ transform: 'rotate(-3deg)' }}><path d="M3 4.5l3 3 3-3" stroke="currentColor" fill="none" /></svg>
+                  </button>
                 </div>
-                <button 
-                  className={`chat-action-btn ${hasInput ? 'chat-action-btn-send' : ''}`} 
-                  onClick={handleNewChat} 
-                  disabled={loading} 
-                  aria-label="Send"
-                >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path d="M6 10V2M6 2L2 6M6 2L10 6" stroke={hasInput ? '#FFFFFF' : '#74777A'} strokeWidth="1"/>
-                  </svg>
-                </button>
+                <div className="chat-right">
+                  <div className="add-menu-wrapper">
+                    <button 
+                      className={`chat-action-btn ${isAddMenuOpen ? 'chat-action-btn-active' : ''}`} 
+                      onClick={() => setIsAddMenuOpen(!isAddMenuOpen)} 
+                      title="Add"
+                    >
+                      <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" fill="none" strokeWidth="1" /></svg>
+                    </button>
+                    {isAddMenuOpen && (
+                      <div className="quick-add-menu">
+                        <div className="quick-add-menu-inner">
+                          <div className="quick-add-section">
+                            <button className="quick-add-item" onClick={handleAddFiles}>
+                              <span className="quick-add-icon">
+                                <img src={`${BASE}/icons/paperclip.svg`} alt="paperclip" style={{ width: 20, height: 20 }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                              </span>
+                              <span className="quick-add-text">Add files or photos</span>
+                            </button>
+                            <button className="quick-add-item quick-add-item-with-chevron" onClick={handleAddToProject}>
+                              <span className="quick-add-icon">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                  <path d="M2 6V16C2 17.1046 2.89543 18 4 18H16" stroke="#74777A" strokeWidth="1" fill="none"/>
+                                  <rect x="4" y="2" width="14" height="12" rx="2" stroke="#74777A" strokeWidth="1" fill="none"/>
+                                </svg>
+                              </span>
+                              <span className="quick-add-text">Add to project</span>
+                              <span className="quick-add-chevron">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ transform: 'rotate(-90deg)' }}><path d="M6 8l4 4 4-4" stroke="#74777A" strokeWidth="1" fill="none"/></svg>
+                              </span>
+                            </button>
+                          </div>
+                          <div className="quick-add-divider" />
+                          <div className="quick-add-section">
+                            <button className="quick-add-item quick-add-item-highlight" onClick={handleCreateAgent}>
+                              <span className="quick-add-icon">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                  <rect x="4" y="1" width="12" height="9" rx="5" stroke="#1D163D" strokeWidth="1" fill="none"/>
+                                  <rect x="2" y="12" width="16" height="7" rx="5" stroke="#1D163D" strokeWidth="1" fill="none"/>
+                                  <rect x="7" y="5" width="2" height="2" rx="1" fill="#1D163D"/>
+                                  <rect x="11" y="5" width="2" height="2" rx="1" fill="#1D163D"/>
+                                </svg>
+                              </span>
+                              <span className="quick-add-text quick-add-text-dark">Create an Agent</span>
+                            </button>
+                            <button className="quick-add-item" onClick={handleAddConnectors}>
+                              <span className="quick-add-icon">
+                                <img src={`${BASE}/icons/route.svg`} alt="route" style={{ width: 20, height: 20, transform: 'rotate(-180deg)' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                              </span>
+                              <span className="quick-add-text quick-add-text-muted">Add Connectors</span>
+                            </button>
+                          </div>
+                        </div>
+                        <div className="quick-add-arrow" />
+                      </div>
+                    )}
+                  </div>
+                  <button 
+                    className={`chat-action-btn ${hasInput ? 'chat-action-btn-send' : ''}`} 
+                    title="Send"
+                  >
+                    <svg viewBox="0 0 16 16"><path d="M8 14V2M8 2l-4 4M8 2l4 4" stroke="currentColor" fill="none" strokeWidth="1" /></svg>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </section>
+        </div>
         <span className="footer-text">© 2026 Accenture. All rights reserved.</span>
       </main>
     </div>
   );
-}
+};
+export default HomePage;
