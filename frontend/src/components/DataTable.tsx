@@ -15,7 +15,7 @@ interface DataTableProps<T> {
 export default function DataTable<T>({ data, columns, onRowClick }: DataTableProps<T>) {
   return (
     <div className="table-wrap">
-      <table>
+      <table className="data-table">
         <thead>
           <tr>
             {columns.map((col) => (
@@ -25,16 +25,10 @@ export default function DataTable<T>({ data, columns, onRowClick }: DataTablePro
         </thead>
         <tbody>
           {data.map((row, idx) => (
-            <tr 
-              key={idx} 
-              onClick={() => onRowClick?.(row)}
-              style={{ cursor: onRowClick ? 'pointer' : 'default' }}
-            >
+            <tr key={idx} onClick={() => onRowClick?.(row)} style={{ cursor: onRowClick ? 'pointer' : 'default' }}>
               {columns.map((col) => (
                 <td key={String(col.key)}>
-                  {col.render 
-                    ? col.render(row[col.key], row) 
-                    : String(row[col.key] ?? '')}
+                  {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
                 </td>
               ))}
             </tr>

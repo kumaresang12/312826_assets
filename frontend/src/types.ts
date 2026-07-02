@@ -77,20 +77,21 @@ export interface ArchiveSuccessResponse {
   project: ProjectResponse;
 }
 
-export const PROJECT_FILTER_OPTIONS = ['all', 'created_by_me', 'assigned_to_me'] as const;
-export type ProjectFilter = typeof PROJECT_FILTER_OPTIONS[number];
+export interface ErrorResponse {
+  status_code: number;
+  error_type: string;
+  message: string;
+  details?: Record<string, unknown> | null;
+}
 
-export const PROJECT_SORT_OPTIONS = ['name', 'created_at', 'client_name'] as const;
-export type ProjectSort = typeof PROJECT_SORT_OPTIONS[number];
-
-export const SORT_ORDER_OPTIONS = ['asc', 'desc'] as const;
-export type SortOrder = typeof SORT_ORDER_OPTIONS[number];
+export const FILTER_OPTIONS = ['all', 'created_by_me', 'assigned_to_me'] as const;
+export type FilterOption = typeof FILTER_OPTIONS[number];
 
 export interface ProjectListParams {
   search?: string;
-  filter?: ProjectFilter;
-  sort_by?: ProjectSort;
-  order?: SortOrder;
+  filter?: FilterOption;
+  sort_by?: 'name' | 'created_at' | 'client_name';
+  order?: 'asc' | 'desc';
   page?: number;
   page_size?: number;
 }
