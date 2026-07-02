@@ -1,28 +1,103 @@
-# 312826_riai-assets
+# Jakarta EE Migration Hub API
 
-This repository is part of the ReInvention.AI platform.
+API for managing PHP to Jakarta EE migration project tracking, component migration, and testing automation.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Project Management**: Track migration projects with status, progress, and timeline
+- **Component Tracking**: Manage individual components (controllers, services, models, etc.) through migration lifecycle
+- **Test Suite Management**: Create and execute test suites (unit, integration, e2e, performance, security)
+- **Progress Monitoring**: Real-time progress tracking and component completion metrics
+- **Search & Filtering**: Advanced filtering by status, priority, type, and full-text search
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. **Clone and install dependencies**:
+   ```bash
+   git clone <repository-url>
+   cd jakarta-migration-hub-api
+   pip install -r requirements.txt
+   ```
 
-## Continuous Integration (CI) Pipeline
+2. **Run the application**:
+   ```bash
+   python app.py
+   ```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. **Access the API**:
+   - API: http://localhost:8000/api/v1
+   - Health check: http://localhost:8000/api/v1/health
+   - API Documentation: http://localhost:8000/docs
+
+### Docker Deployment
+
+1. **Build and run with Docker**:
+   ```bash
+   docker build -t jakarta-migration-api .
+   docker run -p 8000:8000 jakarta-migration-api
+   ```
+
+## API Endpoints
+
+### Projects
+- `GET /api/v1/projects` - List migration projects
+- `POST /api/v1/projects` - Create new project
+- `GET /api/v1/projects/{id}` - Get project details
+- `PUT /api/v1/projects/{id}` - Update project
+- `DELETE /api/v1/projects/{id}` - Delete project
+
+### Components  
+- `GET /api/v1/components` - List migration components
+- `POST /api/v1/components` - Create new component
+- `GET /api/v1/components/{id}` - Get component details
+- `PUT /api/v1/components/{id}` - Update component
+- `DELETE /api/v1/components/{id}` - Delete component
+
+### Test Suites
+- `GET /api/v1/test-suites` - List test suites
+- `POST /api/v1/test-suites` - Create new test suite
+- `GET /api/v1/test-suites/{id}` - Get test suite details
+- `PUT /api/v1/test-suites/{id}` - Update test suite
+- `DELETE /api/v1/test-suites/{id}` - Delete test suite
+- `POST /api/v1/test-suites/{id}/run` - Execute test suite
+
+## Sample Data
+
+The application includes realistic sample data:
+
+- **Legacy E-commerce Platform Migration** (Laravel → Jakarta EE 10)
+  - User Authentication Controller (in-progress)
+  - Product Service Layer (completed) 
+  - Order Processing Repository (pending)
+
+- **Customer Portal Modernization** (Symfony → Jakarta EE 9.1)
+  - Customer Dashboard Controller (pending)
+
+- **Internal CRM System Upgrade** (CodeIgniter → Jakarta EE 10)
+
+Each project includes associated components and test suites with realistic migration scenarios.
+
+## Configuration
+
+Environment variables (optional):
+- `APP_BASE_PATH`: Base path for API routes (default: empty)
+- `PORT`: Server port (default: 8000)
+
+## Architecture
+
+- **FastAPI**: Modern Python web framework with automatic API documentation
+- **In-Memory Storage**: Uses Python dictionaries for data persistence (development/demo)
+- **Pydantic**: Data validation and serialization with OpenAPI schema generation
+- **Modular Design**: Separated concerns with routes, services, and schemas
+
+## Development
+
+The application uses an in-memory data store for simplicity. Data is seeded on startup and persists for the lifetime of the process.
+
+For production deployment, consider integrating with:
+- PostgreSQL or MySQL for persistent storage
+- Redis for caching and session management
+- Message queues for test execution workflows
+- Container orchestration (Kubernetes, Docker Swarm)
