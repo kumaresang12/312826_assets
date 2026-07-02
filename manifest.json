@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-48354c97",
+  "agent_id": "48354c97-516a-4653-b72f-2237f16e7a0d",
+  "agent_name": "HR Policy Agent",
+  "display_name": "HR Policy Agent",
+  "description": "Helps employees navigate HR policies and procedures",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "nova-pro",
+  "port": 64099,
+  "created_at": "2026-07-02T11:35:27.452640+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
