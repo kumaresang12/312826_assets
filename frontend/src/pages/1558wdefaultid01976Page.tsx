@@ -19,6 +19,7 @@ export default function WorklistPage() {
   const [statusAllChecked, setStatusAllChecked] = useState(true);
   const [updatingTask, setUpdatingTask] = useState<string | null>(null);
   const [debounceTimer, setDebounceTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+  const [viewMode, setViewMode] = useState<'list' | 'hierarchy'>('list');
 
   const loadWorklist = useCallback(async (params: WorklistParams = {}) => {
     try {
@@ -155,11 +156,11 @@ export default function WorklistPage() {
                       (projectAllChecked ? 0 : selectedProjects.length) + 
                       (statusAllChecked ? 0 : selectedStatuses.length);
 
+  const allTasks = worklist?.clients.flatMap(c => c.projects.flatMap(p => p.tasks)) || [];
+  const totalTasks = worklist?.summary?.total_tasks || allTasks.length;
   const totalPages = worklist?.pagination?.total_pages || 1;
-  const totalItems = worklist?.pagination?.total_items || 0;
-  const pageSize = worklist?.pagination?.page_size || clientsPerPage;
-  const startItem = (currentPage - 1) * pageSize + 1;
-  const endItem = Math.min(currentPage * pageSize, totalItems);
+  const displayedStart = ((currentPage - 1) * clientsPerPage) + 1;
+  const displayedEnd = Math.min(currentPage * clientsPerPage, totalTasks);
 
   return (
     <div className="page-container">
@@ -178,15 +179,25 @@ export default function WorklistPage() {
             onChange={e => handleSearchChange(e.target.value)}
           />
         </div>
-        <button className="filter-btn" onClick={() => setIsFilterOpen(!isFilterOpen)} style={{ border: '1px solid var(--color-secondary)' }}>
+        <button 
+          className="filter-btn" 
+          onClick={() => setIsFilterOpen(!isFilterOpen)}
+          style={{ borderColor: isFilterOpen ? 'var(--color-secondary)' : 'var(--color-success)' }}
+        >
           <img src={`${BASE}/icons/svg-59.svg`} alt="filter" style={{ width: 18, height: 18 }} />
         </button>
         <div className="view-toggle">
-          <button className="view-toggle-btn active">
+          <button 
+            className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
+            onClick={() => setViewMode('list')}
+          >
             <img src={`${BASE}/icons/svg-59.svg`} alt="list view" />
           </button>
           <div className="view-toggle-divider"></div>
-          <button className="view-toggle-btn">
+          <button 
+            className={`view-toggle-btn ${viewMode === 'hierarchy' ? 'active' : ''}`}
+            onClick={() => setViewMode('hierarchy')}
+          >
             <img src={`${BASE}/icons/svg-60.svg`} alt="hierarchy view" />
           </button>
         </div>
@@ -197,73 +208,69 @@ export default function WorklistPage() {
         <>
           <div className="worklist-table-container">
             <div className="worklist-table-header">
-              <div className="worklist-header-cell" style={{ width: 264 }}>
+              <div className="worklist-header-cell client-col">
                 <span>Client</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12, marginLeft: 6 }} />
+                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12 }} />
               </div>
-              <div className="worklist-header-cell" style={{ width: 264 }}>
+              <div className="worklist-header-cell project-col">
                 <span>Project</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12, marginLeft: 6 }} />
+                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12 }} />
               </div>
-              <div className="worklist-header-cell" style={{ width: 220 }}>
+              <div className="worklist-header-cell step-col">
                 <span>Step</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12, marginLeft: 6 }} />
+                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12 }} />
               </div>
-              <div className="worklist-header-cell" style={{ width: 220 }}>
+              <div className="worklist-header-cell task-col">
                 <span>Task</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12, marginLeft: 6 }} />
+                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12 }} />
               </div>
-              <div className="worklist-header-cell" style={{ width: 160 }}>
+              <div className="worklist-header-cell status-col">
                 <span>Status</span>
               </div>
-              <div className="worklist-header-cell" style={{ width: 40 }}></div>
+              <div className="worklist-header-cell action-col"></div>
             </div>
-            {worklist.clients.length === 0 ? (
+            {allTasks.length === 0 ? (
               <div className="empty-state">No tasks found.</div>
             ) : (
-              worklist.clients.flatMap(clientGroup =>
-                clientGroup.projects.flatMap(projectGroup =>
-                  projectGroup.tasks.map(task => (
-                    <div key={task.id} className="worklist-table-row">
-                      <div className="worklist-cell" style={{ width: 264 }}>
-                        <span className="worklist-cell-client">{task.client_name}</span>
+              allTasks.map(task => (
+                <div key={task.id} className="worklist-table-row">
+                  <div className="worklist-cell client-col">
+                    <span className="cell-text-bold">{task.client_name}</span>
+                  </div>
+                  <div className="worklist-cell project-col">
+                    <span className="cell-text-muted">{task.project_name}</span>
+                  </div>
+                  <div className="worklist-cell step-col">
+                    <span className="cell-text-muted">{task.step_display_name || task.step_name}</span>
+                  </div>
+                  <div className="worklist-cell task-col">
+                    <span className={`status-dot ${getStatusClass(task.status)}`}></span>
+                    <span className="cell-text">{task.status}</span>
+                  </div>
+                  <div className="worklist-cell status-col">
+                    {task.status === 'Completed' ? (
+                      <div className="completed-badge-wrapper">
+                        <span className="completed-badge">Completed</span>
+                        <img src={`${BASE}/icons/svg-66.svg`} alt="check" style={{ width: 13, height: 13 }} />
                       </div>
-                      <div className="worklist-cell" style={{ width: 264 }}>
-                        <span className="worklist-cell-project">{task.project_name}</span>
-                      </div>
-                      <div className="worklist-cell" style={{ width: 220 }}>
-                        <span className="worklist-cell-step">{task.step_display_name || task.step_name}</span>
-                      </div>
-                      <div className="worklist-cell" style={{ width: 220 }}>
-                        <span className={`status-dot ${getStatusClass(task.status)}`}></span>
-                        <span className="worklist-cell-task">{task.status}</span>
-                      </div>
-                      <div className="worklist-cell" style={{ width: 160 }}>
-                        {task.status === 'Completed' ? (
-                          <span className="completed-badge">
-                            Completed
-                            <img src={`${BASE}/icons/svg-66.svg`} alt="check" style={{ width: 13, height: 13, marginLeft: 6 }} />
-                          </span>
-                        ) : (
-                          <button
-                            className="mark-completed-btn"
-                            onClick={() => handleMarkCompleted(task.id)}
-                            disabled={updatingTask === task.id}
-                          >
-                            {updatingTask === task.id ? 'Updating...' : 'Mark as Completed'}
-                          </button>
-                        )}
-                      </div>
-                      <div className="worklist-cell" style={{ width: 40 }}></div>
-                    </div>
-                  ))
-                )
-              )
+                    ) : (
+                      <button
+                        className="mark-completed-btn"
+                        onClick={() => handleMarkCompleted(task.id)}
+                        disabled={updatingTask === task.id}
+                      >
+                        {updatingTask === task.id ? 'Updating...' : 'Mark as Completed'}
+                      </button>
+                    )}
+                  </div>
+                  <div className="worklist-cell action-col"></div>
+                </div>
+              ))
             )}
           </div>
           <div className="worklist-footer">
             <div className="worklist-footer-left">
-              <span className="worklist-summary">Showing {startItem}–{endItem} of {totalItems} results</span>
+              <span className="worklist-summary">Showing {displayedStart}–{displayedEnd} of {totalTasks} results</span>
               <div className="clients-per-page">
                 <span className="clients-per-page-label">Results per page</span>
                 <select
@@ -277,7 +284,7 @@ export default function WorklistPage() {
                 </select>
               </div>
             </div>
-            <div className="pagination">
+            <div className="pagination-controls">
               <button 
                 className="pagination-btn" 
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
@@ -296,7 +303,7 @@ export default function WorklistPage() {
                 </button>
               ))}
               <button 
-                className="pagination-btn" 
+                className="pagination-btn"
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
               >
@@ -307,100 +314,102 @@ export default function WorklistPage() {
         </>
       )}
       {isFilterOpen && (
-        <div className="filter-dropdown" style={{ position: 'absolute', top: 206, left: 549, zIndex: 300 }}>
-          <div className="filter-dropdown-header">
-            <span className="filter-dropdown-title">Filters</span>
-          </div>
-          <div className="filter-dropdown-divider"></div>
-          <div className="filter-dropdown-body">
-            <div className="filter-dropdown-column">
-              <span className="filter-dropdown-label">CLIENT</span>
-              <div className="filter-dropdown-options">
-                <label className="filter-dropdown-option">
-                  <input
-                    type="checkbox"
-                    checked={clientAllChecked}
-                    onChange={handleClientAllToggle}
-                  />
-                  <span className="filter-checkbox-custom" data-checked={clientAllChecked}></span>
-                  <span>All</span>
-                </label>
-                {filterOptions?.clients.map(client => (
-                  <label key={client.id} className="filter-dropdown-option">
+        <>
+          <div className="filter-dropdown-overlay" onClick={() => setIsFilterOpen(false)}></div>
+          <div className="filter-dropdown" style={{ position: 'absolute', top: 140, right: 8, zIndex: 300 }}>
+            <div className="filter-dropdown-header">
+              <span className="filter-dropdown-title">Filters</span>
+            </div>
+            <div className="filter-dropdown-divider"></div>
+            <div className="filter-dropdown-body">
+              <div className="filter-dropdown-column">
+                <span className="filter-dropdown-label">CLIENT</span>
+                <div className="filter-dropdown-options">
+                  <label className="filter-dropdown-option">
                     <input
                       type="checkbox"
-                      checked={!clientAllChecked && selectedClients.includes(client.id)}
-                      onChange={() => toggleClientFilter(client.id)}
+                      checked={clientAllChecked}
+                      onChange={handleClientAllToggle}
                     />
-                    <span className="filter-checkbox-custom" data-checked={!clientAllChecked && selectedClients.includes(client.id)}></span>
-                    <span>{client.name}</span>
+                    <span className="filter-checkbox-custom" data-checked={clientAllChecked}></span>
+                    <span>All</span>
                   </label>
-                ))}
+                  {filterOptions?.clients.map(client => (
+                    <label key={client.id} className="filter-dropdown-option">
+                      <input
+                        type="checkbox"
+                        checked={!clientAllChecked && selectedClients.includes(client.id)}
+                        onChange={() => toggleClientFilter(client.id)}
+                      />
+                      <span className="filter-checkbox-custom" data-checked={!clientAllChecked && selectedClients.includes(client.id)}></span>
+                      <span>{client.name}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className="filter-dropdown-column-divider"></div>
-            <div className="filter-dropdown-column">
-              <span className="filter-dropdown-label">PROJECT</span>
-              <div className="filter-dropdown-options">
-                <label className="filter-dropdown-option">
-                  <input
-                    type="checkbox"
-                    checked={projectAllChecked}
-                    onChange={handleProjectAllToggle}
-                  />
-                  <span className="filter-checkbox-custom" data-checked={projectAllChecked}></span>
-                  <span>All</span>
-                </label>
-                {filterOptions?.projects.map(project => (
-                  <label key={project.id} className="filter-dropdown-option">
+              <div className="filter-dropdown-column-divider"></div>
+              <div className="filter-dropdown-column">
+                <span className="filter-dropdown-label">PROJECT</span>
+                <div className="filter-dropdown-options">
+                  <label className="filter-dropdown-option">
                     <input
                       type="checkbox"
-                      checked={!projectAllChecked && selectedProjects.includes(project.id)}
-                      onChange={() => toggleProjectFilter(project.id)}
+                      checked={projectAllChecked}
+                      onChange={handleProjectAllToggle}
                     />
-                    <span className="filter-checkbox-custom" data-checked={!projectAllChecked && selectedProjects.includes(project.id)}></span>
-                    <span>{project.name}</span>
+                    <span className="filter-checkbox-custom" data-checked={projectAllChecked}></span>
+                    <span>All</span>
                   </label>
-                ))}
+                  {filterOptions?.projects.map(project => (
+                    <label key={project.id} className="filter-dropdown-option">
+                      <input
+                        type="checkbox"
+                        checked={!projectAllChecked && selectedProjects.includes(project.id)}
+                        onChange={() => toggleProjectFilter(project.id)}
+                      />
+                      <span className="filter-checkbox-custom" data-checked={!projectAllChecked && selectedProjects.includes(project.id)}></span>
+                      <span>{project.name}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className="filter-dropdown-column-divider"></div>
-            <div className="filter-dropdown-column">
-              <span className="filter-dropdown-label">TASK</span>
-              <div className="filter-dropdown-options">
-                <label className="filter-dropdown-option">
-                  <input
-                    type="checkbox"
-                    checked={statusAllChecked}
-                    onChange={handleStatusAllToggle}
-                  />
-                  <span className="filter-checkbox-custom" data-checked={statusAllChecked}></span>
-                  <span>All</span>
-                </label>
-                {filterOptions?.statuses.map(status => (
-                  <label key={status} className="filter-dropdown-option">
+              <div className="filter-dropdown-column-divider"></div>
+              <div className="filter-dropdown-column">
+                <span className="filter-dropdown-label">TASK</span>
+                <div className="filter-dropdown-options">
+                  <label className="filter-dropdown-option">
                     <input
                       type="checkbox"
-                      checked={!statusAllChecked && selectedStatuses.includes(status)}
-                      onChange={() => toggleStatusFilter(status)}
+                      checked={statusAllChecked}
+                      onChange={handleStatusAllToggle}
                     />
-                    <span className="filter-checkbox-custom" data-checked={!statusAllChecked && selectedStatuses.includes(status)}></span>
-                    <span>{status}</span>
+                    <span className="filter-checkbox-custom" data-checked={statusAllChecked}></span>
+                    <span>All</span>
                   </label>
-                ))}
+                  {filterOptions?.statuses.map(status => (
+                    <label key={status} className="filter-dropdown-option">
+                      <input
+                        type="checkbox"
+                        checked={!statusAllChecked && selectedStatuses.includes(status)}
+                        onChange={() => toggleStatusFilter(status)}
+                      />
+                      <span className="filter-checkbox-custom" data-checked={!statusAllChecked && selectedStatuses.includes(status)}></span>
+                      <span>{status}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
             </div>
+            <div className="filter-dropdown-divider"></div>
+            <div className="filter-dropdown-footer">
+              <button className="filter-clear-all-btn" onClick={handleClearFilters}>Clear All</button>
+              <button className="filter-apply-btn" onClick={handleApplyFilters}>
+                Apply{filterCount > 0 ? `(${filterCount})` : ''}
+              </button>
+            </div>
           </div>
-          <div className="filter-dropdown-divider"></div>
-          <div className="filter-dropdown-footer">
-            <button className="filter-clear-all-btn" onClick={handleClearFilters}>Clear All</button>
-            <button className="filter-apply-btn" onClick={handleApplyFilters}>
-              Apply{filterCount > 0 ? `(${filterCount})` : ''}
-            </button>
-          </div>
-        </div>
+        </>
       )}
-      {isFilterOpen && <div className="filter-dropdown-overlay" onClick={() => setIsFilterOpen(false)}></div>}
     </div>
   );
 }

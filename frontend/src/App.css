@@ -543,15 +543,46 @@ body {
   padding: 10px 16px;
   background: rgba(243, 245, 247, 0.3);
   border-bottom: 1px solid var(--color-success);
+  gap: 16px;
 }
 
 .worklist-header-cell {
   display: flex;
   align-items: center;
+  gap: 6px;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   color: var(--color-secondary);
   line-height: var(--line-height-xs);
+}
+
+.worklist-header-cell.client-col {
+  width: 265px;
+  padding-right: 213px;
+}
+
+.worklist-header-cell.project-col {
+  width: 265px;
+  padding-right: 206px;
+}
+
+.worklist-header-cell.step-col {
+  width: 221px;
+  padding-right: 176px;
+}
+
+.worklist-header-cell.task-col {
+  width: 220px;
+  padding-right: 175px;
+}
+
+.worklist-header-cell.status-col {
+  flex: 1;
+  min-width: 160px;
+}
+
+.worklist-header-cell.action-col {
+  width: 40px;
 }
 
 .worklist-table-row {
@@ -559,6 +590,8 @@ body {
   align-items: center;
   padding: 16px 16px;
   border-bottom: 1px solid var(--color-success);
+  gap: 16px;
+  min-height: 53px;
 }
 
 .worklist-table-row:last-child {
@@ -571,22 +604,46 @@ body {
   gap: 8px;
 }
 
-.worklist-cell-client {
+.worklist-cell.client-col {
+  width: 264px;
+}
+
+.worklist-cell.project-col {
+  width: 264px;
+}
+
+.worklist-cell.step-col {
+  width: 220px;
+}
+
+.worklist-cell.task-col {
+  width: 220px;
+}
+
+.worklist-cell.status-col {
+  flex: 1;
+  min-width: 160px;
+}
+
+.worklist-cell.action-col {
+  width: 40px;
+}
+
+.cell-text-bold {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-secondary);
   line-height: var(--line-height-sm);
 }
 
-.worklist-cell-project,
-.worklist-cell-step {
+.cell-text-muted {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-regular);
   color: var(--color-primary);
   line-height: var(--line-height-sm);
 }
 
-.worklist-cell-task {
+.cell-text {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-regular);
   color: var(--color-secondary);
@@ -639,12 +696,16 @@ body {
   opacity: 0.6;
 }
 
-.completed-badge {
-  display: inline-flex;
+.completed-badge-wrapper {
+  display: flex;
   align-items: center;
+  gap: 6px;
   padding: 4px 10px;
   background: rgba(89, 192, 183, 0.12);
   border-radius: var(--radius-md);
+}
+
+.completed-badge {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   color: var(--color-completed);
@@ -703,7 +764,7 @@ body {
   background-position: right 9px center;
 }
 
-.pagination {
+.pagination-controls {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -736,6 +797,7 @@ body {
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
+  font-family: var(--font-family);
   color: var(--color-primary);
   cursor: pointer;
 }
