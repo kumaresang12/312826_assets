@@ -91,3 +91,27 @@ export const TASK_TYPE_OPTIONS = ['Review', 'Approval', 'Input Required'] as con
 export type TaskType = typeof TASK_TYPE_OPTIONS[number];
 export const TASK_STATUS_OPTIONS = ['Pending', 'Completed'] as const;
 export type TaskStatus = typeof TASK_STATUS_OPTIONS[number];
+export const MARKETPLACE_CATEGORY_OPTIONS = ['Templates', 'Accelerators', 'Tools', 'Frameworks'] as const;
+export type MarketplaceCategory = typeof MARKETPLACE_CATEGORY_OPTIONS[number];
+export interface MarketplaceItemResponse {
+  id: string;
+  name: string;
+  category: 'Templates' | 'Accelerators' | 'Tools' | 'Frameworks';
+  description: string;
+  short_description?: string;
+  icon_url?: string | null;
+  tags?: string[];
+  rating?: number;
+  download_count?: number;
+  created_at: string;
+}
+export interface MarketplaceItemListResponse {
+  items: MarketplaceItemResponse[];
+  pagination: PaginationMeta;
+}
+export interface MarketplaceItemListParams {
+  search?: string;
+  category?: 'Templates' | 'Accelerators' | 'Tools' | 'Frameworks';
+  page?: number;
+  page_size?: number;
+}

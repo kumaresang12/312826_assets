@@ -2,12 +2,10 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import WorklistPage from './pages/1558wdefaultid0470Page';
 import WorklistGroupedPage from './pages/WorklistGroupedPage';
+import MarketplacePage from './pages/MarketplacePage';
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 function DashboardStub() {
   return <div className="stub-page"><h2>Dashboard</h2><p>Coming soon...</p></div>;
-}
-function MarketplaceStub() {
-  return <div className="stub-page"><h2>Marketplace</h2><p>Coming soon...</p></div>;
 }
 function ProjectsStub() {
   return <div className="stub-page"><h2>Projects</h2><p>Coming soon...</p></div>;
@@ -23,7 +21,7 @@ function App() {
         <Route path="/dashboard" element={<Layout><DashboardStub /></Layout>} />
         <Route path="/worklist" element={<Layout><WorklistPage /></Layout>} />
         <Route path="/worklist/grouped" element={<Layout><WorklistGroupedPage /></Layout>} />
-        <Route path="/marketplace" element={<Layout><MarketplaceStub /></Layout>} />
+        <Route path="/marketplace" element={<Layout><MarketplacePage /></Layout>} />
         <Route path="/projects" element={<Layout><ProjectsStub /></Layout>} />
         <Route path="/favorites" element={<Layout><FavoritesStub /></Layout>} />
       </Routes>
