@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import WorklistPage from './pages/1558wdefaultid0470Page';
+import WorklistGroupedPage from './pages/WorklistGroupedPage';
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -15,9 +16,6 @@ function ProjectsPage() {
 }
 function FavoritesPage() {
   return <div className="page-stub">Favorites - Coming Soon</div>;
-}
-function WorklistGroupedPage() {
-  return <div className="page-stub">Worklist Grouped - Coming Soon</div>;
 }
 
 function App() {

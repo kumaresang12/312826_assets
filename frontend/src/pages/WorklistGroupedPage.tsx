@@ -1,47 +1,45 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BASE, get_worklist_grouped, get_worklist_filters, complete_task } from '../api-client';
-import type { GroupedClient, WorklistGroupedParams, WorklistFiltersResponse, WorklistTask } from '../types';
+import { get_worklist_grouped, get_worklist_filters, complete_task, BASE } from '../api-client';
+import type { GroupedClient, GroupedProject, WorklistTask, WorklistGroupedParams, WorklistFiltersResponse, FilterOption } from '../types';
+
 export default function WorklistGroupedPage() {
   const navigate = useNavigate();
   const [clients, setClients] = useState<GroupedClient[]>([]);
-  const [pagination, setPagination] = useState({ page: 1, page_size: 10, total_items: 0, total_pages: 0 });
   const [totalTasks, setTotalTasks] = useState(0);
   const [totalClients, setTotalClients] = useState(0);
+  const [pagination, setPagination] = useState({ page: 1, page_size: 10, total_items: 0, total_pages: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<WorklistFiltersResponse | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [pendingClients, setPendingClients] = useState<string[]>([]);
-  const [pendingProjects, setPendingProjects] = useState<string[]>([]);
-  const [pendingTaskTypes, setPendingTaskTypes] = useState<string[]>([]);
+  const [filters, setFilters] = useState<WorklistFiltersResponse | null>(null);
   const [selectedClients, setSelectedClients] = useState<string[]>([]);
   const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
   const [selectedTaskTypes, setSelectedTaskTypes] = useState<string[]>([]);
+  const [appliedFilters, setAppliedFilters] = useState<{ clients: string[]; projects: string[]; taskTypes: string[] }>({ clients: [], projects: [], taskTypes: [] });
   const [completingTask, setCompletingTask] = useState<string | null>(null);
   const [debounceTimer, setDebounceTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
   const [expandedClients, setExpandedClients] = useState<Set<string>>(new Set());
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
-  const loadData = useCallback(async (params: WorklistGroupedParams = {}) => {
+
+  const loadGroupedData = useCallback(async (params: WorklistGroupedParams = {}) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await get_worklist_grouped({
+      const res = await get_worklist_grouped({
         search: params.search || undefined,
-        client_id: params.client_id || undefined,
-        project_id: params.project_id || undefined,
-        task_type: params.task_type || undefined,
         page: params.page || pagination.page,
         page_size: params.page_size || pagination.page_size,
       });
-      setClients(response.clients);
-      setPagination(response.pagination);
-      setTotalTasks(response.total_tasks);
-      setTotalClients(response.total_clients);
-      const allClientIds = new Set(response.clients.map(c => c.client_id));
+      setClients(res.clients);
+      setTotalTasks(res.total_tasks);
+      setTotalClients(res.total_clients);
+      setPagination(res.pagination);
+      const allClientIds = new Set(res.clients.map(c => c.client_id));
       const allProjectIds = new Set<string>();
-      response.clients.forEach(c => c.projects.forEach(p => allProjectIds.add(p.project_id)));
+      res.clients.forEach(c => c.projects.forEach(p => allProjectIds.add(p.project_id)));
       setExpandedClients(allClientIds);
       setExpandedProjects(allProjectIds);
     } catch (e) {
@@ -50,54 +48,41 @@ export default function WorklistGroupedPage() {
       setLoading(false);
     }
   }, [pagination.page, pagination.page_size]);
+
   const loadFilters = useCallback(async () => {
     try {
-      const response = await get_worklist_filters();
-      setFilters(response);
+      const res = await get_worklist_filters();
+      setFilters(res);
     } catch (e) {
       console.error('Failed to load filters:', e);
     }
   }, []);
+
   useEffect(() => {
-    loadData({});
+    loadGroupedData({
+      search,
+      page: pagination.page,
+      page_size: pagination.page_size,
+    });
+  }, [search, pagination.page, pagination.page_size, appliedFilters]);
+
+  useEffect(() => {
     loadFilters();
-  }, []);
+  }, [loadFilters]);
+
   const handleSearchChange = (value: string) => {
     setSearch(value);
     if (debounceTimer) clearTimeout(debounceTimer);
     const timer = setTimeout(() => {
-      loadData({ search: value, page: 1 });
+      setPagination(prev => ({ ...prev, page: 1 }));
     }, 300);
     setDebounceTimer(timer);
   };
-  const handleOpenFilterPanel = () => {
-    setPendingClients([...selectedClients]);
-    setPendingProjects([...selectedProjects]);
-    setPendingTaskTypes([...selectedTaskTypes]);
-    setIsFilterOpen(true);
+
+  const handlePageSizeChange = (size: number) => {
+    setPagination(prev => ({ ...prev, page_size: size, page: 1 }));
   };
-  const handleApplyFilters = () => {
-    setSelectedClients([...pendingClients]);
-    setSelectedProjects([...pendingProjects]);
-    setSelectedTaskTypes([...pendingTaskTypes]);
-    loadData({
-      search,
-      client_id: pendingClients[0],
-      project_id: pendingProjects[0],
-      task_type: pendingTaskTypes[0] as 'Review' | 'Approval' | 'Input Required' | undefined,
-      page: 1,
-    });
-    setIsFilterOpen(false);
-  };
-  const handleClearFilters = () => {
-    setPendingClients([]);
-    setPendingProjects([]);
-    setPendingTaskTypes([]);
-  };
-  const handlePageSizeChange = (newSize: number) => {
-    setPagination(prev => ({ ...prev, page_size: newSize, page: 1 }));
-    loadData({ page_size: newSize, page: 1 });
-  };
+
   const handleCompleteTask = async (taskId: string) => {
     setCompletingTask(taskId);
     try {
@@ -108,53 +93,105 @@ export default function WorklistGroupedPage() {
           ...project,
           steps: project.steps.map(step => ({
             ...step,
-            tasks: step.tasks.map(task =>
-              task.task_id === taskId ? { ...task, status: 'Completed' as const } : task
-            )
+            tasks: step.tasks.map(t => t.task_id === taskId ? { ...t, status: 'Completed' as const } : t)
           }))
         }))
       })));
+      setToast({ message: 'Task marked as completed', type: 'success' });
     } catch (e) {
-      setError((e as Error).message);
+      setToast({ message: (e as Error).message, type: 'error' });
     } finally {
       setCompletingTask(null);
+      setTimeout(() => setToast(null), 3000);
     }
   };
-  const handleViewToggle = () => {
-    navigate('/worklist');
+
+  const openFilterPanel = () => {
+    setSelectedClients(appliedFilters.clients);
+    setSelectedProjects(appliedFilters.projects);
+    setSelectedTaskTypes(appliedFilters.taskTypes);
+    setIsFilterOpen(true);
   };
-  const toggleClientExpand = (clientId: string) => {
+
+  const handleClientToggle = (id: string) => {
+    setSelectedClients(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]);
+  };
+
+  const handleProjectToggle = (id: string) => {
+    setSelectedProjects(prev => prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]);
+  };
+
+  const handleTaskTypeToggle = (type: string) => {
+    setSelectedTaskTypes(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
+  };
+
+  const handleSelectAllClients = () => {
+    if (filters) {
+      if (selectedClients.length === filters.clients.length) {
+        setSelectedClients([]);
+      } else {
+        setSelectedClients(filters.clients.map(c => c.id));
+      }
+    }
+  };
+
+  const handleSelectAllProjects = () => {
+    if (filters) {
+      if (selectedProjects.length === filters.projects.length) {
+        setSelectedProjects([]);
+      } else {
+        setSelectedProjects(filters.projects.map(p => p.id));
+      }
+    }
+  };
+
+  const handleSelectAllTaskTypes = () => {
+    if (filters) {
+      if (selectedTaskTypes.length === filters.task_types.length) {
+        setSelectedTaskTypes([]);
+      } else {
+        setSelectedTaskTypes([...filters.task_types]);
+      }
+    }
+  };
+
+  const handleApplyFilters = () => {
+    setAppliedFilters({ clients: selectedClients, projects: selectedProjects, taskTypes: selectedTaskTypes });
+    setPagination(prev => ({ ...prev, page: 1 }));
+    setIsFilterOpen(false);
+  };
+
+  const handleClearFilters = () => {
+    setSelectedClients([]);
+    setSelectedProjects([]);
+    setSelectedTaskTypes([]);
+  };
+
+  const toggleClientExpanded = (clientId: string) => {
     setExpandedClients(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(clientId)) {
-        newSet.delete(clientId);
+      const next = new Set(prev);
+      if (next.has(clientId)) {
+        next.delete(clientId);
       } else {
-        newSet.add(clientId);
+        next.add(clientId);
       }
-      return newSet;
+      return next;
     });
   };
-  const toggleProjectExpand = (projectId: string) => {
+
+  const toggleProjectExpanded = (projectId: string) => {
     setExpandedProjects(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(projectId)) {
-        newSet.delete(projectId);
+      const next = new Set(prev);
+      if (next.has(projectId)) {
+        next.delete(projectId);
       } else {
-        newSet.add(projectId);
+        next.add(projectId);
       }
-      return newSet;
+      return next;
     });
   };
-  const togglePendingClientFilter = (id: string) => {
-    setPendingClients(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]);
-  };
-  const togglePendingProjectFilter = (id: string) => {
-    setPendingProjects(prev => prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]);
-  };
-  const togglePendingTaskTypeFilter = (type: string) => {
-    setPendingTaskTypes(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
-  };
-  const getTaskTypeDotClass = (taskType: string) => {
+
+  const getTaskIndicatorClass = (taskType: string) => {
     switch (taskType) {
       case 'Review': return 'review';
       case 'Approval': return 'approval';
@@ -162,244 +199,318 @@ export default function WorklistGroupedPage() {
       default: return '';
     }
   };
-  const activeFilterCount = pendingClients.length + pendingProjects.length + pendingTaskTypes.length;
+
+  const getActiveFilterCount = () => {
+    return selectedClients.length + selectedProjects.length + selectedTaskTypes.length;
+  };
+
+  const navigateToTableView = () => {
+    navigate('/worklist');
+  };
+
   return (
-    <div className="page-content">
-      <div className="page-header">
-        <h1 className="page-title">My Worklist</h1>
-        <p className="page-subtitle">Tasks assigned to you across all projects</p>
-      </div>
-      <div className="search-filter-bar">
-        <div className="search-input-wrapper">
-          <img src={`${BASE}/icons/svg-96.svg`} alt="" className="search-icon" />
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search clients, projects or steps..."
-            value={search}
-            onChange={(e) => handleSearchChange(e.target.value)}
-          />
+    <div className="page-container">
+      <div className="page-inner">
+        <div className="page-header">
+          <h1 className="page-title">My Worklist</h1>
+          <p className="page-subtitle">Tasks assigned to you across all projects</p>
         </div>
-        <button className="filter-button" onClick={handleOpenFilterPanel} type="button">
-          <img src={`${BASE}/icons/svg-51.svg`} alt="Filter" style={{ width: 18, height: 18 }} />
-        </button>
-        <div className="view-toggle">
-          <button
-            className="view-toggle-btn"
-            onClick={handleViewToggle}
-            type="button"
-          >
-            <img src={`${BASE}/icons/svg-97.svg`} alt="Table view" />
+
+        <div className="search-bar">
+          <div className="search-input-wrapper">
+            <img src={`${BASE}/icons/svg-96.svg`} alt="Search" className="search-icon" />
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Search clients, projects or steps..."
+              value={search}
+              onChange={(e) => handleSearchChange(e.target.value)}
+            />
+          </div>
+          <button className="filter-btn" onClick={openFilterPanel} style={{ borderColor: 'var(--color-secondary)' }}>
+            <img src={`${BASE}/icons/svg-49.svg`} alt="Filter" style={{ width: 18, height: 18 }} />
           </button>
-          <div className="view-toggle-divider" />
-          <button
-            className="view-toggle-btn active"
-            type="button"
-          >
-            <img src={`${BASE}/icons/svg-98.svg`} alt="Grouped view" />
-          </button>
+          <div className="view-toggle">
+            <button className="view-toggle-btn" onClick={navigateToTableView}>
+              <img src={`${BASE}/icons/svg-97.svg`} alt="Table view" />
+            </button>
+            <div className="view-toggle-divider" />
+            <button className="view-toggle-btn active">
+              <img src={`${BASE}/icons/svg-98.svg`} alt="Grouped view" />
+            </button>
+          </div>
         </div>
-        {isFilterOpen && (
+
+        {loading ? (
+          <div className="loading-spinner" />
+        ) : error ? (
+          <div className="empty-state">
+            <span className="empty-state-text">{error}</span>
+          </div>
+        ) : clients.length === 0 ? (
+          <div className="empty-state">
+            <span className="empty-state-text">No tasks found.</span>
+          </div>
+        ) : (
           <>
-            <div className="filter-panel-overlay" onClick={() => setIsFilterOpen(false)} />
-            <div className="filter-panel-dropdown">
-              <div className="filter-panel-dropdown-header">
-                <span className="filter-panel-dropdown-title">Filters</span>
-              </div>
-              <div className="filter-panel-dropdown-body">
-                <div className="filter-column">
-                  <div className="filter-column-title">CLIENT</div>
-                  <div className="filter-checkbox-list">
-                    <div className="filter-checkbox-item">
-                      <input
-                        type="checkbox"
-                        id="client-all-grouped"
-                        checked={pendingClients.length === 0}
-                        onChange={() => setPendingClients([])}
-                      />
-                      <label htmlFor="client-all-grouped">All</label>
-                    </div>
-                    {filters?.clients.map((client) => (
-                      <div key={client.id} className="filter-checkbox-item">
-                        <input
-                          type="checkbox"
-                          id={`client-grouped-${client.id}`}
-                          checked={pendingClients.includes(client.id)}
-                          onChange={() => togglePendingClientFilter(client.id)}
-                        />
-                        <label htmlFor={`client-grouped-${client.id}`}>{client.name}</label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="filter-column">
-                  <div className="filter-column-title">PROJECT</div>
-                  <div className="filter-checkbox-list">
-                    <div className="filter-checkbox-item">
-                      <input
-                        type="checkbox"
-                        id="project-all-grouped"
-                        checked={pendingProjects.length === 0}
-                        onChange={() => setPendingProjects([])}
-                      />
-                      <label htmlFor="project-all-grouped">All</label>
-                    </div>
-                    {filters?.projects.map((project) => (
-                      <div key={project.id} className="filter-checkbox-item">
-                        <input
-                          type="checkbox"
-                          id={`project-grouped-${project.id}`}
-                          checked={pendingProjects.includes(project.id)}
-                          onChange={() => togglePendingProjectFilter(project.id)}
-                        />
-                        <label htmlFor={`project-grouped-${project.id}`}>{project.name}</label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="filter-column">
-                  <div className="filter-column-title">TASK</div>
-                  <div className="filter-checkbox-list">
-                    <div className="filter-checkbox-item">
-                      <input
-                        type="checkbox"
-                        id="task-all-grouped"
-                        checked={pendingTaskTypes.length === 0}
-                        onChange={() => setPendingTaskTypes([])}
-                      />
-                      <label htmlFor="task-all-grouped">All</label>
-                    </div>
-                    {filters?.task_types.map((type) => (
-                      <div key={type} className="filter-checkbox-item">
-                        <input
-                          type="checkbox"
-                          id={`type-grouped-${type}`}
-                          checked={pendingTaskTypes.includes(type)}
-                          onChange={() => togglePendingTaskTypeFilter(type)}
-                        />
-                        <label htmlFor={`type-grouped-${type}`}>{type}</label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className="filter-panel-dropdown-footer">
-                <button className="btn-clear-all" onClick={handleClearFilters} type="button">Clear All</button>
-                <button className="btn-apply-dropdown" onClick={handleApplyFilters} type="button">
-                  Apply{activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
-                </button>
+            <div className="grouped-wrapper">
+              {clients.map((client) => (
+                <ClientAccordion
+                  key={client.client_id}
+                  client={client}
+                  isExpanded={expandedClients.has(client.client_id)}
+                  onToggle={() => toggleClientExpanded(client.client_id)}
+                  expandedProjects={expandedProjects}
+                  onToggleProject={toggleProjectExpanded}
+                  onCompleteTask={handleCompleteTask}
+                  completingTask={completingTask}
+                  getTaskIndicatorClass={getTaskIndicatorClass}
+                />
+              ))}
+            </div>
+
+            <div className="grouped-pagination">
+              <span className="grouped-pagination-text">{totalTasks} tasks across {totalClients} clients</span>
+              <div className="grouped-pagination-per-page">
+                <span className="grouped-pagination-text">Clients per page</span>
+                <select
+                  className="pagination-select"
+                  value={pagination.page_size}
+                  onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                >
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                  <option value={50}>50</option>
+                </select>
               </div>
             </div>
           </>
         )}
       </div>
-      {loading && <div className="loading-state">Loading tasks...</div>}
-      {error && <div className="error-state">{error}</div>}
-      {!loading && !error && clients.length === 0 && (
-        <div className="empty-state">
-          <p>No tasks found.</p>
-        </div>
-      )}
-      {!loading && !error && clients.length > 0 && (
+
+      <footer className="footer">
+        <span className="footer-text">© 2026 Accenture. All rights reserved.</span>
+      </footer>
+
+      {isFilterOpen && (
         <>
-          <div className="grouped-container">
-            {clients.map((client) => (
-              <div key={client.client_id} className="client-group">
-                <button
-                  className="client-header"
-                  onClick={() => toggleClientExpand(client.client_id)}
-                  type="button"
-                >
-                  <img
-                    src={`${BASE}/icons/svg-99.svg`}
-                    alt=""
-                    className={`expand-icon ${expandedClients.has(client.client_id) ? 'expanded' : ''}`}
-                  />
-                  <span className="client-name">{client.client_name}</span>
-                  <span className="client-meta">{client.project_count} project{client.project_count !== 1 ? 's' : ''} · {client.task_count} task{client.task_count !== 1 ? 's' : ''}</span>
-                </button>
-                {expandedClients.has(client.client_id) && (
-                  <div className="client-content">
-                    {client.projects.map((project) => (
-                      <div key={project.project_id} className="project-group">
-                        <button
-                          className="project-header"
-                          onClick={() => toggleProjectExpand(project.project_id)}
-                          type="button"
-                        >
-                          <img
-                            src={`${BASE}/icons/svg-100.svg`}
-                            alt=""
-                            className={`expand-icon ${expandedProjects.has(project.project_id) ? 'expanded' : ''}`}
-                          />
-                          <span className="project-name">{project.project_name}</span>
-                          <span className="project-meta">{project.step_count} step{project.step_count !== 1 ? 's' : ''} · {project.task_count} task{project.task_count !== 1 ? 's' : ''}</span>
-                        </button>
-                        {expandedProjects.has(project.project_id) && (
-                          <div className="project-content">
-                            <div className="step-table-header">
-                              <div className="step-col">STEP</div>
-                              <div className="task-col">TASK</div>
-                              <div className="status-col">STATUS</div>
-                              <div className="action-col"></div>
-                            </div>
-                            {project.steps.map((step) =>
-                              step.tasks.map((task: WorklistTask) => (
-                                <div key={task.task_id} className="step-row">
-                                  <div className="step-col">
-                                    <span className="step-name">{step.step_name}</span>
-                                  </div>
-                                  <div className="task-col">
-                                    <span className={`task-type-dot ${getTaskTypeDotClass(task.task_type)}`} />
-                                    <span className="task-type-text">{task.task_type}</span>
-                                  </div>
-                                  <div className="status-col">
-                                    {task.status === 'Completed' ? (
-                                      <span className="status-badge completed">Completed</span>
-                                    ) : (
-                                      <button
-                                        className="btn-mark-complete"
-                                        onClick={() => handleCompleteTask(task.task_id)}
-                                        disabled={completingTask === task.task_id}
-                                        type="button"
-                                      >
-                                        {completingTask === task.task_id ? 'Completing...' : 'Mark as Completed'}
-                                      </button>
-                                    )}
-                                  </div>
-                                  <div className="action-col"></div>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        )}
+          <div className="filter-overlay" onClick={() => setIsFilterOpen(false)} />
+          <div className="filter-panel-dropdown">
+            <div className="filter-panel-dropdown-header">
+              <span className="filter-panel-dropdown-title">Filters</span>
+            </div>
+            <div className="filter-panel-dropdown-body">
+              {filters && (
+                <div className="filter-columns">
+                  <div className="filter-column">
+                    <div className="filter-column-title">CLIENT</div>
+                    <div className="filter-checkbox-list">
+                      <div className="filter-checkbox-item">
+                        <input
+                          type="checkbox"
+                          id="client-all"
+                          checked={filters.clients.length > 0 && selectedClients.length === filters.clients.length}
+                          onChange={handleSelectAllClients}
+                        />
+                        <label htmlFor="client-all">All</label>
                       </div>
-                    ))}
+                      {filters.clients.map((client: FilterOption) => (
+                        <div key={client.id} className="filter-checkbox-item">
+                          <input
+                            type="checkbox"
+                            id={`client-${client.id}`}
+                            checked={selectedClients.includes(client.id)}
+                            onChange={() => handleClientToggle(client.id)}
+                          />
+                          <label htmlFor={`client-${client.id}`}>{client.name}</label>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="pagination-container">
-            <div className="pagination-info">
-              <span className="showing-text">{totalTasks} tasks across {totalClients} clients</span>
-              <span className="page-size-label">Clients per page</span>
-              <select
-                className="page-size-select"
-                value={pagination.page_size}
-                onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-              </select>
+                  <div className="filter-column">
+                    <div className="filter-column-title">PROJECT</div>
+                    <div className="filter-checkbox-list">
+                      <div className="filter-checkbox-item">
+                        <input
+                          type="checkbox"
+                          id="project-all"
+                          checked={filters.projects.length > 0 && selectedProjects.length === filters.projects.length}
+                          onChange={handleSelectAllProjects}
+                        />
+                        <label htmlFor="project-all">All</label>
+                      </div>
+                      {filters.projects.map((project: FilterOption) => (
+                        <div key={project.id} className="filter-checkbox-item">
+                          <input
+                            type="checkbox"
+                            id={`project-${project.id}`}
+                            checked={selectedProjects.includes(project.id)}
+                            onChange={() => handleProjectToggle(project.id)}
+                          />
+                          <label htmlFor={`project-${project.id}`}>{project.name}</label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="filter-column">
+                    <div className="filter-column-title">TASK</div>
+                    <div className="filter-checkbox-list">
+                      <div className="filter-checkbox-item">
+                        <input
+                          type="checkbox"
+                          id="task-all"
+                          checked={filters.task_types.length > 0 && selectedTaskTypes.length === filters.task_types.length}
+                          onChange={handleSelectAllTaskTypes}
+                        />
+                        <label htmlFor="task-all">All</label>
+                      </div>
+                      {filters.task_types.map((type: string) => (
+                        <div key={type} className="filter-checkbox-item">
+                          <input
+                            type="checkbox"
+                            id={`tasktype-${type}`}
+                            checked={selectedTaskTypes.includes(type)}
+                            onChange={() => handleTaskTypeToggle(type)}
+                          />
+                          <label htmlFor={`tasktype-${type}`}>{type}</label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="filter-panel-dropdown-footer">
+              <button className="filter-clear-link" onClick={handleClearFilters}>Clear All</button>
+              <button className="filter-apply-btn" onClick={handleApplyFilters}>
+                Apply({getActiveFilterCount()})
+              </button>
             </div>
           </div>
         </>
       )}
-      <footer className="footer">
-        <span className="footer-text">© 2026 Accenture. All rights reserved.</span>
-      </footer>
+
+      {toast && (
+        <div className={`toast ${toast.type === 'error' ? 'error' : ''}`}>
+          {toast.message}
+        </div>
+      )}
     </div>
+  );
+}
+
+interface ClientAccordionProps {
+  client: GroupedClient;
+  isExpanded: boolean;
+  onToggle: () => void;
+  expandedProjects: Set<string>;
+  onToggleProject: (projectId: string) => void;
+  onCompleteTask: (taskId: string) => Promise<void>;
+  completingTask: string | null;
+  getTaskIndicatorClass: (taskType: string) => string;
+}
+
+function ClientAccordion({ client, isExpanded, onToggle, expandedProjects, onToggleProject, onCompleteTask, completingTask, getTaskIndicatorClass }: ClientAccordionProps) {
+  return (
+    <div className="client-accordion">
+      <button className="client-header" onClick={onToggle}>
+        <img src={`${BASE}/icons/svg-99.svg`} alt="" className={`client-chevron ${isExpanded ? 'expanded' : ''}`} />
+        <span className="client-name">{client.client_name}</span>
+        <span className="client-count">{client.project_count} projects · {client.task_count} tasks</span>
+      </button>
+      {isExpanded && (
+        <div className="client-content">
+          {client.projects.map((project) => (
+            <ProjectAccordion
+              key={project.project_id}
+              project={project}
+              isExpanded={expandedProjects.has(project.project_id)}
+              onToggle={() => onToggleProject(project.project_id)}
+              onCompleteTask={onCompleteTask}
+              completingTask={completingTask}
+              getTaskIndicatorClass={getTaskIndicatorClass}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface ProjectAccordionProps {
+  project: GroupedProject;
+  isExpanded: boolean;
+  onToggle: () => void;
+  onCompleteTask: (taskId: string) => Promise<void>;
+  completingTask: string | null;
+  getTaskIndicatorClass: (taskType: string) => string;
+}
+
+function ProjectAccordion({ project, isExpanded, onToggle, onCompleteTask, completingTask, getTaskIndicatorClass }: ProjectAccordionProps) {
+  return (
+    <div className="project-accordion">
+      <button className="project-header" onClick={onToggle}>
+        <img src={`${BASE}/icons/svg-100.svg`} alt="" className={`project-chevron ${isExpanded ? 'expanded' : ''}`} />
+        <span className="project-name">{project.project_name}</span>
+        <span className="project-count">{project.step_count} steps · {project.task_count} tasks</span>
+      </button>
+      {isExpanded && (
+        <div className="project-content">
+          <div className="step-table-header">
+            <span className="step-header-col step-col">STEP</span>
+            <span className="step-header-col task-col">TASK</span>
+            <span className="step-header-col status-col">STATUS</span>
+            <span className="step-header-col action-col"></span>
+          </div>
+          <StepTaskList
+            steps={project.steps}
+            onCompleteTask={onCompleteTask}
+            completingTask={completingTask}
+            getTaskIndicatorClass={getTaskIndicatorClass}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface StepTaskListProps {
+  steps: { step_id: string; step_name: string; tasks: WorklistTask[] }[];
+  onCompleteTask: (taskId: string) => Promise<void>;
+  completingTask: string | null;
+  getTaskIndicatorClass: (taskType: string) => string;
+}
+
+function StepTaskList({ steps, onCompleteTask, completingTask, getTaskIndicatorClass }: StepTaskListProps) {
+  return (
+    <>
+      {steps.map((step) => (
+        step.tasks.map((task) => (
+          <div key={task.task_id} className="step-row">
+            <div className="step-name-col">
+              <span className="step-name">{step.step_name}</span>
+            </div>
+            <div className="step-task-col">
+              <span className={`step-task-indicator ${getTaskIndicatorClass(task.task_type)}`} />
+              <span className="step-task-type">{task.task_type}</span>
+            </div>
+            <div className="step-status-col">
+              {task.status === 'Completed' ? (
+                <span className="btn-completed">Completed</span>
+              ) : (
+                <button
+                  className="btn-mark-completed"
+                  onClick={() => onCompleteTask(task.task_id)}
+                  disabled={completingTask === task.task_id}
+                >
+                  {completingTask === task.task_id ? 'Completing…' : 'Mark as Completed'}
+                </button>
+              )}
+            </div>
+            <div className="step-action-col"></div>
+          </div>
+        ))
+      ))}
+    </>
   );
 }

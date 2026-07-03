@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { get_worklist_tasks, get_worklist_filters, complete_task, BASE } from '../api-client';
 import type { WorklistTask, WorklistTasksParams, WorklistFiltersResponse, FilterOption } from '../types';
 
 export default function WorklistPage() {
+  const navigate = useNavigate();
   const [tasks, setTasks] = useState<WorklistTask[]>([]);
   const [pagination, setPagination] = useState({ page: 1, page_size: 10, total_items: 0, total_pages: 0 });
   const [loading, setLoading] = useState(true);
@@ -193,6 +195,10 @@ export default function WorklistPage() {
     return selectedClients.length + selectedProjects.length + selectedTaskTypes.length;
   };
 
+  const navigateToGroupedView = () => {
+    navigate('/worklist/grouped');
+  };
+
   const startItem = (pagination.page - 1) * pagination.page_size + 1;
   const endItem = Math.min(pagination.page * pagination.page_size, pagination.total_items);
 
@@ -220,11 +226,11 @@ export default function WorklistPage() {
           </button>
           <div className="view-toggle">
             <button className="view-toggle-btn active">
-              <img src={`${BASE}/icons/svg-49.svg`} alt="Table view" />
+              <img src={`${BASE}/icons/svg-97.svg`} alt="Table view" />
             </button>
             <div className="view-toggle-divider" />
-            <button className="view-toggle-btn">
-              <img src={`${BASE}/icons/svg-50.svg`} alt="Grouped view" />
+            <button className="view-toggle-btn" onClick={navigateToGroupedView}>
+              <img src={`${BASE}/icons/svg-98.svg`} alt="Grouped view" />
             </button>
           </div>
         </div>

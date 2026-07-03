@@ -1,4 +1,4 @@
-import type { WorklistTaskListResponse, WorklistFiltersResponse, TaskResponse, WorklistTasksParams } from './types';
+import type { WorklistTaskListResponse, WorklistFiltersResponse, TaskResponse, WorklistTasksParams, WorklistGroupedResponse, WorklistGroupedParams } from './types';
 
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -21,6 +21,17 @@ export async function get_worklist_tasks(params: WorklistTasksParams = {}): Prom
     }
   });
   const res = await fetch(`${API_BASE}/worklist/tasks?${q}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function get_worklist_grouped(params: WorklistGroupedParams = {}): Promise<WorklistGroupedResponse> {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v === undefined || v === '' || v === null) return;
+    q.set(k, String(v));
+  });
+  const res = await fetch(`${API_BASE}/worklist/grouped?${q}`);
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
