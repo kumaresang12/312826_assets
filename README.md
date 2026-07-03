@@ -1,28 +1,86 @@
-# 312826_riai-assets
+# Worklist Application API
 
-This repository is part of the ReInvention.AI platform.
+API for managing tasks assigned to users across all projects and clients.
 
----
+## Quick Start
 
-### Principles for each of these repositories:
+### Local Development
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Development Guidelines
+2. Run the application:
+```bash
+python app.py
+```
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+The API will be available at `http://localhost:8000`.
 
-## Continuous Integration (CI) Pipeline
+### Using Docker
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Build the image:
+```bash
+docker build -t worklist-app .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 worklist-app
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check API health status
+
+### Worklist
+- `GET /api/v1/worklist` - Get hierarchical worklist grouped by client and project
+- `GET /api/v1/worklist/flat` - Get flat worklist view with sorting
+- `GET /api/v1/worklist/filters` - Get available filter options
+
+### Tasks
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PATCH /api/v1/tasks/{task_id}` - Update task status
+
+### Clients
+- `GET /api/v1/clients` - List all clients
+- `GET /api/v1/clients/{client_id}` - Get client details
+
+### Projects
+- `GET /api/v1/projects` - List all projects
+- `GET /api/v1/projects/{project_id}` - Get project details
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+### Marketplace
+- `GET /api/v1/marketplace/items` - List marketplace items
+- `GET /api/v1/marketplace/items/{item_id}` - Get marketplace item details
+
+### Favorites
+- `GET /api/v1/favorites` - List user's favorites
+- `POST /api/v1/favorites` - Add item to favorites
+- `DELETE /api/v1/favorites/{favorite_id}` - Remove item from favorites
+
+### User
+- `GET /api/v1/users/me` - Get current user profile
+
+### Chats
+- `GET /api/v1/chats` - List user's chat sessions
+- `POST /api/v1/chats` - Create new chat session
+- `GET /api/v1/chats/{chat_id}` - Get chat with messages
+- `DELETE /api/v1/chats/{chat_id}` - Delete chat session
+- `PATCH /api/v1/chats/{chat_id}/archive` - Archive chat session
+- `GET /api/v1/chats/archived` - List archived chats
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path prefix for all routes (optional)
