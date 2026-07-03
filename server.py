@@ -35,6 +35,17 @@ from guardrail_client import check_guardrail
 app = FastAPI(title="Research Assistant43", description="Canvas agent: researches a topic", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
+_ROOT_PATH = os.environ.get("ROOT_PATH", "").rstrip("/")
+if _ROOT_PATH:
+    from starlette.middleware.base import BaseHTTPMiddleware
+    class _StripPrefix(BaseHTTPMiddleware):
+        async def dispatch(self, request, call_next):
+            if request.scope["path"].startswith(_ROOT_PATH):
+                request.scope["path"] = request.scope["path"][len(_ROOT_PATH):] or "/"
+                request.scope["raw_path"] = request.scope["path"].encode()
+            return await call_next(request)
+    app.add_middleware(_StripPrefix)
+
 _bearer = HTTPBearer(auto_error=False)
 handler = Mangum(app, lifespan="off")
 
