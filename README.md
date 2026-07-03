@@ -1,28 +1,93 @@
-# 312826_riai-assets
+# Todo Application API
 
-This repository is part of the ReInvention.AI platform.
+REST API for a full-stack todo application with task management, user authentication, and priority-based organization.
 
----
+## Features
 
-### Principles for each of these repositories:
+- User management with registration and profile updates
+- Task CRUD operations with filtering, sorting, and pagination
+- Category management for organizing tasks
+- Task statistics and analytics
+- Priority-based task organization (low, medium, high)
+- Due date tracking with overdue detection
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t todo-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 todo-api
+```
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Users
+- `POST /api/v1/users` - Register a new user
+- `GET /api/v1/users/me` - Get current user profile
+- `PUT /api/v1/users/me` - Update current user profile
+
+### Tasks
+- `GET /api/v1/tasks` - List tasks (with filtering, sorting, pagination)
+- `POST /api/v1/tasks` - Create a new task
+- `GET /api/v1/tasks/stats` - Get task statistics
+- `GET /api/v1/tasks/{id}` - Get a single task
+- `PUT /api/v1/tasks/{id}` - Update a task
+- `DELETE /api/v1/tasks/{id}` - Delete a task
+- `PATCH /api/v1/tasks/{id}/complete` - Toggle task completion
+
+### Categories
+- `GET /api/v1/categories` - List all categories
+- `POST /api/v1/categories` - Create a new category
+- `GET /api/v1/categories/{id}` - Get a single category
+- `PUT /api/v1/categories/{id}` - Update a category
+- `DELETE /api/v1/categories/{id}` - Delete a category
+
+## Query Parameters for Tasks
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| status | string | Filter by status: `all`, `active`, `completed` |
+| priority | string | Filter by priority: `low`, `medium`, `high` |
+| search | string | Search in title and description |
+| due_date_from | date | Filter tasks due on or after this date |
+| due_date_to | date | Filter tasks due on or before this date |
+| sort_by | string | Sort field: `created_at`, `due_date`, `priority`, `title` |
+| order | string | Sort order: `asc`, `desc` |
+| page | integer | Page number (default: 1) |
+| limit | integer | Items per page (default: 20, max: 100) |
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Sample Data
+
+The application starts with pre-seeded sample data including:
+- A demo user (demo@example.com)
+- 3 categories (Work, Personal, Shopping)
+- 5 sample tasks with various priorities and due dates
