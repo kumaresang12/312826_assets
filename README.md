@@ -1,28 +1,90 @@
-# 312826_riai-assets
+# Worklist Application API
 
-This repository is part of the ReInvention.AI platform.
+API for managing tasks, projects, and clients in a centralized worklist application.
 
----
+## Quick Start
 
-### Principles for each of these repositories:
+### Local Development
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Development Guidelines
+2. Run the application:
+```bash
+python app.py
+```
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+The API will be available at `http://localhost:8000`.
 
-## Continuous Integration (CI) Pipeline
+### Using Docker
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Build the image:
+```bash
+docker build -t worklist-app .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 worklist-app
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Worklist
+- `GET /api/v1/worklist` - Get user worklist (tasks organized by client/project/step)
+
+### Tasks
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PATCH /api/v1/tasks/{task_id}/complete` - Mark task as completed
+
+### Clients
+- `GET /api/v1/clients` - List all clients
+- `GET /api/v1/clients/{client_id}` - Get client details
+
+### Projects
+- `GET /api/v1/projects` - List all projects
+- `POST /api/v1/projects` - Create new project
+- `GET /api/v1/projects/{project_id}` - Get project details
+- `PUT /api/v1/projects/{project_id}` - Update project
+- `DELETE /api/v1/projects/{project_id}` - Delete project
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+- `GET /api/v1/dashboard/recent-activity` - Get recent activity
+
+### Marketplace
+- `GET /api/v1/marketplace/items` - List marketplace items
+- `GET /api/v1/marketplace/items/{item_id}` - Get marketplace item details
+- `POST /api/v1/marketplace/items/{item_id}/download` - Download marketplace item
+
+### Favorites
+- `GET /api/v1/favorites` - Get user favorites
+- `POST /api/v1/favorites` - Add to favorites
+- `DELETE /api/v1/favorites/{favorite_id}` - Remove from favorites
+
+### User
+- `GET /api/v1/users/me` - Get current user profile
+
+### Chats
+- `GET /api/v1/chats` - Get recent chats
+- `POST /api/v1/chats` - Create new chat
+- `PATCH /api/v1/chats/{chat_id}/archive` - Archive chat
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
+
+## Data Storage
+
+This application uses in-memory storage for demonstration purposes. Data is seeded on startup with sample clients, projects, tasks, and other entities.
