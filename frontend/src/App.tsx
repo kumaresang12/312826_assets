@@ -4,9 +4,9 @@ import WorklistPage from './pages/1558wdefaultid0470Page';
 import WorklistGroupedPage from './pages/WorklistGroupedPage';
 import DashboardPage from './pages/DashboardPage';
 import MarketplacePage from './pages/MarketplacePage';
+import FavoritesPage from './pages/FavoritesPage';
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 function ProjectsPage() { return <div className="placeholder-page"><h1>Projects</h1><p>Coming soon...</p></div>; }
-function FavoritesPage() { return <div className="placeholder-page"><h1>Favorites</h1><p>Coming soon...</p></div>; }
 function App() {
   return (
     <BrowserRouter basename={BASE}>

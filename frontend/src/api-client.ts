@@ -1,4 +1,4 @@
-import type { WorklistTaskListResponse, WorklistFiltersResponse, TaskResponse, HealthResponse, WorklistTaskListParams, WorklistGroupedResponse, WorklistGroupedParams, UserResponse, DashboardStatsResponse, RecentActivityResponse, MarketplaceItemListResponse, MarketplaceItemListParams } from './types';
+import type { WorklistTaskListResponse, WorklistFiltersResponse, TaskResponse, HealthResponse, WorklistTaskListParams, WorklistGroupedResponse, WorklistGroupedParams, UserResponse, DashboardStatsResponse, RecentActivityResponse, MarketplaceItemListResponse, MarketplaceItemListParams, FavoriteListResponse, FavoriteListParams, FavoriteResponse } from './types';
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 const API_BASE = `${BASE}/api/v1`;
 export async function health_check(): Promise<HealthResponse> {
@@ -66,4 +66,21 @@ export async function get_marketplace_items(params: MarketplaceItemListParams = 
   const res = await fetch(`${API_BASE}/marketplace/items?${q}`);
   if (!res.ok) throw new Error(await res.text());
   return res.json();
+}
+export async function get_favorites(params: FavoriteListParams = {}): Promise<FavoriteListResponse> {
+  const q = new URLSearchParams();
+  if (params.page !== undefined) q.set('page', String(params.page));
+  if (params.page_size !== undefined) q.set('page_size', String(params.page_size));
+  const res = await fetch(`${API_BASE}/favorites?${q}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+export async function add_project_to_favorites(project_id: string): Promise<FavoriteResponse> {
+  const res = await fetch(`${API_BASE}/projects/${project_id}/favorite`, { method: 'POST' });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+export async function remove_project_from_favorites(project_id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/projects/${project_id}/favorite`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(await res.text());
 }

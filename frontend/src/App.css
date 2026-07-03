@@ -13,6 +13,10 @@
   --color-border: #D9D9D9;
   --color-muted: #A100FF;
   --color-highlight: #1A1A1A;
+  --color-status-active: #59C0B7;
+  --color-status-completed: #8C47D1;
+  --color-status-on-hold: #F59E0B;
+  --color-status-cancelled: #DD3C3C;
   --font-family: 'Inter', sans-serif;
   --font-size-xl: 24px;
   --font-size-lg: 15px;
@@ -197,6 +201,25 @@ body { font-family: var(--font-family); background: var(--color-bg); color: var(
 .col-task { width: 220px; }
 .col-status { width: 160px; }
 .col-actions { width: 40px; }
+.col-project-name { width: 280px; }
+.col-client-name { width: 220px; }
+.col-project-status { width: 120px; }
+.col-added-date { width: 140px; }
+.cell-project-name { font-weight: var(--font-weight-medium); color: var(--color-secondary); }
+.cell-client-name { font-weight: var(--font-weight-normal); color: var(--color-primary); }
+.cell-date { font-weight: var(--font-weight-normal); color: var(--color-primary); font-size: var(--font-size-sm); }
+.status-badge { display: inline-block; padding: 4px 10px; border-radius: var(--radius-md); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); line-height: var(--line-height-xs); }
+.status-badge.status-active { background: rgba(89, 192, 183, 0.12); color: var(--color-status-active); }
+.status-badge.status-completed { background: rgba(140, 71, 209, 0.12); color: var(--color-status-completed); }
+.status-badge.status-on-hold { background: rgba(245, 158, 11, 0.12); color: var(--color-status-on-hold); }
+.status-badge.status-cancelled { background: rgba(221, 60, 60, 0.12); color: var(--color-status-cancelled); }
+.action-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--color-text-secondary); border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; }
+.action-btn:hover { background: rgba(0,0,0,0.02); border-color: var(--color-primary); }
+.action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.action-btn.remove-btn { border-color: transparent; }
+.action-btn.remove-btn:hover { background: rgba(221, 60, 60, 0.08); }
+.action-btn.remove-btn img { filter: brightness(0) saturate(100%) invert(76%) sepia(41%) saturate(1000%) hue-rotate(120deg) brightness(92%) contrast(87%); }
+.btn-loading { font-size: var(--font-size-sm); color: var(--color-primary); }
 .grouped-container { background: #FFFFFF; border: 1px solid var(--color-text-secondary); border-radius: var(--radius-lg); overflow: hidden; flex: 1; display: flex; flex-direction: column; }
 .client-group { border-bottom: none; }
 .client-group:last-child { border-bottom: none; }

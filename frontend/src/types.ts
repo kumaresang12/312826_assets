@@ -16,6 +16,8 @@ export const ENTITY_TYPE_OPTIONS = ['task', 'project', 'client'] as const;
 export type EntityType = typeof ENTITY_TYPE_OPTIONS[number];
 export const MARKETPLACE_CATEGORY_OPTIONS = ['Templates', 'Accelerators', 'Tools', 'Frameworks'] as const;
 export type MarketplaceCategory = typeof MARKETPLACE_CATEGORY_OPTIONS[number];
+export const PROJECT_STATUS_OPTIONS = ['Active', 'Completed', 'On Hold', 'Cancelled'] as const;
+export type ProjectStatus = typeof PROJECT_STATUS_OPTIONS[number];
 export interface WorklistTask {
   task_id: string;
   task_name: string;
@@ -152,6 +154,22 @@ export interface MarketplaceItemListResponse {
 export interface MarketplaceItemListParams {
   search?: string;
   category?: MarketplaceCategory;
+  page?: number;
+  page_size?: number;
+}
+export interface FavoriteResponse {
+  id: string;
+  project_id: string;
+  project_name: string;
+  client_name: string;
+  project_status?: ProjectStatus;
+  created_at: string;
+}
+export interface FavoriteListResponse {
+  items: FavoriteResponse[];
+  pagination: PaginationMeta;
+}
+export interface FavoriteListParams {
   page?: number;
   page_size?: number;
 }
