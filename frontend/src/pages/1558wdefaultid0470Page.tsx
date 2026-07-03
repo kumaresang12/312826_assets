@@ -156,7 +156,7 @@ export default function WorklistPage() {
             onChange={(e) => handleSearchChange(e.target.value)}
           />
         </div>
-        <button className="filter-button" onClick={handleOpenFilterPanel} type="button">
+        <button className="filter-button" onClick={handleOpenFilterPanel} type="button" style={{ borderColor: isFilterOpen ? 'var(--color-secondary)' : undefined }}>
           <img src={`${BASE}/icons/svg-51.svg`} alt="Filter" style={{ width: 18, height: 18 }} />
         </button>
         <div className="view-toggle">
@@ -176,6 +176,99 @@ export default function WorklistPage() {
             <img src={`${BASE}/icons/svg-50.svg`} alt="Grouped view" />
           </button>
         </div>
+        {isFilterOpen && (
+          <>
+            <div className="filter-panel-overlay" onClick={() => setIsFilterOpen(false)} />
+            <div className="filter-panel-dropdown">
+              <div className="filter-panel-dropdown-header">
+                <span className="filter-panel-dropdown-title">Filters</span>
+              </div>
+              <div className="filter-panel-dropdown-body">
+                <div className="filter-column">
+                  <div className="filter-column-title">CLIENT</div>
+                  <div className="filter-checkbox-list">
+                    <div className="filter-checkbox-item">
+                      <input
+                        type="checkbox"
+                        id="client-all"
+                        checked={pendingClients.length === 0}
+                        onChange={() => setPendingClients([])}
+                      />
+                      <label htmlFor="client-all">All</label>
+                    </div>
+                    {filters?.clients.map((client) => (
+                      <div key={client.id} className="filter-checkbox-item">
+                        <input
+                          type="checkbox"
+                          id={`client-${client.id}`}
+                          checked={pendingClients.includes(client.id)}
+                          onChange={() => togglePendingClientFilter(client.id)}
+                        />
+                        <label htmlFor={`client-${client.id}`}>{client.name}</label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="filter-column">
+                  <div className="filter-column-title">PROJECT</div>
+                  <div className="filter-checkbox-list">
+                    <div className="filter-checkbox-item">
+                      <input
+                        type="checkbox"
+                        id="project-all"
+                        checked={pendingProjects.length === 0}
+                        onChange={() => setPendingProjects([])}
+                      />
+                      <label htmlFor="project-all">All</label>
+                    </div>
+                    {filters?.projects.map((project) => (
+                      <div key={project.id} className="filter-checkbox-item">
+                        <input
+                          type="checkbox"
+                          id={`project-${project.id}`}
+                          checked={pendingProjects.includes(project.id)}
+                          onChange={() => togglePendingProjectFilter(project.id)}
+                        />
+                        <label htmlFor={`project-${project.id}`}>{project.name}</label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="filter-column">
+                  <div className="filter-column-title">TASK</div>
+                  <div className="filter-checkbox-list">
+                    <div className="filter-checkbox-item">
+                      <input
+                        type="checkbox"
+                        id="task-all"
+                        checked={pendingTaskTypes.length === 0}
+                        onChange={() => setPendingTaskTypes([])}
+                      />
+                      <label htmlFor="task-all">All</label>
+                    </div>
+                    {filters?.task_types.map((type) => (
+                      <div key={type} className="filter-checkbox-item">
+                        <input
+                          type="checkbox"
+                          id={`type-${type}`}
+                          checked={pendingTaskTypes.includes(type)}
+                          onChange={() => togglePendingTaskTypeFilter(type)}
+                        />
+                        <label htmlFor={`type-${type}`}>{type}</label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="filter-panel-dropdown-footer">
+                <button className="btn-clear-all" onClick={handleClearFilters} type="button">Clear All</button>
+                <button className="btn-apply-dropdown" onClick={handleApplyFilters} type="button">
+                  Apply{activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
       {loading && <div className="loading-state">Loading tasks...</div>}
       {error && <div className="error-state">{error}</div>}
@@ -302,99 +395,6 @@ export default function WorklistPage() {
       <footer className="footer">
         <span className="footer-text">© 2026 Accenture. All rights reserved.</span>
       </footer>
-      {isFilterOpen && (
-        <>
-          <div className="filter-panel-overlay" onClick={() => setIsFilterOpen(false)} />
-          <div className="filter-panel-dropdown">
-            <div className="filter-panel-dropdown-header">
-              <span className="filter-panel-dropdown-title">Filters</span>
-            </div>
-            <div className="filter-panel-dropdown-body">
-              <div className="filter-column">
-                <div className="filter-column-title">CLIENT</div>
-                <div className="filter-checkbox-list">
-                  <div className="filter-checkbox-item">
-                    <input
-                      type="checkbox"
-                      id="client-all"
-                      checked={pendingClients.length === 0}
-                      onChange={() => setPendingClients([])}
-                    />
-                    <label htmlFor="client-all">All</label>
-                  </div>
-                  {filters?.clients.map((client) => (
-                    <div key={client.id} className="filter-checkbox-item">
-                      <input
-                        type="checkbox"
-                        id={`client-${client.id}`}
-                        checked={pendingClients.includes(client.id)}
-                        onChange={() => togglePendingClientFilter(client.id)}
-                      />
-                      <label htmlFor={`client-${client.id}`}>{client.name}</label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="filter-column">
-                <div className="filter-column-title">PROJECT</div>
-                <div className="filter-checkbox-list">
-                  <div className="filter-checkbox-item">
-                    <input
-                      type="checkbox"
-                      id="project-all"
-                      checked={pendingProjects.length === 0}
-                      onChange={() => setPendingProjects([])}
-                    />
-                    <label htmlFor="project-all">All</label>
-                  </div>
-                  {filters?.projects.map((project) => (
-                    <div key={project.id} className="filter-checkbox-item">
-                      <input
-                        type="checkbox"
-                        id={`project-${project.id}`}
-                        checked={pendingProjects.includes(project.id)}
-                        onChange={() => togglePendingProjectFilter(project.id)}
-                      />
-                      <label htmlFor={`project-${project.id}`}>{project.name}</label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="filter-column">
-                <div className="filter-column-title">TASK</div>
-                <div className="filter-checkbox-list">
-                  <div className="filter-checkbox-item">
-                    <input
-                      type="checkbox"
-                      id="task-all"
-                      checked={pendingTaskTypes.length === 0}
-                      onChange={() => setPendingTaskTypes([])}
-                    />
-                    <label htmlFor="task-all">All</label>
-                  </div>
-                  {filters?.task_types.map((type) => (
-                    <div key={type} className="filter-checkbox-item">
-                      <input
-                        type="checkbox"
-                        id={`type-${type}`}
-                        checked={pendingTaskTypes.includes(type)}
-                        onChange={() => togglePendingTaskTypeFilter(type)}
-                      />
-                      <label htmlFor={`type-${type}`}>{type}</label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="filter-panel-dropdown-footer">
-              <button className="btn-clear-all" onClick={handleClearFilters} type="button">Clear All</button>
-              <button className="btn-apply-dropdown" onClick={handleApplyFilters} type="button">
-                Apply{activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
-              </button>
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 }
