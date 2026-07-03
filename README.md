@@ -1,28 +1,112 @@
-# 312826_riai-assets
+# Migration Management API
 
-This repository is part of the ReInvention.AI platform.
+API for managing Angular-to-React migration projects, components, and progress tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Project Management**: Create and track migration projects with phases, budgets, and team assignments
+- **Component Tracking**: Manage individual component migrations with status, complexity, and dependencies
+- **Team Management**: Organize development teams with skills and capacity tracking
+- **Dashboard Analytics**: Real-time statistics on migration progress and team utilization
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run
+docker build -t migration-api .
+docker run -p 8000:8000 migration-api
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the server
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+Once running, visit:
+- **Interactive API docs**: `http://localhost:8000/docs`
+- **Alternative docs**: `http://localhost:8000/redoc`
+
+## Project Structure
+
+```
+src/
+├── main.py              # FastAPI application setup
+├── database.py          # In-memory data store
+├── models.py            # Data model definitions
+├── schemas.py           # Pydantic request/response models
+├── routes/
+│   └── api.py          # API route handlers
+└── services/
+    └── core.py         # Business logic and CRUD operations
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Projects
+- `GET /api/v1/projects` - List projects with filtering and pagination
+- `POST /api/v1/projects` - Create new project
+- `GET /api/v1/projects/{id}` - Get project details
+- `PUT /api/v1/projects/{id}` - Update project
+- `DELETE /api/v1/projects/{id}` - Delete project
+
+### Components
+- `GET /api/v1/components` - List components with filtering
+- `POST /api/v1/components` - Create new component
+- `GET /api/v1/components/{id}` - Get component details
+- `PUT /api/v1/components/{id}` - Update component
+- `DELETE /api/v1/components/{id}` - Delete component
+
+### Teams
+- `GET /api/v1/teams` - List teams
+- `POST /api/v1/teams` - Create new team
+- `GET /api/v1/teams/{id}` - Get team details
+- `PUT /api/v1/teams/{id}` - Update team
+- `DELETE /api/v1/teams/{id}` - Delete team
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Migration statistics and progress
+
+## Migration Phases
+
+The system tracks projects through these migration phases:
+- **Phase 0**: Planning and assessment
+- **Phase 1a**: Initial setup and tooling
+- **Phase 1b**: Component analysis
+- **Phase 2**: Core component migration
+- **Phase 3**: Feature completion
+- **Phase 4**: Testing and deployment
+
+## Component Status Tracking
+
+Components can be in one of these states:
+- `not_started` - Not yet begun
+- `in_progress` - Currently being migrated
+- `testing` - Under testing/review
+- `completed` - Migration finished
+- `blocked` - Waiting on dependencies
+
+## Data Storage
+
+This application uses an in-memory data store for simplicity. Data persists only during the application runtime. For production use, consider integrating with a proper database system.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for deployment (default: empty)
+
+## License
+
+MIT License
