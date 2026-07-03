@@ -1,28 +1,106 @@
-# 312826_riai-assets
+# AutoParts Request Platform API
 
-This repository is part of the ReInvention.AI platform.
+API for mechanic portal and company dashboard for auto parts requests.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Vehicle Catalog**: Search and filter vehicles by make, model, and year
+- **Parts Search**: Search parts by OEM number with fuzzy matching and category filtering
+- **Request Management**: Create and track parts requests with status workflow
+- **Quote System**: Company quotes with pricing and delivery information
+- **Analytics Dashboard**: Real-time metrics and trends
+- **Image Uploads**: Support for part images and documentation
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the development server
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+```bash
+# Build the image
+docker build -t autoparts-api .
+
+# Run the container
+docker run -p 8000:8000 autoparts-api
+```
+
+## API Documentation
+
+Once running, visit:
+- **Interactive API docs**: `http://localhost:8000/docs`
+- **ReDoc documentation**: `http://localhost:8000/redoc`
+- **OpenAPI JSON**: `http://localhost:8000/openapi.json`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/health` - Service health check
+
+### Vehicles
+- `GET /api/v1/vehicles` - Get vehicle catalog with filtering
+
+### Parts
+- `GET /api/v1/parts/search` - Search parts by OEM number and category
+
+### Requests
+- `GET /api/v1/requests` - List parts requests with filtering
+- `POST /api/v1/requests` - Create new parts request
+- `GET /api/v1/requests/{id}` - Get request details
+- `PUT /api/v1/requests/{id}` - Update request
+
+### Quotes
+- `GET /api/v1/quotes` - List quotes with filtering
+- `POST /api/v1/quotes` - Create new quote
+- `GET /api/v1/quotes/{id}` - Get quote details
+- `PUT /api/v1/quotes/{id}` - Update quote
+
+### Analytics
+- `GET /api/v1/analytics/dashboard` - Dashboard metrics and trends
+
+### File Uploads
+- `POST /api/v1/uploads/images` - Upload part images
+
+## Data Models
+
+### Request Status Flow
+- `pending` → `quoted` → `approved` → `fulfilled`
+- Can be `cancelled` from any state
+
+### Quote Status Flow
+- `draft` → `sent` → `accepted`/`rejected`/`expired`
+
+### Urgency Levels
+- `normal` - Standard processing
+- `urgent` - Priority handling
+- `critical` - Emergency response
+
+## Configuration
+
+The application can be configured via environment variables:
+
+- `APP_BASE_PATH` - Base path for the API (default: "")
+
+## Architecture
+
+- **FastAPI** - Modern Python web framework
+- **Pydantic** - Data validation and serialization
+- **In-memory storage** - Simple dict-based persistence
+- **Uvicorn** - ASGI server for production
+
+## Development Notes
+
+- All data is stored in-memory and will be lost when the server restarts
+- The application includes seed data for testing and development
+- File uploads are mocked - in production, integrate with S3 or similar storage
+- Authentication and authorization are not implemented - add as needed
