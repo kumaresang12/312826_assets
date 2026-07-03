@@ -3,8 +3,8 @@ import Layout from './components/Layout';
 import WorklistPage from './pages/1558wdefaultid0470Page';
 import WorklistGroupedPage from './pages/WorklistGroupedPage';
 import DashboardPage from './pages/DashboardPage';
+import MarketplacePage from './pages/MarketplacePage';
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-function MarketplacePage() { return <div className="placeholder-page"><h1>Marketplace</h1><p>Coming soon...</p></div>; }
 function ProjectsPage() { return <div className="placeholder-page"><h1>Projects</h1><p>Coming soon...</p></div>; }
 function FavoritesPage() { return <div className="placeholder-page"><h1>Favorites</h1><p>Coming soon...</p></div>; }
 function App() {

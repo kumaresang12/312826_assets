@@ -14,6 +14,8 @@ export const ACTIVITY_TYPE_OPTIONS = ['task_completed', 'task_assigned', 'projec
 export type ActivityType = typeof ACTIVITY_TYPE_OPTIONS[number];
 export const ENTITY_TYPE_OPTIONS = ['task', 'project', 'client'] as const;
 export type EntityType = typeof ENTITY_TYPE_OPTIONS[number];
+export const MARKETPLACE_CATEGORY_OPTIONS = ['Templates', 'Accelerators', 'Tools', 'Frameworks'] as const;
+export type MarketplaceCategory = typeof MARKETPLACE_CATEGORY_OPTIONS[number];
 export interface WorklistTask {
   task_id: string;
   task_name: string;
@@ -130,4 +132,26 @@ export interface ActivityItem {
 }
 export interface RecentActivityResponse {
   items: ActivityItem[];
+}
+export interface MarketplaceItemResponse {
+  id: string;
+  name: string;
+  category: MarketplaceCategory;
+  description: string;
+  short_description?: string;
+  icon_url: string | null;
+  tags?: string[];
+  rating?: number;
+  download_count?: number;
+  created_at: string;
+}
+export interface MarketplaceItemListResponse {
+  items: MarketplaceItemResponse[];
+  pagination: PaginationMeta;
+}
+export interface MarketplaceItemListParams {
+  search?: string;
+  category?: MarketplaceCategory;
+  page?: number;
+  page_size?: number;
 }

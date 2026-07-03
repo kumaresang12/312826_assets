@@ -256,3 +256,24 @@ body { font-family: var(--font-family); background: var(--color-bg); color: var(
 .activity-content { display: flex; flex-direction: column; gap: 2px; flex: 1; }
 .activity-description { font-size: var(--font-size-sm); font-weight: var(--font-weight-normal); color: var(--color-secondary); line-height: var(--line-height-sm); }
 .activity-timestamp { font-size: var(--font-size-xs); font-weight: var(--font-weight-normal); color: var(--color-primary); line-height: var(--line-height-xs); }
+.marketplace-controls { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+.marketplace-categories { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.category-btn { padding: 8px 16px; background: #FFFFFF; border: 1px solid var(--color-text-secondary); border-radius: var(--radius-full); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-primary); cursor: pointer; transition: all 0.2s; }
+.category-btn:hover { border-color: var(--color-surface); color: var(--color-surface); }
+.category-btn.active { background: var(--color-surface); border-color: var(--color-surface); color: #FFFFFF; }
+.marketplace-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px; }
+.marketplace-card { background: #FFFFFF; border: 1px solid var(--color-text-secondary); border-radius: var(--radius-lg); overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; cursor: pointer; }
+.marketplace-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-2px); }
+.marketplace-card-icon { width: 100%; height: 120px; background: linear-gradient(135deg, rgba(100, 196, 188, 0.1) 0%, rgba(192, 149, 89, 0.1) 100%); display: flex; align-items: center; justify-content: center; }
+.marketplace-card-icon img { width: 48px; height: 48px; object-fit: contain; }
+.marketplace-card-icon-placeholder { width: 64px; height: 64px; background: rgba(89, 192, 183, 0.15); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; }
+.marketplace-card-icon-placeholder img { width: 32px; height: 32px; opacity: 0.6; }
+.marketplace-card-content { padding: 16px; }
+.marketplace-card-category { display: inline-block; padding: 2px 8px; background: rgba(89, 192, 183, 0.1); border-radius: var(--radius-sm); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-surface); margin-bottom: 8px; }
+.marketplace-card-title { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--color-secondary); line-height: var(--line-height-md); margin-bottom: 6px; }
+.marketplace-card-description { font-size: var(--font-size-sm); font-weight: var(--font-weight-normal); color: var(--color-primary); line-height: var(--line-height-sm); margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.marketplace-card-meta { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+.marketplace-card-rating, .marketplace-card-downloads { display: flex; align-items: center; gap: 4px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-primary); }
+.rating-icon, .download-icon { width: 14px; height: 14px; }
+.marketplace-card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.marketplace-tag { padding: 2px 8px; background: var(--color-warning); border-radius: var(--radius-sm); font-size: var(--font-size-xs); font-weight: var(--font-weight-normal); color: var(--color-primary); }
