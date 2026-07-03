@@ -1,28 +1,73 @@
-# 312826_riai-assets
+# My Worklist API
 
-This repository is part of the ReInvention.AI platform.
+API for managing tasks assigned to users across multiple projects and clients.
 
----
+## Features
 
-### Principles for each of these repositories:
+- View worklist tasks in a flat table view with filtering, sorting, and pagination
+- Filter tasks by client, project, and task type
+- Mark tasks as completed
+- Get available filter options for the worklist
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Using Docker
+
+1. Build the image:
+```bash
+docker build -t my-worklist-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 my-worklist-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Returns API health status
+
+### Worklist
+- `GET /api/v1/worklist/tasks` - Get user's worklist tasks with filtering, sorting, and pagination
+- `GET /api/v1/worklist/filters` - Get available filter options for the worklist
+
+### Tasks
+- `POST /api/v1/tasks/{task_id}/complete` - Mark a task as completed
+
+## Query Parameters for Worklist Tasks
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| search | string | Search term to filter by client name, project name, or step name |
+| client_id | string[] | Filter by client ID (can be repeated for multiple clients) |
+| project_id | string[] | Filter by project ID (can be repeated for multiple projects) |
+| task_type | string[] | Filter by task type: Review, Approval, Input Required |
+| sort_by | string | Field to sort by: client_name, project_name, step_name, task_name, status |
+| order | string | Sort order: asc, desc |
+| page | integer | Page number (1-indexed, default: 1) |
+| page_size | integer | Results per page (1-100, default: 10) |
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses in-memory storage. Data is seeded on startup with sample clients, projects, steps, tasks, and users. Data will be reset when the application restarts.
