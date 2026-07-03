@@ -208,10 +208,6 @@ const WorklistPage: React.FC = () => {
     setPage(1);
   };
 
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage);
-  };
-
   const getStatusClass = (status: TaskStatus): string => {
     switch (status) {
       case 'Review': return 'review';
@@ -222,38 +218,13 @@ const WorklistPage: React.FC = () => {
     }
   };
 
-  const renderFlatTableHeader = () => (
-    <div className="flat-table-header">
-      <div className="flat-col client-col">
-        <span className="flat-header-text">Client</span>
-        <img src={`${BASE}/icons/svg-61.svg`} alt="sort" className="sort-icon" />
-      </div>
-      <div className="flat-col project-col">
-        <span className="flat-header-text">Project</span>
-        <img src={`${BASE}/icons/svg-61.svg`} alt="sort" className="sort-icon" />
-      </div>
-      <div className="flat-col step-col">
-        <span className="flat-header-text">Step</span>
-        <img src={`${BASE}/icons/svg-61.svg`} alt="sort" className="sort-icon" />
-      </div>
-      <div className="flat-col task-col">
-        <span className="flat-header-text">Task</span>
-        <img src={`${BASE}/icons/svg-61.svg`} alt="sort" className="sort-icon" />
-      </div>
-      <div className="flat-col status-col">
-        <span className="flat-header-text">Status</span>
-      </div>
-      <div className="flat-col actions-col" />
-    </div>
-  );
-
-  const renderFlatRow = (task: WorklistTask, client: WorklistClient, project: WorklistProject) => (
+  const renderFlatTableRow = (task: { client_name: string; project_name: string; step_name: string; phase_name: string | null; status: TaskStatus; id: string }) => (
     <div key={task.id} className="flat-table-row">
       <div className="flat-col client-col">
-        <span className="flat-client-name">{client.name}</span>
+        <span className="flat-client-name">{task.client_name}</span>
       </div>
       <div className="flat-col project-col">
-        <span className="flat-project-name">{project.name}</span>
+        <span className="flat-project-name">{task.project_name}</span>
       </div>
       <div className="flat-col step-col">
         <span className="flat-step-name">{task.phase_name ? `${task.phase_name} / ${task.step_name}` : task.step_name}</span>
@@ -267,7 +238,7 @@ const WorklistPage: React.FC = () => {
       <div className="flat-col status-col">
         {task.status === 'Completed' ? (
           <span className="completed-badge-flat">
-            <span>Completed</span>
+            Completed
             <img src={`${BASE}/icons/svg-66.svg`} alt="check" className="completed-check-icon" />
           </span>
         ) : (
@@ -283,24 +254,6 @@ const WorklistPage: React.FC = () => {
       <div className="flat-col actions-col" />
     </div>
   );
-
-  const renderFlatView = () => {
-    if (!worklist) return null;
-    const rows: React.ReactNode[] = [];
-    worklist.items.forEach(client => {
-      client.projects.forEach(project => {
-        project.tasks.forEach(task => {
-          rows.push(renderFlatRow(task, client, project));
-        });
-      });
-    });
-    return (
-      <>
-        {renderFlatTableHeader()}
-        {rows}
-      </>
-    );
-  };
 
   const renderTaskRow = (task: WorklistTask) => (
     <div key={task.id} className="task-row">
@@ -337,6 +290,7 @@ const WorklistPage: React.FC = () => {
           src={`${BASE}/icons/svg-4.svg`}
           alt="expand"
           className={`project-expand-icon ${expandedProjects[project.id] ? 'expanded' : ''}`}
+          style={{ width: 14, height: 14 }}
         />
         <span className="project-name">{project.name}</span>
         <span className="project-meta">{project.step_count} steps · {project.task_count} tasks</span>
@@ -362,6 +316,7 @@ const WorklistPage: React.FC = () => {
           src={`${BASE}/icons/svg-3.svg`}
           alt="expand"
           className={`client-expand-icon ${expandedClients[client.id] ? 'expanded' : ''}`}
+          style={{ width: 16, height: 16 }}
         />
         <span className="client-name">{client.name}</span>
         <span className="client-meta">{client.project_count} projects · {client.task_count} tasks</span>
@@ -378,7 +333,21 @@ const WorklistPage: React.FC = () => {
     </div>
   );
 
-  const totalPages = worklist?.pagination.total_pages || 1;
+  const flatTasks = worklist?.items.flatMap(client =>
+    client.projects.flatMap(project =>
+      project.tasks.map(task => ({
+        ...task,
+        client_name: client.name,
+        project_name: project.name,
+      }))
+    )
+  ) || [];
+
+  const pagination = worklist?.pagination;
+  const totalItems = pagination?.total_items || 0;
+  const totalPages = pagination?.total_pages || 1;
+  const startItem = (page - 1) * pageSize + 1;
+  const endItem = Math.min(page * pageSize, totalItems);
 
   return (
     <div className="page-container">
@@ -388,7 +357,7 @@ const WorklistPage: React.FC = () => {
       </div>
       <div className="toolbar">
         <div className="search-container">
-          <img src={`${BASE}/icons/svg-58.svg`} alt="search" className="search-icon" />
+          <img src={`${BASE}/icons/svg-58.svg`} alt="search" className="search-icon" style={{ width: 16, height: 16 }} />
           <input
             type="text"
             className="search-input"
@@ -398,25 +367,55 @@ const WorklistPage: React.FC = () => {
           />
         </div>
         <button className={`filter-btn ${isFilterOpen ? 'filter-btn-active' : ''}`} onClick={openFilterPanel}>
-          <img src={`${BASE}/icons/svg-59.svg`} alt="filter" style={{ width: 18, height: 18 }} />
+          <img src={`${BASE}/icons/svg-1.svg`} alt="filter" style={{ width: 18, height: 18 }} />
         </button>
         <div className="view-toggle">
           <button className={`view-btn ${view === 'hierarchical' ? 'active' : ''}`} onClick={() => handleViewChange('hierarchical')}>
-            <img src={`${BASE}/icons/svg-59.svg`} alt="list" />
+            <img src={`${BASE}/icons/svg-59.svg`} alt="list" style={{ width: 16, height: 16 }} />
           </button>
           <div className="view-divider" />
           <button className={`view-btn ${view === 'flat' ? 'active' : ''}`} onClick={() => handleViewChange('flat')}>
-            <img src={`${BASE}/icons/svg-60.svg`} alt="table" />
+            <img src={`${BASE}/icons/svg-60.svg`} alt="grid" style={{ width: 16, height: 16 }} />
           </button>
         </div>
       </div>
       <div className="worklist-container" style={{ position: 'relative' }}>
         {loading && renderSkeleton()}
         {error && <div className="empty-state" style={{ color: 'var(--color-input-required)' }}>{error}</div>}
-        {!loading && !error && worklist && worklist.items.length === 0 && (
+        {!loading && !error && worklist && view === 'flat' && (
+          <>
+            <div className="flat-table-header">
+              <div className="flat-col client-col">
+                <span className="flat-header-text">Client</span>
+                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" className="sort-icon" />
+              </div>
+              <div className="flat-col project-col">
+                <span className="flat-header-text">Project</span>
+                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" className="sort-icon" />
+              </div>
+              <div className="flat-col step-col">
+                <span className="flat-header-text">Step</span>
+                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" className="sort-icon" />
+              </div>
+              <div className="flat-col task-col">
+                <span className="flat-header-text">Task</span>
+                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" className="sort-icon" />
+              </div>
+              <div className="flat-col status-col">
+                <span className="flat-header-text">Status</span>
+              </div>
+              <div className="flat-col actions-col" />
+            </div>
+            {flatTasks.length === 0 ? (
+              <div className="empty-state">No tasks found.</div>
+            ) : (
+              flatTasks.map(renderFlatTableRow)
+            )}
+          </>
+        )}
+        {!loading && !error && worklist && view === 'hierarchical' && worklist.items.length === 0 && (
           <div className="empty-state">No tasks found.</div>
         )}
-        {!loading && !error && worklist && view === 'flat' && renderFlatView()}
         {!loading && !error && worklist && view === 'hierarchical' && worklist.items.map(renderClient)}
         {isFilterOpen && (
           <div className="filter-panel-dropdown">
@@ -504,58 +503,41 @@ const WorklistPage: React.FC = () => {
           </div>
         )}
       </div>
-      {worklist && (
-        <div className="pagination-footer">
-          <div className="pagination-info">
-            <span className="pagination-text">
-              Showing 1–{Math.min(pageSize, worklist.pagination.total_items)} of {worklist.pagination.total_items} results
-            </span>
-            <div className="page-size-select">
-              <span className="pagination-text">Results per page</span>
-              <div className="page-size-dropdown">
-                <span className="page-size-value">{pageSize}</span>
-                <img src={`${BASE}/icons/image.svg`} alt="dropdown" className="page-size-icon" />
-                <select className="page-size-native" value={pageSize} onChange={handlePageSizeChange}>
-                  <option value={5}>5</option>
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
-                </select>
-              </div>
+      <div className="pagination-footer">
+        <div className="pagination-info">
+          <span className="pagination-text">Showing {startItem}–{endItem} of {totalItems} results</span>
+          <div className="page-size-select">
+            <span className="pagination-text">Results per page</span>
+            <div className="page-size-dropdown">
+              <span className="page-size-value">{pageSize}</span>
+              <img src={`${BASE}/icons/image.svg`} alt="dropdown" className="page-size-icon" style={{ width: 12, height: 12 }} />
+              <select className="page-size-native" value={pageSize} onChange={handlePageSizeChange}>
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
             </div>
           </div>
-          <div className="pagination-controls">
-            <button
-              className="pagination-btn pagination-btn-prev"
-              onClick={() => handlePageChange(page - 1)}
-              disabled={page === 1}
-            >
-              <img src={`${BASE}/icons/svg-77.svg`} alt="prev" className="pagination-arrow" />
-            </button>
-            <button
-              className={`pagination-btn pagination-btn-num ${page === 1 ? 'active' : ''}`}
-              onClick={() => handlePageChange(1)}
-            >
-              1
-            </button>
-            {totalPages > 1 && (
-              <button
-                className={`pagination-btn pagination-btn-num ${page === 2 ? 'active' : ''}`}
-                onClick={() => handlePageChange(2)}
-              >
-                2
-              </button>
-            )}
-            <button
-              className="pagination-btn pagination-btn-next"
-              onClick={() => handlePageChange(page + 1)}
-              disabled={page >= totalPages}
-            >
-              <img src={`${BASE}/icons/svg-78.svg`} alt="next" className="pagination-arrow" />
-            </button>
-          </div>
         </div>
-      )}
+        <div className="pagination-controls">
+          <button className="pagination-btn" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
+            <img src={`${BASE}/icons/svg-77.svg`} alt="prev" className="pagination-arrow" />
+          </button>
+          {Array.from({ length: Math.min(totalPages, 2) }, (_, i) => i + 1).map(num => (
+            <button
+              key={num}
+              className={`pagination-btn pagination-btn-num ${page === num ? 'active' : ''}`}
+              onClick={() => setPage(num)}
+            >
+              {num}
+            </button>
+          ))}
+          <button className="pagination-btn" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
+            <img src={`${BASE}/icons/svg-78.svg`} alt="next" className="pagination-arrow" />
+          </button>
+        </div>
+      </div>
       {isFilterOpen && <div className="filter-backdrop" onClick={closeFilterPanel} />}
       {toast && <div className="toast">{toast}</div>}
     </div>
