@@ -1,0 +1,125 @@
+from datetime import datetime, date
+from typing import Optional, List, Any
+from pydantic import BaseModel, Field, ConfigDict
+from typing import Literal
+
+
+# Error Response
+class ErrorResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    status_code: int
+    error_type: str
+    message: str
+    details: Optional[dict[str, Any]] = None
+
+
+# Project Schemas
+class ProjectBase(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    name: str = Field(..., min_length=1, max_length=255)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    status: Literal["active", "on_hold", "completed", "archived"] = "active"
+
+
+class ProjectCreate(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    name: str = Field(..., min_length=1, max_length=255)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    status: Literal["active", "on_hold", "completed", "archived"] = "active"
+
+
+class ProjectUpdate(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    name: Optional[str] = Field(default=None, min_length=1, max_length=255)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    status: Optional[Literal["active", "on_hold", "completed", "archived"]] = None
+
+
+class ProjectResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    description: Optional[str] = None
+    status: Literal["active", "on_hold", "completed", "archived"]
+    task_count: int = 0
+    created_at: datetime
+    updated_at: datetime
+
+
+class ProjectListResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    items: List[ProjectResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+# Task Schemas
+class TaskBase(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    title: str = Field(..., min_length=1, max_length=255)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    status: Literal["todo", "in_progress", "done"] = "todo"
+    priority: Literal["low", "medium", "high"] = "medium"
+    due_date: Optional[date] = None
+
+
+class TaskCreate(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    title: str = Field(..., min_length=1, max_length=255)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    status: Literal["todo", "in_progress", "done"] = "todo"
+    priority: Literal["low", "medium", "high"] = "medium"
+    due_date: Optional[date] = None
+
+
+class TaskUpdate(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    title: Optional[str] = Field(default=None, min_length=1, max_length=255)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    status: Optional[Literal["todo", "in_progress", "done"]] = None
+    priority: Optional[Literal["low", "medium", "high"]] = None
+    due_date: Optional[date] = None
+
+
+class TaskResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    project_id: str
+    title: str
+    description: Optional[str] = None
+    status: Literal["todo", "in_progress", "done"]
+    priority: Literal["low", "medium", "high"]
+    due_date: Optional[date] = None
+    is_overdue: bool = False
+    created_at: datetime
+    updated_at: datetime
+
+
+class TaskWithProjectResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    project_id: str
+    project_name: str
+    title: str
+    description: Optional[str] = None
+    status: Literal["todo", "in_progress", "done"]
+    priority: Literal["low", "medium", "high"]
+    due_date: Optional[date] = None
+    is_overdue: bool = False
+    created_at: datetime
+    updated_at: datetime
+
+
+# Dashboard Schemas
+class DashboardStatsResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    total_projects: int
+    active_projects: int
+    completed_projects: int
+    total_tasks: int
+    tasks_todo: int
+    tasks_in_progress: int
+    tasks_done: int
+    overdue_tasks: int
