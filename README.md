@@ -1,28 +1,97 @@
-# 312826_riai-assets
+# Product Sync API
 
-This repository is part of the ReInvention.AI platform.
+Product management system with Shopify integration built with FastAPI.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Product Management**: Create, read, update, and delete products with full catalog support
+- **Category Management**: Hierarchical category system with parent-child relationships
+- **Inventory Tracking**: Multi-warehouse inventory management with low-stock alerts
+- **Warehouse Management**: Manage multiple warehouse locations
+- **Shopify Integration**: Sync status tracking and manual sync triggers
+- **Search & Filtering**: Advanced product search with category, status, and text filters
+- **Pagination**: Efficient pagination for large datasets
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run the container
+docker build -t product-sync-api .
+docker run -p 8000:8000 product-sync-api
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the server
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+Once running, visit:
+- **Interactive API docs**: `http://localhost:8000/docs`
+- **ReDoc documentation**: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Products
+- `GET /api/v1/products` - List products with filtering and pagination
+- `POST /api/v1/products` - Create a new product
+- `GET /api/v1/products/{id}` - Get product by ID
+- `PUT /api/v1/products/{id}` - Update product
+- `DELETE /api/v1/products/{id}` - Delete product
+
+### Categories
+- `GET /api/v1/categories` - List all categories
+- `POST /api/v1/categories` - Create a new category
+- `PUT /api/v1/categories/{id}` - Update category
+- `DELETE /api/v1/categories/{id}` - Delete category
+
+### Inventory
+- `GET /api/v1/inventory` - List inventory records with filtering
+- `PUT /api/v1/inventory/{id}` - Update inventory quantity
+
+### Warehouses
+- `GET /api/v1/warehouses` - List all warehouses
+- `POST /api/v1/warehouses` - Create a new warehouse
+- `PUT /api/v1/warehouses/{id}` - Update warehouse
+- `DELETE /api/v1/warehouses/{id}` - Delete warehouse
+
+### Sync
+- `GET /api/v1/sync/status` - Get Shopify sync status
+- `POST /api/v1/sync/trigger` - Manually trigger sync
+
+## Data Storage
+
+This application uses an in-memory data store for simplicity. Data includes:
+
+- **Sample Products**: MacBook Pro, Cotton T-Shirt, Python Programming Guide
+- **Sample Categories**: Electronics, Clothing, Books  
+- **Sample Warehouses**: Main Warehouse (Los Angeles), East Coast Warehouse (New York)
+- **Inventory Records**: Quantity tracking across all warehouse-product combinations
+
+## Configuration
+
+Copy `.env.example` to `.env` and customize:
+
+```env
+APP_BASE_PATH=          # Optional base path for API routes
+DEBUG=false            # Enable debug mode
+```
+
+## Architecture
+
+- **FastAPI**: Modern Python web framework with automatic OpenAPI docs
+- **Pydantic**: Data validation and serialization
+- **In-Memory Storage**: Dict-based storage for development and testing
+- **Docker Ready**: Production-ready containerization
+
+The application follows clean architecture principles with separate layers for routes, services, and data access.
