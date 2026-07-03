@@ -4,19 +4,11 @@ import type {
   WorklistResponse,
   WorklistParams,
   FilterOptionsResponse,
+  WorklistClient,
+  WorklistProject,
   WorklistTask,
   TaskStatus
 } from '../types';
-
-interface FlatTask {
-  id: string;
-  client_name: string;
-  project_name: string;
-  step_name: string;
-  task_name: string;
-  status: TaskStatus;
-  can_mark_completed: boolean;
-}
 
 const WorklistPage: React.FC = () => {
   const [data, setData] = useState<WorklistResponse | null>(null);
@@ -96,6 +88,12 @@ const WorklistPage: React.FC = () => {
 
   const handlePageSizeChange = (newSize: number) => {
     setFilters((prev) => ({ ...prev, page_size: newSize, page: 1 }));
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    setFilters((prev) => ({ ...prev, page }));
   };
 
   const togglePendingFilter = (type: 'client_id' | 'project_id' | 'step_id' | 'status', value: string) => {
@@ -129,9 +127,10 @@ const WorklistPage: React.FC = () => {
     if (pendingFilters.status.length) newFilters.status = pendingFilters.status.join(',');
     setFilters(newFilters);
     setIsFilterOpen(false);
+    setCurrentPage(1);
   };
 
-  const getStatusClass = (status: TaskStatus): string => {
+  const getStatusIndicatorClass = (status: TaskStatus): string => {
     switch (status) {
       case 'Review': return 'review';
       case 'Completed': return 'completed';
@@ -147,66 +146,25 @@ const WorklistPage: React.FC = () => {
     pendingFilters.step_id.length +
     pendingFilters.status.length;
 
-  const getFlatTasks = (): FlatTask[] => {
+  const getAllTasks = (): Array<{
+    client: WorklistClient;
+    project: WorklistProject;
+    task: WorklistTask;
+  }> => {
     if (!data) return [];
-    const tasks: FlatTask[] = [];
-    data.clients.forEach((client) => {
-      client.projects.forEach((project) => {
-        project.tasks.forEach((task) => {
-          tasks.push({
-            id: task.id,
-            client_name: client.name,
-            project_name: project.name,
-            step_name: task.step_name,
-            task_name: task.name,
-            status: task.status,
-            can_mark_completed: task.can_mark_completed
-          });
+    const tasks: Array<{ client: WorklistClient; project: WorklistProject; task: WorklistTask }> = [];
+    data.clients.forEach(client => {
+      client.projects.forEach(project => {
+        project.tasks.forEach(task => {
+          tasks.push({ client, project, task });
         });
       });
     });
     return tasks;
   };
 
-  const flatTasks = getFlatTasks();
-  const totalPages = data ? data.pagination.total_pages : 1;
-
-  const renderFlatTableRow = (task: FlatTask) => (
-    <div key={task.id} className="flat-table-row">
-      <div className="flat-table-cell client">
-        <span className="flat-cell-text-bold">{task.client_name}</span>
-      </div>
-      <div className="flat-table-cell project">
-        <span className="flat-cell-text">{task.project_name}</span>
-      </div>
-      <div className="flat-table-cell step">
-        <span className="flat-cell-text">{task.step_name}</span>
-      </div>
-      <div className="flat-table-cell task">
-        <span className="flat-cell-text">{task.task_name}</span>
-      </div>
-      <div className="flat-table-cell status">
-        {task.status === 'Completed' ? (
-          <span className="status-badge completed">
-            <span className="status-badge-text">Completed</span>
-          </span>
-        ) : (
-          <button
-            className="btn-mark-completed"
-            onClick={() => handleMarkCompleted(task.id)}
-            disabled={!task.can_mark_completed || updatingTaskId === task.id}
-          >
-            {updatingTaskId === task.id ? 'Updating...' : 'Mark as Completed'}
-          </button>
-        )}
-      </div>
-      <div className="flat-table-cell action">
-        <button className="action-btn-gradient" style={{ opacity: 0 }}>
-          <img src={`${BASE}/icons/svg-82.svg`} alt="" style={{ width: 16, height: 16 }} />
-        </button>
-      </div>
-    </div>
-  );
+  const flatTasks = getAllTasks();
+  const totalPages = data?.pagination.total_pages || 1;
 
   return (
     <>
@@ -219,8 +177,8 @@ const WorklistPage: React.FC = () => {
         <div className="search-filter-bar">
           <div className="search-input-wrapper">
             <svg className="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <circle cx="7" cy="7" r="5" stroke="#75787A" strokeWidth="1.5" />
-              <path d="M11 11L14 14" stroke="#75787A" strokeWidth="1.5" strokeLinecap="round" />
+              <circle cx="7" cy="7" r="5" stroke="#75787A" strokeWidth="1.5"/>
+              <path d="M11 11L14 14" stroke="#75787A" strokeWidth="1.5" strokeLinecap="round"/>
             </svg>
             <input
               type="text"
@@ -234,7 +192,9 @@ const WorklistPage: React.FC = () => {
             className={`filter-btn ${isFilterOpen ? 'active' : ''}`}
             onClick={() => setIsFilterOpen(!isFilterOpen)}
           >
-            <img src={`${BASE}/icons/svg-82.svg`} alt="Filter" className="filter-btn-icon" />
+            <svg className="filter-btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M2 4H16M4 9H14M6 14H12" stroke="#75787A" strokeWidth="1.5" strokeLinecap="round"/>
+            </svg>
           </button>
           <div className="view-toggle">
             <button
@@ -242,7 +202,7 @@ const WorklistPage: React.FC = () => {
               onClick={() => setViewMode('hierarchy')}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M2 4H14M2 8H14M2 12H14" stroke={viewMode === 'hierarchy' ? '#1B203C' : '#75787A'} strokeWidth="1.5" />
+                <path d="M2 4H14M2 8H14M2 12H14" stroke={viewMode === 'hierarchy' ? '#1B203C' : '#75787A'} strokeWidth="1.5" strokeLinecap="round"/>
               </svg>
             </button>
             <div className="view-toggle-divider" />
@@ -251,61 +211,99 @@ const WorklistPage: React.FC = () => {
               onClick={() => setViewMode('flat')}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <rect x="1" y="1" width="4" height="4" rx="1" stroke={viewMode === 'flat' ? '#1B203C' : '#75787A'} strokeWidth="1.5" />
-                <rect x="1" y="11" width="4" height="4" rx="1" stroke={viewMode === 'flat' ? '#1B203C' : '#75787A'} strokeWidth="1.5" />
-                <rect x="11" y="1" width="4" height="4" rx="1" stroke={viewMode === 'flat' ? '#1B203C' : '#75787A'} strokeWidth="1.5" />
-                <path d="M3 8H8M8 5V8M8 8V11" stroke={viewMode === 'flat' ? '#1B203C' : '#75787A'} strokeWidth="1.5" />
+                <rect x="1" y="1" width="4" height="4" stroke={viewMode === 'flat' ? '#1B203C' : '#75787A'} strokeWidth="1.5"/>
+                <rect x="1" y="11" width="4" height="4" stroke={viewMode === 'flat' ? '#1B203C' : '#75787A'} strokeWidth="1.5"/>
+                <rect x="11" y="1" width="4" height="4" stroke={viewMode === 'flat' ? '#1B203C' : '#75787A'} strokeWidth="1.5"/>
+                <path d="M3 8H8M8 5V8M8 8V11" stroke={viewMode === 'flat' ? '#1B203C' : '#75787A'} strokeWidth="1.5" strokeLinecap="round"/>
               </svg>
             </button>
           </div>
         </div>
 
-        <div className="worklist-container flat-view">
-          <div className="flat-table-header">
-            <div className="flat-header-cell client">
-              <span className="header-text">Client</span>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M3 5L6 2L9 5" stroke="#75787A" strokeWidth="1.5" />
-                <path d="M6 2V10" stroke="#75787A" strokeWidth="1.5" />
-              </svg>
-            </div>
-            <div className="flat-header-cell project">
-              <span className="header-text">Project</span>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M3 5L6 2L9 5" stroke="#75787A" strokeWidth="1.5" />
-                <path d="M6 2V10" stroke="#75787A" strokeWidth="1.5" />
-              </svg>
-            </div>
-            <div className="flat-header-cell step">
-              <span className="header-text">Step</span>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M3 5L6 2L9 5" stroke="#75787A" strokeWidth="1.5" />
-                <path d="M6 2V10" stroke="#75787A" strokeWidth="1.5" />
-              </svg>
-            </div>
-            <div className="flat-header-cell task">
-              <span className="header-text">Task</span>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M3 5L6 2L9 5" stroke="#75787A" strokeWidth="1.5" />
-                <path d="M6 2V10" stroke="#75787A" strokeWidth="1.5" />
-              </svg>
-            </div>
-            <div className="flat-header-cell status">
-              <span className="header-text">Status</span>
-            </div>
-            <div className="flat-header-cell action" />
-          </div>
-
+        <div className="worklist-container worklist-flat-table">
           {loading && (
             <div className="loading-spinner">
               <div className="spinner" />
             </div>
           )}
           {error && <div className="error-message">{error}</div>}
-          {!loading && !error && flatTasks.length === 0 && (
+          {!loading && !error && data && flatTasks.length === 0 && (
             <div className="empty-state">No tasks found.</div>
           )}
-          {!loading && !error && flatTasks.map(renderFlatTableRow)}
+          {!loading && !error && data && flatTasks.length > 0 && (
+            <>
+              <div className="flat-table-header">
+                <div className="flat-table-col client">
+                  <span>Client</span>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M3 2V10M3 2L1 4M3 2L5 4M9 10V2M9 10L7 8M9 10L11 8" stroke="#75787A" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <div className="flat-table-col project">
+                  <span>Project</span>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M3 2V10M3 2L1 4M3 2L5 4M9 10V2M9 10L7 8M9 10L11 8" stroke="#75787A" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <div className="flat-table-col step">
+                  <span>Step</span>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M3 2V10M3 2L1 4M3 2L5 4M9 10V2M9 10L7 8M9 10L11 8" stroke="#75787A" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <div className="flat-table-col task">
+                  <span>Task</span>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M3 2V10M3 2L1 4M3 2L5 4M9 10V2M9 10L7 8M9 10L11 8" stroke="#75787A" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <div className="flat-table-col status-col">Status</div>
+                <div className="flat-table-col actions"></div>
+              </div>
+              {flatTasks.map(({ client, project, task }) => (
+                <div key={task.id} className="flat-table-row">
+                  <div className="flat-table-col client">
+                    <span className="client-name-cell">{client.name}</span>
+                  </div>
+                  <div className="flat-table-col project">
+                    <span className="project-name-cell">{project.name}</span>
+                  </div>
+                  <div className="flat-table-col step">
+                    <span className="step-name-cell">{task.step_name}</span>
+                  </div>
+                  <div className="flat-table-col task">
+                    <span className={`status-indicator ${getStatusIndicatorClass(task.status)}`} />
+                    <span className="status-text">{task.status}</span>
+                  </div>
+                  <div className="flat-table-col status-col">
+                    {task.status === 'Completed' ? (
+                      <span className="btn-completed-flat">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                          <path d="M2 7L5 10L10 3" stroke="#59C0B7" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                        Completed
+                      </span>
+                    ) : (
+                      <button
+                        className="btn-mark-completed"
+                        onClick={() => handleMarkCompleted(task.id)}
+                        disabled={!task.can_mark_completed || updatingTaskId === task.id}
+                      >
+                        {updatingTaskId === task.id ? 'Updating...' : 'Mark as Completed'}
+                      </button>
+                    )}
+                  </div>
+                  <div className="flat-table-col actions">
+                    <button className="action-btn-gradient" style={{ opacity: 0 }}>
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M3 8H13M8 3V13" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
         </div>
 
         {data && (
@@ -331,22 +329,23 @@ const WorklistPage: React.FC = () => {
               <button
                 className="pagination-nav-btn"
                 disabled={currentPage === 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                onClick={() => handlePageChange(currentPage - 1)}
+                style={{ opacity: currentPage === 1 ? 0.4 : 1 }}
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M10 4L6 8L10 12" stroke="#75787A" strokeWidth="1.5" />
+                  <path d="M10 4L6 8L10 12" stroke="#75787A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </button>
               <button
                 className={`pagination-page-btn ${currentPage === 1 ? 'active' : ''}`}
-                onClick={() => setCurrentPage(1)}
+                onClick={() => handlePageChange(1)}
               >
                 1
               </button>
               {totalPages > 1 && (
                 <button
                   className={`pagination-page-btn ${currentPage === 2 ? 'active' : ''}`}
-                  onClick={() => setCurrentPage(2)}
+                  onClick={() => handlePageChange(2)}
                 >
                   2
                 </button>
@@ -354,10 +353,10 @@ const WorklistPage: React.FC = () => {
               <button
                 className="pagination-nav-btn"
                 disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => handlePageChange(currentPage + 1)}
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M6 4L10 8L6 12" stroke="#75787A" strokeWidth="1.5" />
+                  <path d="M6 4L10 8L6 12" stroke="#75787A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </button>
             </div>
@@ -423,6 +422,29 @@ const WorklistPage: React.FC = () => {
             </div>
             <div className="filter-column">
               <span className="filter-column-title">TASK</span>
+              <label className="filter-option">
+                <input
+                  type="checkbox"
+                  className="filter-checkbox"
+                  checked={pendingFilters.step_id.length === 0}
+                  onChange={() => toggleAllFilter('step_id')}
+                />
+                <span className="filter-option-label">All</span>
+              </label>
+              {filterOptions?.steps.map((step) => (
+                <label key={step.id} className="filter-option">
+                  <input
+                    type="checkbox"
+                    className="filter-checkbox"
+                    checked={pendingFilters.step_id.includes(step.id)}
+                    onChange={() => togglePendingFilter('step_id', step.id)}
+                  />
+                  <span className="filter-option-label">{step.name}</span>
+                </label>
+              ))}
+            </div>
+            <div className="filter-column">
+              <span className="filter-column-title">STATUS</span>
               <label className="filter-option">
                 <input
                   type="checkbox"
