@@ -1,0 +1,1 @@
+"""Hospital Management System - HIPAA-compliant clinical workflows."""
