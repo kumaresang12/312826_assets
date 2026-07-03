@@ -1,28 +1,111 @@
-# 312826_riai-assets
+# CIT Tech Employee Onboarding API
 
-This repository is part of the ReInvention.AI platform.
+API for managing structured 60-day employee onboarding workflows and tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Employee Management**: Create and manage employee records with role-based assignments
+- **Training Modules**: Manage role-specific training content and tracking  
+- **Onboarding Progress**: Track milestone progress at 30, 60, and 90-day intervals
+- **Manager/Buddy System**: Assign managers and buddies to support new employees
+- **Progress Analytics**: Track completion rates, engagement scores, and feedback
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker (Recommended)
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run
+docker build -t employee-onboarding-api .
+docker run -p 8000:8000 employee-onboarding-api
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+- **Swagger UI**: `http://localhost:8000/docs`
+- **ReDoc**: `http://localhost:8000/redoc`
+- **OpenAPI JSON**: `http://localhost:8000/openapi.json`
+
+## API Endpoints
+
+### Employees
+- `GET /api/v1/employees` - List employees with filtering by role and status
+- `POST /api/v1/employees` - Create new employee
+- `GET /api/v1/employees/{id}` - Get employee details
+- `PUT /api/v1/employees/{id}` - Update employee
+- `DELETE /api/v1/employees/{id}` - Delete employee (soft delete)
+
+### Training Modules  
+- `GET /api/v1/training-modules` - List training modules with filtering
+- `POST /api/v1/training-modules` - Create new training module
+- `GET /api/v1/training-modules/{id}` - Get module details
+- `PUT /api/v1/training-modules/{id}` - Update module
+- `DELETE /api/v1/training-modules/{id}` - Delete module
+
+### Onboarding Progress
+- `GET /api/v1/onboarding-progress` - List progress records with filtering
+- `POST /api/v1/onboarding-progress` - Create progress record
+- `GET /api/v1/onboarding-progress/{id}` - Get progress details  
+- `PUT /api/v1/onboarding-progress/{id}` - Update progress
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+## Sample Data
+
+The application starts with sample data including:
+- 4 employees across different roles (technical, operational, support)
+- 4 training modules with role-specific content
+- 2 onboarding progress records showing milestone tracking
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for URL prefix (default: empty)
+
+## Data Models
+
+### Employee
+- Personal information (name, email)
+- Role assignment (technical, operational, support)  
+- Manager and buddy relationships
+- Start date and computed days since start
+- Status tracking (active, completed, inactive)
+
+### Training Module
+- Role-specific training content
+- Duration and content URL
+- Status management (active, draft, archived)
+- Completion tracking
+
+### Onboarding Progress
+- Milestone-based tracking (30, 60, 90 days)
+- Quantitative metrics (completion rate, engagement score)
+- Qualitative feedback from managers and buddies
+- Notes and observations
+
+## Business Rules
+
+- Employees cannot be their own manager or buddy
+- Each employee can have only one progress record per milestone day
+- Training modules must be 15-60 minutes duration
+- Manager and buddy references must exist in the employee database
+- Email addresses must be unique across all employees
+
+## Technology Stack
+
+- **FastAPI** - Modern Python web framework
+- **Pydantic** - Data validation and serialization
+- **Uvicorn** - ASGI server
+- **In-memory storage** - No external database required
