@@ -8,6 +8,12 @@ export const TASK_TYPE_OPTIONS = ['Review', 'Approval', 'Input Required'] as con
 export type TaskType = typeof TASK_TYPE_OPTIONS[number];
 export const STATUS_OPTIONS = ['Pending', 'Completed'] as const;
 export type Status = typeof STATUS_OPTIONS[number];
+export const ROLE_OPTIONS = ['Solution Architect', 'Project Manager', 'Consultant', 'Developer', 'Analyst'] as const;
+export type Role = typeof ROLE_OPTIONS[number];
+export const ACTIVITY_TYPE_OPTIONS = ['task_completed', 'task_assigned', 'project_created', 'project_updated', 'comment_added'] as const;
+export type ActivityType = typeof ACTIVITY_TYPE_OPTIONS[number];
+export const ENTITY_TYPE_OPTIONS = ['task', 'project', 'client'] as const;
+export type EntityType = typeof ENTITY_TYPE_OPTIONS[number];
 export interface WorklistTask {
   task_id: string;
   task_name: string;
@@ -90,4 +96,38 @@ export interface WorklistGroupedParams {
   task_type?: TaskType;
   page?: number;
   page_size?: number;
+}
+export interface UserResponse {
+  id: string;
+  user_name: string;
+  email?: string;
+  role: Role;
+  title: string;
+  avatar_url: string | null;
+  created_at: string;
+}
+export interface DashboardStatsResponse {
+  total_tasks: number;
+  pending_tasks: number;
+  completed_tasks: number;
+  total_projects: number;
+  active_projects: number;
+  total_clients: number;
+  tasks_by_type?: {
+    review?: number;
+    approval?: number;
+    input_required?: number;
+  };
+}
+export interface ActivityItem {
+  id: string;
+  activity_type: ActivityType;
+  description: string;
+  entity_type?: EntityType;
+  entity_id?: string;
+  entity_name?: string;
+  timestamp: string;
+}
+export interface RecentActivityResponse {
+  items: ActivityItem[];
 }

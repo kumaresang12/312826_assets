@@ -1,8 +1,25 @@
-import type { WorklistTaskListResponse, WorklistFiltersResponse, TaskResponse, HealthResponse, WorklistTaskListParams, WorklistGroupedResponse, WorklistGroupedParams } from './types';
+import type { WorklistTaskListResponse, WorklistFiltersResponse, TaskResponse, HealthResponse, WorklistTaskListParams, WorklistGroupedResponse, WorklistGroupedParams, UserResponse, DashboardStatsResponse, RecentActivityResponse } from './types';
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 const API_BASE = `${BASE}/api/v1`;
 export async function health_check(): Promise<HealthResponse> {
   const res = await fetch(`${API_BASE}/health`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+export async function get_dashboard_stats(): Promise<DashboardStatsResponse> {
+  const res = await fetch(`${API_BASE}/dashboard/stats`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+export async function get_recent_activity(limit?: number): Promise<RecentActivityResponse> {
+  const q = new URLSearchParams();
+  if (limit !== undefined) q.set('limit', String(limit));
+  const res = await fetch(`${API_BASE}/dashboard/recent-activity?${q}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+export async function get_current_user(): Promise<UserResponse> {
+  const res = await fetch(`${API_BASE}/users/me`);
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
