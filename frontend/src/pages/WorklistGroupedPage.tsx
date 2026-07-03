@@ -227,7 +227,7 @@ export default function WorklistGroupedPage() {
               onChange={(e) => handleSearchChange(e.target.value)}
             />
           </div>
-          <button className="filter-btn" onClick={openFilterPanel} style={{ borderColor: 'var(--color-secondary)' }}>
+          <button className="filter-btn" onClick={openFilterPanel}>
             <img src={`${BASE}/icons/svg-49.svg`} alt="Filter" style={{ width: 18, height: 18 }} />
           </button>
           <div className="view-toggle">
@@ -273,15 +273,17 @@ export default function WorklistGroupedPage() {
               <span className="grouped-pagination-text">{totalTasks} tasks across {totalClients} clients</span>
               <div className="grouped-pagination-per-page">
                 <span className="grouped-pagination-text">Clients per page</span>
-                <select
-                  className="pagination-select"
-                  value={pagination.page_size}
-                  onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                >
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                  <option value={50}>50</option>
-                </select>
+                <div className="pagination-select-wrapper">
+                  <select
+                    className="pagination-select"
+                    value={pagination.page_size}
+                    onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                  >
+                    <option value={10}>10</option>
+                    <option value={20}>20</option>
+                    <option value={50}>50</option>
+                  </select>
+                </div>
               </div>
             </div>
           </>

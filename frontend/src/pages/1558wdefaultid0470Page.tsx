@@ -221,16 +221,16 @@ export default function WorklistPage() {
               onChange={(e) => handleSearchChange(e.target.value)}
             />
           </div>
-          <button className="filter-btn" onClick={openFilterPanel} style={{ borderColor: 'var(--color-secondary)' }}>
+          <button className="filter-btn" onClick={openFilterPanel}>
             <img src={`${BASE}/icons/svg-49.svg`} alt="Filter" style={{ width: 18, height: 18 }} />
           </button>
           <div className="view-toggle">
             <button className="view-toggle-btn active">
-              <img src={`${BASE}/icons/svg-97.svg`} alt="Table view" />
+              <img src={`${BASE}/icons/svg-49.svg`} alt="Table view" />
             </button>
             <div className="view-toggle-divider" />
             <button className="view-toggle-btn" onClick={navigateToGroupedView}>
-              <img src={`${BASE}/icons/svg-98.svg`} alt="Grouped view" />
+              <img src={`${BASE}/icons/svg-50.svg`} alt="Grouped view" />
             </button>
           </div>
         </div>
