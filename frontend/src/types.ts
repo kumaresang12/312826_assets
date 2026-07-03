@@ -115,3 +115,43 @@ export interface MarketplaceItemListParams {
   page?: number;
   page_size?: number;
 }
+export const PROJECT_STATUS_OPTIONS = ['Active', 'Completed', 'On Hold', 'Cancelled'] as const;
+export type ProjectStatus = typeof PROJECT_STATUS_OPTIONS[number];
+export interface ProjectResponse {
+  id: string;
+  project_name: string;
+  client_id: string;
+  client_name: string;
+  description: string | null;
+  status: 'Active' | 'Completed' | 'On Hold' | 'Cancelled';
+  step_count: number;
+  task_count: number;
+  is_favorited: boolean;
+  created_at: string;
+  updated_at: string;
+}
+export interface ProjectListResponse {
+  items: ProjectResponse[];
+  pagination: PaginationMeta;
+}
+export interface ProjectListParams {
+  search?: string;
+  client_id?: string;
+  status?: 'Active' | 'Completed' | 'On Hold' | 'Cancelled';
+  page?: number;
+  page_size?: number;
+}
+export interface ProjectCreateRequest {
+  project_name: string;
+  client_id: string;
+  description?: string;
+  status?: 'Active' | 'Completed' | 'On Hold' | 'Cancelled';
+}
+export interface FavoriteResponse {
+  id: string;
+  project_id: string;
+  project_name: string;
+  client_name: string;
+  project_status?: 'Active' | 'Completed' | 'On Hold' | 'Cancelled';
+  created_at: string;
+}
