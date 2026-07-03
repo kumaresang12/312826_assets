@@ -1,17 +1,30 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import WorklistPage from './pages/1558wdefaultid0470Page';
-import WorklistGroupedPage from './pages/WorklistGroupedPage';
-import MarketplacePage from './pages/MarketplacePage';
-import DashboardPage from './pages/DashboardPage';
-import ProjectsPage from './pages/ProjectsPage';
-import FavoritesPage from './pages/FavoritesPage';
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function DashboardPage() {
+  return <div className="page-stub">Dashboard - Coming Soon</div>;
+}
+function MarketplacePage() {
+  return <div className="page-stub">Marketplace - Coming Soon</div>;
+}
+function ProjectsPage() {
+  return <div className="page-stub">Projects - Coming Soon</div>;
+}
+function FavoritesPage() {
+  return <div className="page-stub">Favorites - Coming Soon</div>;
+}
+function WorklistGroupedPage() {
+  return <div className="page-stub">Worklist Grouped - Coming Soon</div>;
+}
+
 function App() {
   return (
-    <BrowserRouter basename={BASE}>
+    <BrowserRouter basename={basename}>
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<Navigate to="/worklist" replace />} />
         <Route path="/dashboard" element={<Layout><DashboardPage /></Layout>} />
         <Route path="/worklist" element={<Layout><WorklistPage /></Layout>} />
         <Route path="/worklist/grouped" element={<Layout><WorklistGroupedPage /></Layout>} />
@@ -22,4 +35,5 @@ function App() {
     </BrowserRouter>
   );
 }
+
 export default App;

@@ -1,178 +1,186 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { BASE } from '../api-client';
+
 interface LayoutProps {
   children: React.ReactNode;
 }
+
 export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const [projectsOpen, setProjectsOpen] = React.useState(true);
   const [chatsOpen, setChatsOpen] = React.useState(true);
+
   const isActive = (path: string) => location.pathname === path;
+
   return (
     <div className="app-layout">
       <header className="header">
         <div className="header-logo">
           <img src={`${BASE}/icons/vector-14.svg`} alt="Logo" className="header-logo-icon" />
           <img src={`${BASE}/icons/vector-251.svg`} alt="" className="header-logo-divider" />
-          <div className="header-logo-group">
-            <img src={`${BASE}/icons/group-2061.svg`} alt="" className="header-logo-circle" />
-            <div className="header-logo-text">
-              <img src={`${BASE}/icons/vector-13.svg`} alt="R" />
-              <img src={`${BASE}/icons/vector-12.svg`} alt="E" />
-              <img src={`${BASE}/icons/vector.svg`} alt="I" />
-              <img src={`${BASE}/icons/vector-7.svg`} alt="N" />
-              <img src={`${BASE}/icons/vector-9.svg`} alt="V" />
-              <img src={`${BASE}/icons/vector-8.svg`} alt="E" />
-              <img src={`${BASE}/icons/vector-7.svg`} alt="N" />
-              <img src={`${BASE}/icons/vector-6.svg`} alt="T" />
-              <img src={`${BASE}/icons/vector.svg`} alt="I" />
-              <img src={`${BASE}/icons/vector-4.svg`} alt="O" />
-              <img src={`${BASE}/icons/vector-3.svg`} alt="N" />
-              <img src={`${BASE}/icons/vector-2.svg`} alt="." />
-              <img src={`${BASE}/icons/vector-1.svg`} alt="A" />
-              <img src={`${BASE}/icons/vector.svg`} alt="I" />
-            </div>
+          <img src={`${BASE}/icons/group-2061.svg`} alt="" className="header-logo-group" />
+          <div className="header-logo-text">
+            <img src={`${BASE}/icons/vector-13.svg`} alt="R" style={{ width: 12, height: 16 }} />
+            <img src={`${BASE}/icons/vector-12.svg`} alt="E" style={{ width: 10, height: 16 }} />
+            <img src={`${BASE}/icons/vector.svg`} alt="I" style={{ width: 1, height: 16 }} />
+            <img src={`${BASE}/icons/vector-9.svg`} alt="N" style={{ width: 13, height: 16 }} />
+            <img src={`${BASE}/icons/vector-7.svg`} alt="V" style={{ width: 13, height: 16 }} />
+            <img src={`${BASE}/icons/vector-8.svg`} alt="E" style={{ width: 10, height: 16 }} />
+            <img src={`${BASE}/icons/vector-9.svg`} alt="N" style={{ width: 13, height: 16 }} />
+            <img src={`${BASE}/icons/vector-4.svg`} alt="T" style={{ width: 14, height: 17 }} />
+            <img src={`${BASE}/icons/vector.svg`} alt="I" style={{ width: 1, height: 16 }} />
+            <img src={`${BASE}/icons/vector-6.svg`} alt="O" style={{ width: 12, height: 16 }} />
+            <img src={`${BASE}/icons/vector-7.svg`} alt="N" style={{ width: 13, height: 16 }} />
+            <img src={`${BASE}/icons/vector-2.svg`} alt="." style={{ width: 2, height: 2 }} />
+            <img src={`${BASE}/icons/vector-3.svg`} alt="A" style={{ width: 13, height: 16 }} />
+            <img src={`${BASE}/icons/vector-1.svg`} alt="I" style={{ width: 13, height: 16 }} />
           </div>
         </div>
         <div className="header-actions">
-          <button type="button" aria-label="Search">
-            <img src={`${BASE}/icons/svg-21.svg`} alt="" />
+          <button className="header-action-btn">
+            <img src={`${BASE}/icons/svg-21.svg`} alt="Search" />
           </button>
-          <button type="button" aria-label="Settings">
-            <img src={`${BASE}/icons/svg-22.svg`} alt="" />
+          <button className="header-action-btn">
+            <img src={`${BASE}/icons/svg-22.svg`} alt="Settings" />
           </button>
-          <button type="button" aria-label="Notifications">
-            <img src={`${BASE}/icons/svg-23.svg`} alt="" />
-            <span className="notification-dot" />
+          <button className="header-action-btn">
+            <img src={`${BASE}/icons/svg-23.svg`} alt="Notifications" />
+            <span className="notification-badge"></span>
           </button>
         </div>
       </header>
+
       <aside className="sidebar">
-        <div>
-          <div className="sidebar-top">
-            <div className="sidebar-new-chat">
-              <div className="avatar-circle">
-                <img src={`${BASE}/icons/svg-39.svg`} alt="" style={{ width: 22, height: 22, background: 'transparent' }} />
+        <div className="sidebar-top">
+          <div className="sidebar-new-chat">
+            <button className="sidebar-btn">
+              <div className="sidebar-btn-icon">
+                <img src={`${BASE}/icons/svg-39.svg`} alt="" />
               </div>
-              <span>New Chat</span>
-            </div>
+              <span className="sidebar-btn-text">New Chat</span>
+            </button>
           </div>
           <nav className="sidebar-nav">
-            <NavLink to="/dashboard" className={`nav-item ${isActive('/dashboard') ? 'active' : ''}`}>
-              <div className="nav-icon">
+            <NavLink to="/dashboard" className="sidebar-btn">
+              <div className={`sidebar-btn-icon ${isActive('/dashboard') ? 'active' : ''}`}>
                 <img src={`${BASE}/icons/svg-24.svg`} alt="" />
               </div>
-              <span>Dashboard</span>
+              <span className={`sidebar-btn-text ${isActive('/dashboard') ? 'active' : ''}`}>Dashboard</span>
             </NavLink>
-            <NavLink to="/worklist" className={`nav-item ${isActive('/worklist') || isActive('/worklist/grouped') ? 'active' : ''}`}>
-              <div className="nav-icon">
+            <NavLink to="/worklist" className="sidebar-btn">
+              <div className={`sidebar-btn-icon ${isActive('/worklist') ? 'active' : ''}`}>
                 <img src={`${BASE}/icons/svg-25.svg`} alt="" />
               </div>
-              <span>Worklist</span>
+              <span className={`sidebar-btn-text ${isActive('/worklist') ? 'active' : ''}`}>Worklist</span>
             </NavLink>
-            <NavLink to="/marketplace" className={`nav-item ${isActive('/marketplace') ? 'active' : ''}`}>
-              <div className="nav-icon">
+            <NavLink to="/marketplace" className="sidebar-btn">
+              <div className={`sidebar-btn-icon ${isActive('/marketplace') ? 'active' : ''}`}>
                 <img src={`${BASE}/icons/svg-26.svg`} alt="" />
               </div>
-              <span>Marketplace</span>
+              <span className={`sidebar-btn-text ${isActive('/marketplace') ? 'active' : ''}`}>Marketplace</span>
             </NavLink>
-            <NavLink to="/projects" className={`nav-item ${isActive('/projects') ? 'active' : ''}`}>
-              <div className="nav-icon">
+            <NavLink to="/projects" className="sidebar-btn">
+              <div className={`sidebar-btn-icon ${isActive('/projects') ? 'active' : ''}`}>
                 <img src={`${BASE}/icons/svg-27.svg`} alt="" />
               </div>
-              <span>Projects</span>
+              <span className={`sidebar-btn-text ${isActive('/projects') ? 'active' : ''}`}>Projects</span>
             </NavLink>
-            <NavLink to="/favorites" className={`nav-item ${isActive('/favorites') ? 'active' : ''}`}>
-              <div className="nav-icon">
+            <NavLink to="/favorites" className="sidebar-btn">
+              <div className={`sidebar-btn-icon ${isActive('/favorites') ? 'active' : ''}`}>
                 <img src={`${BASE}/icons/svg-28.svg`} alt="" />
               </div>
-              <span>Favorites</span>
+              <span className={`sidebar-btn-text ${isActive('/favorites') ? 'active' : ''}`}>Favorites</span>
             </NavLink>
           </nav>
+        </div>
+
+        <div className="sidebar-content-scroll">
+          <div className="sidebar-divider" />
           <div className="sidebar-section">
-            <div className="sidebar-divider" />
-            <div className="sidebar-section-header" onClick={() => setProjectsOpen(!projectsOpen)}>
-              <span>Projects</span>
-              <img src={`${BASE}/icons/svg-29.svg`} alt="" style={{ transform: projectsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-            </div>
+            <button className="sidebar-section-header" onClick={() => setProjectsOpen(!projectsOpen)}>
+              <span className="sidebar-section-title">Projects</span>
+              <img src={`${BASE}/icons/svg-29.svg`} alt="" className="sidebar-section-chevron" style={{ transform: projectsOpen ? 'rotate(0deg)' : 'rotate(-90deg)' }} />
+            </button>
             {projectsOpen && (
-              <div className="sidebar-list">
-                <div className="sidebar-list-item">
-                  <img src={`${BASE}/icons/svg-30.svg`} alt="" />
-                  <span>Create Project</span>
-                </div>
-                <div className="sidebar-list-item-with-chevron">
-                  <div className="left">
-                    <img src={`${BASE}/icons/svg-31.svg`} alt="" />
-                    <span>Technology Rein…</span>
-                  </div>
-                  <img src={`${BASE}/icons/svg-32.svg`} alt="" className="chevron" />
-                </div>
-                <div className="sidebar-list-item">
-                  <img src={`${BASE}/icons/svg-34.svg`} alt="" />
-                  <span>Technology Reinve…</span>
-                </div>
-                <div className="sidebar-list-item">
-                  <img src={`${BASE}/icons/svg-36.svg`} alt="" />
-                  <span>Technology Reinve…</span>
-                </div>
+              <div className="sidebar-section-list">
+                <button className="sidebar-section-item">
+                  <img src={`${BASE}/icons/svg-30.svg`} alt="" className="sidebar-section-item-icon" />
+                  <span className="sidebar-section-item-text">Create Project</span>
+                </button>
+                <button className="sidebar-section-item">
+                  <img src={`${BASE}/icons/svg-31.svg`} alt="" className="sidebar-section-item-icon" />
+                  <span className="sidebar-section-item-text">Technology Rein…</span>
+                </button>
+                <button className="sidebar-section-item">
+                  <img src={`${BASE}/icons/svg-34.svg`} alt="" className="sidebar-section-item-icon" />
+                  <span className="sidebar-section-item-text">Technology Reinve…</span>
+                </button>
+                <button className="sidebar-section-item">
+                  <img src={`${BASE}/icons/svg-36.svg`} alt="" className="sidebar-section-item-icon" />
+                  <span className="sidebar-section-item-text">Technology Reinve…</span>
+                </button>
               </div>
             )}
           </div>
+
+          <div className="sidebar-divider" />
           <div className="sidebar-section">
-            <div className="sidebar-divider" />
-            <div className="sidebar-section-header" onClick={() => setChatsOpen(!chatsOpen)}>
-              <span>Recent Chats</span>
-              <img src={`${BASE}/icons/svg-29.svg`} alt="" style={{ transform: chatsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
-            </div>
+            <button className="sidebar-section-header" onClick={() => setChatsOpen(!chatsOpen)}>
+              <span className="sidebar-section-title">Recent Chats</span>
+              <img src={`${BASE}/icons/svg-29.svg`} alt="" className="sidebar-section-chevron" style={{ transform: chatsOpen ? 'rotate(0deg)' : 'rotate(-90deg)' }} />
+            </button>
             {chatsOpen && (
-              <div className="sidebar-list">
-                <div className="sidebar-list-item">
-                  <img src={`${BASE}/icons/svg-39.svg`} alt="" />
-                  <span>Start new chat</span>
-                </div>
-                <div className="sidebar-list-item">
-                  <img src={`${BASE}/icons/svg-40.svg`} alt="" />
-                  <span>Technology Reinve…</span>
-                </div>
-                <div className="sidebar-list-item">
-                  <img src={`${BASE}/icons/svg-42.svg`} alt="" />
-                  <span>Technology Reinve…</span>
-                </div>
-                <div className="sidebar-list-item">
-                  <img src={`${BASE}/icons/svg-44.svg`} alt="" />
-                  <span>Technology Reinve…</span>
-                </div>
+              <div className="sidebar-section-list">
+                <button className="sidebar-section-item">
+                  <img src={`${BASE}/icons/svg-39.svg`} alt="" className="sidebar-section-item-icon" />
+                  <span className="sidebar-section-item-text">Start new chat</span>
+                </button>
+                <button className="sidebar-section-item">
+                  <img src={`${BASE}/icons/svg-40.svg`} alt="" className="sidebar-section-item-icon" />
+                  <span className="sidebar-section-item-text">Technology Reinve…</span>
+                </button>
+                <button className="sidebar-section-item">
+                  <img src={`${BASE}/icons/svg-42.svg`} alt="" className="sidebar-section-item-icon" />
+                  <span className="sidebar-section-item-text">Technology Reinve…</span>
+                </button>
+                <button className="sidebar-section-item">
+                  <img src={`${BASE}/icons/svg-44.svg`} alt="" className="sidebar-section-item-icon" />
+                  <span className="sidebar-section-item-text">Technology Reinve…</span>
+                </button>
               </div>
             )}
           </div>
+
+          <div className="sidebar-divider" />
           <div className="sidebar-section">
-            <div className="sidebar-divider" />
-            <div className="sidebar-section-header">
-              <span>Archives</span>
-              <img src={`${BASE}/icons/svg-46.svg`} alt="" />
-            </div>
+            <button className="sidebar-section-header">
+              <span className="sidebar-section-title">Archives</span>
+              <img src={`${BASE}/icons/svg-46.svg`} alt="" className="sidebar-section-chevron" />
+            </button>
           </div>
         </div>
-        <div className="sidebar-bottom">
-          <div className="user-profile">
-            <div className="user-avatar">
-              <div style={{ width: 42, height: 42, background: '#F3F5F7', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 500, color: '#1B203C' }}>MH</div>
-              <span className="status-dot" />
+
+        <div className="sidebar-user">
+          <div className="sidebar-user-content">
+            <div className="sidebar-avatar">
+              <div className="sidebar-avatar-img" style={{ background: '#F3F5F7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 500, color: '#1B203C' }}>MH</div>
+              <span className="sidebar-avatar-status"></span>
             </div>
-            <div className="user-info">
-              <span className="user-name">Matthew Hogger</span>
-              <span className="user-role">Solution Architect</span>
+            <div className="sidebar-user-info">
+              <span className="sidebar-user-name">Matthew Hogger</span>
+              <span className="sidebar-user-role">Solution Architect</span>
             </div>
           </div>
         </div>
       </aside>
+
       <main className="main-content">
         {children}
       </main>
-      <button className="fab-chat" type="button" aria-label="AI Chat">
-        <img src={`${BASE}/icons/svg-39.svg`} alt="" style={{ filter: 'brightness(0) invert(1)' }} />
+
+      <button className="fab-chat">
+        <img src={`${BASE}/icons/svg-25.svg`} alt="Chat" style={{ filter: 'brightness(0) invert(1)' }} />
       </button>
     </div>
   );
