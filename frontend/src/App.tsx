@@ -10,12 +10,6 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/worklist" replace />} />
         <Route path="/worklist" element={<Layout><WorklistPage /></Layout>} />
-        <Route path="/dashboard" element={<Layout><div className="stub-page">Dashboard - Coming Soon</div></Layout>} />
-        <Route path="/marketplace" element={<Layout><div className="stub-page">Marketplace - Coming Soon</div></Layout>} />
-        <Route path="/marketplace/:id" element={<Layout><div className="stub-page">Marketplace Detail - Coming Soon</div></Layout>} />
-        <Route path="/projects" element={<Layout><div className="stub-page">Projects - Coming Soon</div></Layout>} />
-        <Route path="/projects/:id" element={<Layout><div className="stub-page">Project Detail - Coming Soon</div></Layout>} />
-        <Route path="/favorites" element={<Layout><div className="stub-page">Favorites - Coming Soon</div></Layout>} />
       </Routes>
     </BrowserRouter>
   );

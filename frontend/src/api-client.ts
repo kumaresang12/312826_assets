@@ -1,24 +1,15 @@
-import type {
-  WorklistResponse,
-  WorklistListParams,
-  WorklistSummary,
-  ClientsResponse,
-  TaskDetail,
-  TaskStatusUpdate,
-  HealthResponse
-} from './types';
+import type { WorklistResponse, WorklistParams, WorklistSummary, ClientsResponse, TaskDetail, TaskStatusUpdate } from './types';
 
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-
 const API_BASE = `${BASE}/api/v1`;
 
-export async function health_check(): Promise<HealthResponse> {
+export async function health_check(): Promise<{ status: string }> {
   const res = await fetch(`${API_BASE}/health`);
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
 
-export async function get_worklist(params: WorklistListParams = {}): Promise<WorklistResponse> {
+export async function get_worklist(params: WorklistParams = {}): Promise<WorklistResponse> {
   const q = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {
     if (v === undefined || v === '' || v === null) return;
@@ -51,7 +42,7 @@ export async function update_task_status(task_id: string, data: TaskStatusUpdate
   const res = await fetch(`${API_BASE}/tasks/${task_id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error(await res.text());
   return res.json();
