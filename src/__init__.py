@@ -1,0 +1,1 @@
+"""Student Portal API - A FastAPI application for student academic services."""
