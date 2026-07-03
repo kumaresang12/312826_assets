@@ -1,28 +1,123 @@
-# 312826_riai-assets
+# Worklist App API
 
-This repository is part of the ReInvention.AI platform.
+A centralized task management dashboard API for managing tasks across clients and projects.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **User Management**: Get current user and user profiles
+- **Client Management**: CRUD operations for clients with project and task counts
+- **Project Management**: CRUD operations for projects with favorite toggling and recent projects
+- **Step Management**: CRUD operations for project steps with ordering
+- **Task Management**: CRUD operations for tasks with status updates and filtering
+- **Worklist**: Hierarchical view of tasks grouped by Client > Project > Step
+- **Dashboard**: Statistics and charts for task overview
+- **Marketplace**: Browse templates, accelerators, tools, and integrations
+- **Chat**: Chat conversations with project context
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+Or using uvicorn directly:
+```bash
+uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+3. Access the API:
+- API Documentation: http://localhost:8000/docs
+- Health Check: http://localhost:8000/api/v1/health
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t worklist-app .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 worklist-app
+```
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Users
+- `GET /api/v1/users/me` - Get current user
+- `GET /api/v1/users/{user_id}` - Get user by ID
+
+### Clients
+- `GET /api/v1/clients` - List clients (with search and pagination)
+- `POST /api/v1/clients` - Create client
+- `GET /api/v1/clients/{client_id}` - Get client
+- `PUT /api/v1/clients/{client_id}` - Update client
+- `DELETE /api/v1/clients/{client_id}` - Delete client
+
+### Projects
+- `GET /api/v1/projects` - List projects (with filters)
+- `POST /api/v1/projects` - Create project
+- `GET /api/v1/projects/recent` - Get recent projects
+- `GET /api/v1/projects/{project_id}` - Get project details
+- `PUT /api/v1/projects/{project_id}` - Update project
+- `DELETE /api/v1/projects/{project_id}` - Delete project
+- `PATCH /api/v1/projects/{project_id}/favorite` - Toggle favorite
+
+### Steps
+- `GET /api/v1/steps` - List steps
+- `POST /api/v1/steps` - Create step
+- `GET /api/v1/steps/{step_id}` - Get step
+- `PUT /api/v1/steps/{step_id}` - Update step
+- `DELETE /api/v1/steps/{step_id}` - Delete step
+
+### Tasks
+- `GET /api/v1/tasks` - List tasks (with multi-value filters)
+- `POST /api/v1/tasks` - Create task
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PUT /api/v1/tasks/{task_id}` - Update task
+- `DELETE /api/v1/tasks/{task_id}` - Delete task
+- `PATCH /api/v1/tasks/{task_id}/status` - Update task status
+
+### Worklist
+- `GET /api/v1/worklist` - Get hierarchical worklist
+- `GET /api/v1/worklist/summary` - Get worklist summary
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+- `GET /api/v1/dashboard/tasks-by-status` - Get tasks grouped by status
+- `GET /api/v1/dashboard/tasks-by-client` - Get tasks grouped by client
+
+### Marketplace
+- `GET /api/v1/marketplace/items` - List marketplace items
+- `GET /api/v1/marketplace/items/{item_id}` - Get marketplace item
+
+### Chats
+- `GET /api/v1/chats` - List chats
+- `POST /api/v1/chats` - Create chat
+- `GET /api/v1/chats/recent` - Get recent chats
+- `GET /api/v1/chats/archived` - Get archived chats
+- `GET /api/v1/chats/{chat_id}` - Get chat with messages
+- `DELETE /api/v1/chats/{chat_id}` - Delete chat
+- `PATCH /api/v1/chats/{chat_id}/archive` - Archive chat
+
+### Filter Options
+- `GET /api/v1/filter-options` - Get available filter options
+
+## Data Storage
+
+This application uses an in-memory data store. Data will be reset when the application restarts. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
