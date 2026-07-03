@@ -2,64 +2,43 @@ import React from 'react';
 export interface Column<T> {
   key: keyof T;
   header: string;
-  className?: string;
   render?: (value: T[keyof T], row: T) => React.ReactNode;
+  sortable?: boolean;
+  width?: string;
 }
 interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
-  loading?: boolean;
-  emptyMessage?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  onSort?: (key: string) => void;
+  sortIcon?: string;
 }
-export default function DataTable<T>({ data, columns, loading, emptyMessage = 'No data found' }: DataTableProps<T>) {
-  if (loading) {
-    return (
-      <div className="data-table-container">
-        <table className="data-table">
-          <thead className="data-table-header">
-            <tr>
-              {columns.map((col) => (
-                <th key={String(col.key)} className={col.className}>{col.header}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="data-table-body">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <tr key={i}>
-                {columns.map((col) => (
-                  <td key={String(col.key)}><div className="loading-skeleton" style={{ height: 20, width: '80%' }} /></td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
-  }
-  if (data.length === 0) {
-    return (
-      <div className="data-table-container">
-        <div className="empty-state">
-          <span className="empty-state-text">{emptyMessage}</span>
-        </div>
-      </div>
-    );
-  }
+export default function DataTable<T>({ data, columns, sortBy, sortOrder, onSort, sortIcon }: DataTableProps<T>) {
   return (
     <div className="data-table-container">
       <table className="data-table">
-        <thead className="data-table-header">
+        <thead>
           <tr>
             {columns.map((col) => (
-              <th key={String(col.key)} className={col.className}>{col.header}</th>
+              <th key={String(col.key)} style={col.width ? { width: col.width } : undefined}>
+                {col.sortable && onSort ? (
+                  <div className="th-content" onClick={() => onSort(String(col.key))}>
+                    <span>{col.header}</span>
+                    {sortIcon && <img src={sortIcon} alt="" />}
+                  </div>
+                ) : (
+                  <span>{col.header}</span>
+                )}
+              </th>
             ))}
           </tr>
         </thead>
-        <tbody className="data-table-body">
+        <tbody>
           {data.map((row, idx) => (
             <tr key={idx}>
               {columns.map((col) => (
-                <td key={String(col.key)} className={col.className}>
+                <td key={String(col.key)}>
                   {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
                 </td>
               ))}
