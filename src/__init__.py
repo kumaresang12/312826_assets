@@ -1,0 +1,1 @@
+"""Student Onboarding API - Core package initialization."""
