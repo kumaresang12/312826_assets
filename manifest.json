@@ -6,9 +6,9 @@
   "description": "This agent analyzes IT incidents, ideThis agent analyzes IT incidents, identifies the issue type, assigns priority, and suggests resolution steps. It helps support teams quickly respond to production and system issues.ntifies the issue type, assigns priority, and suggests resolution steps. It helps support teams quickly respond to production and system issues.",
   "protocol": "http",
   "sdk_provider": null,
-  "model": "bedrock-claude-haiku-4-5",
-  "port": 40059,
-  "created_at": "2026-06-22T03:09:07.109610+00:00",
+  "model": "bedrock-claude-sonnet-3-7",
+  "port": 58303,
+  "created_at": "2026-07-04T08:25:08.050145+00:00",
   "status": "built",
   "files": [
     "instructions.md",
