@@ -1,0 +1,25 @@
+{
+  "build_id": "build-http-93bf6d64",
+  "agent_id": "93bf6d64-d2f9-47f7-86dc-de5d968e4e89",
+  "agent_name": "HR Policy Agent",
+  "display_name": "HR Policy Agent",
+  "description": "Helps employees navigate HR policies and procedures",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "nova-lite",
+  "port": 52357,
+  "created_at": "2026-07-04T06:31:19.297886+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
