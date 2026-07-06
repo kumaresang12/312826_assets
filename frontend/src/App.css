@@ -911,7 +911,7 @@ body {
   align-items: center;
   justify-content: center;
   background: var(--color-accent);
-  border: 1px solid var(--color-secondary);
+  border: 1px solid var(--color-success);
   border-radius: 8px;
   cursor: pointer;
   padding: 0;
@@ -920,7 +920,7 @@ body {
 .worklist-filter-btn-inner {
   width: 18px;
   height: 18px;
-  background-image: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 4H16' stroke='%231B203C' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M4 9H14' stroke='%231B203C' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M7 14H11' stroke='%231B203C' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 4H16' stroke='%2375787A' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M4 9H14' stroke='%2375787A' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M7 14H11' stroke='%2375787A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -956,6 +956,340 @@ body {
   width: 1px;
   height: 20px;
   background: var(--color-success);
+}
+
+/* Hierarchical View Styles */
+.worklist-hierarchical-container {
+  background: var(--color-white);
+  border: 1px solid var(--color-success);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.worklist-client-section {
+  border-bottom: 1px solid var(--color-success);
+}
+
+.worklist-client-section:last-child {
+  border-bottom: none;
+}
+
+.worklist-client-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  width: 100%;
+  background: rgba(243, 245, 247, 0.4);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.worklist-chevron {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.worklist-client-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-secondary);
+  line-height: 21px;
+}
+
+.worklist-client-meta {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-primary);
+  line-height: 18px;
+  margin-left: 4px;
+}
+
+.worklist-project-section {
+  border-bottom: 1px solid rgba(225, 230, 234, 0.5);
+}
+
+.worklist-project-section:last-child {
+  border-bottom: none;
+}
+
+.worklist-project-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 44px;
+  width: 100%;
+  background: rgba(243, 245, 247, 0.2);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.worklist-chevron-sm {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.worklist-project-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-secondary);
+  line-height: 20px;
+}
+
+.worklist-project-meta {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-primary);
+  line-height: 18px;
+  margin-left: 4px;
+}
+
+.worklist-step-table-header {
+  display: flex;
+  align-items: center;
+  padding: 6px 16px 6px 72px;
+  background: rgba(252, 252, 252, 0.5);
+  gap: 12px;
+}
+
+.worklist-step-col {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary);
+  line-height: 18px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.worklist-step-col.step {
+  flex: 1;
+  min-width: 200px;
+}
+
+.worklist-step-col.task {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.worklist-step-col.status {
+  width: 140px;
+  flex-shrink: 0;
+}
+
+.worklist-step-col.actions {
+  width: 110px;
+  flex-shrink: 0;
+}
+
+.worklist-step-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px 8px 72px;
+  gap: 12px;
+  border-bottom: 1px solid rgba(225, 230, 234, 0.3);
+}
+
+.worklist-step-row:last-child {
+  border-bottom: none;
+}
+
+.worklist-step-cell {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-secondary);
+  line-height: 20px;
+}
+
+.worklist-step-cell.step {
+  flex: 1;
+  min-width: 200px;
+}
+
+.worklist-step-cell.task {
+  width: 120px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.worklist-step-cell.status {
+  width: 140px;
+  flex-shrink: 0;
+}
+
+.worklist-step-cell.actions {
+  width: 110px;
+  flex-shrink: 0;
+}
+
+.worklist-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.worklist-status-dot.review {
+  background: var(--color-review);
+}
+
+.worklist-status-dot.approval {
+  background: var(--color-approval);
+}
+
+.worklist-status-dot.input_required {
+  background: var(--color-text-secondary);
+}
+
+.worklist-status-dot.completed {
+  background: var(--color-review);
+}
+
+.worklist-mark-btn {
+  padding: 4px 10px 4px 18px;
+  background: transparent;
+  border: 1px solid var(--color-success);
+  border-radius: 8px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary);
+  line-height: 18px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.worklist-mark-btn:hover {
+  background: var(--color-bg);
+}
+
+.worklist-mark-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.worklist-completed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--color-completed-bg);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-completed-text);
+  line-height: 18px;
+}
+
+.worklist-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px 0;
+  margin-top: 16px;
+}
+
+.worklist-pagination-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.worklist-pagination-text {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-primary);
+  line-height: 20px;
+}
+
+.worklist-page-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.worklist-page-size-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-primary);
+  line-height: 20px;
+}
+
+.worklist-page-size-select-wrapper {
+  position: relative;
+  width: 50px;
+  height: 32px;
+}
+
+.worklist-page-size-select {
+  width: 100%;
+  height: 100%;
+  padding: 0 9px;
+  padding-right: 24px;
+  background: var(--color-accent);
+  border: 1px solid var(--color-success);
+  border-radius: 8px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-secondary);
+  cursor: pointer;
+  appearance: none;
+}
+
+.worklist-page-size-icon {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.worklist-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.worklist-pagination-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  border: 1px solid var(--color-success);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.worklist-pagination-btn.active {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-accent);
+}
+
+.worklist-pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.worklist-pagination-btn.prev,
+.worklist-pagination-btn.next {
+  padding: 0;
 }
 
 /* Flat Table Styles */
@@ -1067,169 +1401,6 @@ body {
 .worklist-flat-cell.actions {
   width: 40px;
   flex-shrink: 0;
-}
-
-.worklist-status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  flex-shrink: 0;
-}
-
-.worklist-status-dot.review {
-  background: var(--color-review);
-}
-
-.worklist-status-dot.approval {
-  background: var(--color-approval);
-}
-
-.worklist-status-dot.input_required {
-  background: var(--color-text-secondary);
-}
-
-.worklist-status-dot.completed {
-  background: var(--color-review);
-}
-
-.worklist-mark-btn {
-  padding: 4px 10px;
-  background: transparent;
-  border: 1px solid var(--color-success);
-  border-radius: 8px;
-  font-family: var(--font-family);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-primary);
-  line-height: 18px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.worklist-mark-btn:hover {
-  background: var(--color-bg);
-}
-
-.worklist-mark-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.worklist-completed-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background: var(--color-completed-bg);
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-completed-text);
-  line-height: 18px;
-}
-
-.worklist-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 0;
-  margin-top: 16px;
-}
-
-.worklist-pagination-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.worklist-pagination-text {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--color-primary);
-  line-height: 20px;
-}
-
-.worklist-page-size {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.worklist-page-size-label {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--color-primary);
-  line-height: 20px;
-}
-
-.worklist-page-size-select-wrapper {
-  position: relative;
-  width: 50px;
-  height: 32px;
-}
-
-.worklist-page-size-select {
-  width: 100%;
-  height: 100%;
-  padding: 0 9px;
-  padding-right: 24px;
-  background: var(--color-accent);
-  border: 1px solid var(--color-success);
-  border-radius: 8px;
-  font-family: var(--font-family);
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--color-secondary);
-  cursor: pointer;
-  appearance: none;
-}
-
-.worklist-page-size-icon {
-  position: absolute;
-  right: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 12px;
-  height: 12px;
-  pointer-events: none;
-}
-
-.worklist-pagination-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.worklist-pagination-btn {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-accent);
-  border: 1px solid var(--color-success);
-  border-radius: 8px;
-  cursor: pointer;
-  font-family: var(--font-family);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-primary);
-}
-
-.worklist-pagination-btn.active {
-  background: var(--color-secondary);
-  border-color: var(--color-secondary);
-  color: var(--color-accent);
-}
-
-.worklist-pagination-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.worklist-pagination-btn.prev,
-.worklist-pagination-btn.next {
-  padding: 0;
 }
 
 /* Filter Modal */

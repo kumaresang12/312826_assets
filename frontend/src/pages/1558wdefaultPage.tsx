@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { BASE, get_worklist, get_worklist_filters, update_task_status } from '../api-client';
-import type { WorklistResponse, WorklistFiltersResponse, WorklistParams, ClientWithProjects, TaskStatus, TaskResponse } from '../types';
+import type { WorklistResponse, WorklistFiltersResponse, WorklistParams, TaskStatus } from '../types';
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   review: 'Review',
@@ -171,31 +171,46 @@ export default function WorklistPage() {
     setShowFilterPanel(true);
   };
 
-  const flatTasks: TaskResponse[] = [];
-  if (worklist?.data) {
-    worklist.data.forEach(client => {
+  const totalPages = worklist?.pagination.total_pages || 1;
+  const totalItems = worklist?.pagination.total_items || 0;
+  const startItem = totalItems > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+  const endItem = Math.min(currentPage * pageSize, totalItems);
+
+  const flatTasks = worklist?.flat_data || [];
+  const hierarchicalData = worklist?.data || [];
+
+  const getAllTasks = () => {
+    if (viewMode === 'flat' && flatTasks.length > 0) {
+      return flatTasks;
+    }
+    const tasks: Array<{
+      id: string;
+      client_name: string;
+      project_name: string;
+      step_name: string;
+      status: TaskStatus;
+      can_mark_completed?: boolean;
+    }> = [];
+    hierarchicalData.forEach(client => {
       client.projects.forEach(project => {
         project.steps.forEach(step => {
           step.tasks.forEach(task => {
-            flatTasks.push({
-              ...task,
+            tasks.push({
+              id: task.id,
               client_name: client.name,
               project_name: project.name,
-              step_name: step.name
+              step_name: step.name,
+              status: task.status,
+              can_mark_completed: task.can_mark_completed
             });
           });
         });
       });
     });
-  }
-  if (worklist?.flat_data) {
-    flatTasks.push(...worklist.flat_data);
-  }
+    return tasks;
+  };
 
-  const totalItems = worklist?.pagination.total_items || flatTasks.length || 0;
-  const totalPages = worklist?.pagination.total_pages || Math.ceil(totalItems / pageSize) || 1;
-  const startItem = totalItems > 0 ? (currentPage - 1) * pageSize + 1 : 0;
-  const endItem = Math.min(currentPage * pageSize, totalItems);
+  const allTasks = getAllTasks();
 
   return (
     <div className="worklist-page">
@@ -227,18 +242,18 @@ export default function WorklistPage() {
           </button>
           <div className="worklist-view-toggle-divider" />
           <button
-            className={`worklist-view-toggle-btn ${viewMode === 'flat' ? '' : ''}`}
+            className={`worklist-view-toggle-btn ${viewMode === 'flat' ? 'active' : ''}`}
             type="button"
             onClick={() => setViewMode('flat')}
           >
-            <img src={`${BASE}/icons/svg-60.svg`} alt="Hierarchy" style={{ width: 16, height: 16 }} />
+            <img src={`${BASE}/icons/svg-60.svg`} alt="Grid" style={{ width: 16, height: 16 }} />
           </button>
         </div>
       </div>
       {error && <div className="error-message">{error}</div>}
       {loading ? (
         <div className="loading-spinner"><span className="loading-text">Loading...</span></div>
-      ) : flatTasks.length > 0 ? (
+      ) : allTasks.length > 0 ? (
         <>
           <div className="worklist-flat-table-container">
             <div className="worklist-flat-table-header">
@@ -261,7 +276,7 @@ export default function WorklistPage() {
               <div className="worklist-flat-col status">Status</div>
               <div className="worklist-flat-col actions"></div>
             </div>
-            {flatTasks.slice(0, pageSize).map(task => (
+            {allTasks.map(task => (
               <div className="worklist-flat-row" key={task.id}>
                 <div className="worklist-flat-cell client">{task.client_name}</div>
                 <div className="worklist-flat-cell project">{task.project_name}</div>
@@ -290,7 +305,7 @@ export default function WorklistPage() {
               </div>
             ))}
           </div>
-          <div className="worklist-pagination">
+          <div className="worklist-pagination" style={{ justifyContent: 'space-between' }}>
             <div className="worklist-pagination-info">
               <span className="worklist-pagination-text">Showing {startItem}–{endItem} of {totalItems} results</span>
               <div className="worklist-page-size">
@@ -318,10 +333,10 @@ export default function WorklistPage() {
               >
                 <img src={`${BASE}/icons/svg-77.svg`} alt="Prev" style={{ width: 16, height: 16 }} />
               </button>
-              {Array.from({ length: Math.min(totalPages, 2) }, (_, i) => i + 1).map(p => (
+              {Array.from({ length: Math.min(totalPages, 3) }, (_, i) => i + 1).map(p => (
                 <button
                   key={p}
-                  className={`worklist-pagination-btn num ${currentPage === p ? 'active' : ''}`}
+                  className={`worklist-pagination-btn ${currentPage === p ? 'active' : ''}`}
                   type="button"
                   onClick={() => setCurrentPage(p)}
                 >
@@ -383,7 +398,7 @@ export default function WorklistPage() {
                 </div>
               </div>
               <div className="filter-column-divider" />
-              <div className="filter-column" style={{ flex: 1 }}>
+              <div className="filter-column" style={{ width: 168 }}>
                 <div className="filter-column-label">PROJECT</div>
                 <div className="filter-options">
                   <label className="filter-checkbox-option">
