@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { BASE, get_worklist, get_worklist_filters, update_task_status, export_worklist } from '../api-client';
-import type { WorklistResponse, WorklistFiltersResponse, WorklistParams, ClientWithProjects, ProjectWithSteps, TaskResponse, TaskStatus } from '../types';
+import { BASE, get_worklist, get_worklist_filters, update_task_status } from '../api-client';
+import type { WorklistResponse, WorklistFiltersResponse, WorklistParams, ClientWithProjects, TaskStatus, TaskResponse } from '../types';
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   review: 'Review',
@@ -18,7 +18,14 @@ export default function WorklistPage() {
   const [search, setSearch] = useState('');
   const [showFilterPanel, setShowFilterPanel] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState<WorklistParams>({});
-  const [pendingFilters, setPendingFilters] = useState<WorklistParams>({});
+  const [pendingFilters, setPendingFilters] = useState<{
+    client_id?: string[];
+    project_id?: string[];
+    status?: string[];
+    allClients?: boolean;
+    allProjects?: boolean;
+    allStatuses?: boolean;
+  }>({ allClients: true, allProjects: true, allStatuses: true });
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [updatingTask, setUpdatingTask] = useState<string | null>(null);
@@ -74,82 +81,73 @@ export default function WorklistPage() {
     }
   };
 
-  const handleExport = async () => {
-    try {
-      const blob = await export_worklist({ format: 'csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'worklist.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-      setToast({ message: 'Export started', type: 'success' });
-    } catch (e) {
-      setToast({ message: (e as Error).message, type: 'error' });
-    }
-  };
-
-  const handleFilterChange = (type: 'client_id' | 'project_id' | 'step_id' | 'status', value: string, checked: boolean) => {
+  const handleFilterChange = (type: 'client_id' | 'project_id' | 'status', value: string, checked: boolean) => {
     setPendingFilters(prev => {
       const current = (prev[type] as string[]) || [];
+      let updated: string[];
       if (checked) {
-        return { ...prev, [type]: [...current, value] };
+        updated = [...current, value];
+      } else {
+        updated = current.filter(v => v !== value);
       }
-      return { ...prev, [type]: current.filter(v => v !== value) };
+      const allKey = type === 'client_id' ? 'allClients' : type === 'project_id' ? 'allProjects' : 'allStatuses';
+      const totalOptions = type === 'client_id' ? filters?.clients.length : type === 'project_id' ? filters?.projects.length : filters?.statuses.length;
+      return { ...prev, [type]: updated, [allKey]: updated.length === 0 || updated.length === totalOptions };
     });
   };
 
-  const isAllSelected = (type: 'client_id' | 'project_id' | 'status') => {
-    if (!filters) return false;
-    const current = (pendingFilters[type] as string[]) || [];
-    if (type === 'client_id') return current.length === 0 || current.length === filters.clients.length;
-    if (type === 'project_id') return current.length === 0 || current.length === filters.projects.length;
-    if (type === 'status') return current.length === 0 || current.length === filters.statuses.length;
-    return false;
-  };
-
-  const toggleAllFilter = (type: 'client_id' | 'project_id' | 'status') => {
-    if (!filters) return;
-    const current = (pendingFilters[type] as string[]) || [];
-    if (type === 'client_id') {
-      const allIds = filters.clients.map(c => c.id);
-      if (current.length === allIds.length) {
-        setPendingFilters(prev => ({ ...prev, [type]: [] }));
-      } else {
-        setPendingFilters(prev => ({ ...prev, [type]: allIds }));
-      }
-    } else if (type === 'project_id') {
-      const allIds = filters.projects.map(p => p.id);
-      if (current.length === allIds.length) {
-        setPendingFilters(prev => ({ ...prev, [type]: [] }));
-      } else {
-        setPendingFilters(prev => ({ ...prev, [type]: allIds }));
-      }
-    } else if (type === 'status') {
-      const allValues = filters.statuses.map(s => s.value);
-      if (current.length === allValues.length) {
-        setPendingFilters(prev => ({ ...prev, [type]: [] }));
-      } else {
-        setPendingFilters(prev => ({ ...prev, [type]: allValues }));
-      }
+  const handleAllChange = (type: 'client_id' | 'project_id' | 'status', checked: boolean) => {
+    const allKey = type === 'client_id' ? 'allClients' : type === 'project_id' ? 'allProjects' : 'allStatuses';
+    if (checked) {
+      setPendingFilters(prev => ({ ...prev, [type]: [], [allKey]: true }));
+    } else {
+      setPendingFilters(prev => ({ ...prev, [allKey]: false }));
     }
   };
 
+  const isFilterChecked = (type: 'client_id' | 'project_id' | 'status', value: string) => {
+    const allKey = type === 'client_id' ? 'allClients' : type === 'project_id' ? 'allProjects' : 'allStatuses';
+    if (pendingFilters[allKey]) return false;
+    const current = (pendingFilters[type] as string[]) || [];
+    return current.includes(value);
+  };
+
+  const isAllChecked = (type: 'client_id' | 'project_id' | 'status') => {
+    const allKey = type === 'client_id' ? 'allClients' : type === 'project_id' ? 'allProjects' : 'allStatuses';
+    return pendingFilters[allKey] === true;
+  };
+
   const applyFilters = () => {
-    setSelectedFilters(prev => ({ ...prev, ...pendingFilters }));
+    const newFilters: WorklistParams = { ...selectedFilters };
+    if (!pendingFilters.allClients && pendingFilters.client_id && pendingFilters.client_id.length > 0) {
+      newFilters.client_id = pendingFilters.client_id;
+    } else {
+      delete newFilters.client_id;
+    }
+    if (!pendingFilters.allProjects && pendingFilters.project_id && pendingFilters.project_id.length > 0) {
+      newFilters.project_id = pendingFilters.project_id;
+    } else {
+      delete newFilters.project_id;
+    }
+    if (!pendingFilters.allStatuses && pendingFilters.status && pendingFilters.status.length > 0) {
+      newFilters.status = pendingFilters.status as TaskStatus[];
+    } else {
+      delete newFilters.status;
+    }
+    setSelectedFilters(newFilters);
     setCurrentPage(1);
     setShowFilterPanel(false);
   };
 
   const clearFilters = () => {
-    setPendingFilters({});
+    setPendingFilters({ allClients: true, allProjects: true, allStatuses: true });
   };
 
   const getFilterCount = () => {
     let count = 0;
-    if (pendingFilters.client_id && pendingFilters.client_id.length > 0) count += pendingFilters.client_id.length;
-    if (pendingFilters.project_id && pendingFilters.project_id.length > 0) count += pendingFilters.project_id.length;
-    if (pendingFilters.status && pendingFilters.status.length > 0) count += pendingFilters.status.length;
+    if (!pendingFilters.allClients && pendingFilters.client_id) count += pendingFilters.client_id.length;
+    if (!pendingFilters.allProjects && pendingFilters.project_id) count += pendingFilters.project_id.length;
+    if (!pendingFilters.allStatuses && pendingFilters.status) count += pendingFilters.status.length;
     return count;
   };
 
@@ -160,17 +158,26 @@ export default function WorklistPage() {
     }
   }, [toast]);
 
-  const getAllTasks = (): TaskResponse[] => {
-    if (!worklist) return [];
-    if (worklist.flat_data && worklist.flat_data.length > 0) {
-      return worklist.flat_data;
-    }
-    const tasks: TaskResponse[] = [];
+  const openFilterPanel = () => {
+    const newPending: typeof pendingFilters = {
+      allClients: !selectedFilters.client_id || selectedFilters.client_id.length === 0,
+      allProjects: !selectedFilters.project_id || selectedFilters.project_id.length === 0,
+      allStatuses: !selectedFilters.status || selectedFilters.status.length === 0,
+      client_id: selectedFilters.client_id || [],
+      project_id: selectedFilters.project_id || [],
+      status: selectedFilters.status || []
+    };
+    setPendingFilters(newPending);
+    setShowFilterPanel(true);
+  };
+
+  const flatTasks: TaskResponse[] = [];
+  if (worklist?.data) {
     worklist.data.forEach(client => {
       client.projects.forEach(project => {
         project.steps.forEach(step => {
           step.tasks.forEach(task => {
-            tasks.push({
+            flatTasks.push({
               ...task,
               client_name: client.name,
               project_name: project.name,
@@ -180,13 +187,14 @@ export default function WorklistPage() {
         });
       });
     });
-    return tasks;
-  };
+  }
+  if (worklist?.flat_data) {
+    flatTasks.push(...worklist.flat_data);
+  }
 
-  const tasks = getAllTasks();
-  const totalPages = worklist?.pagination.total_pages || 1;
-  const totalItems = worklist?.pagination.total_items || tasks.length;
-  const startItem = (currentPage - 1) * pageSize + 1;
+  const totalItems = worklist?.pagination.total_items || flatTasks.length || 0;
+  const totalPages = worklist?.pagination.total_pages || Math.ceil(totalItems / pageSize) || 1;
+  const startItem = totalItems > 0 ? (currentPage - 1) * pageSize + 1 : 0;
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
   return (
@@ -206,7 +214,7 @@ export default function WorklistPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <button className="worklist-filter-btn" type="button" onClick={() => { setPendingFilters(selectedFilters); setShowFilterPanel(true); }}>
+        <button className="worklist-filter-btn" type="button" onClick={openFilterPanel} style={{ border: '1px solid var(--color-secondary)' }}>
           <div className="worklist-filter-btn-inner" />
         </button>
         <div className="worklist-view-toggle">
@@ -219,50 +227,50 @@ export default function WorklistPage() {
           </button>
           <div className="worklist-view-toggle-divider" />
           <button
-            className={`worklist-view-toggle-btn ${viewMode === 'flat' ? 'active' : ''}`}
+            className={`worklist-view-toggle-btn ${viewMode === 'flat' ? '' : ''}`}
             type="button"
             onClick={() => setViewMode('flat')}
           >
-            <img src={`${BASE}/icons/svg-60.svg`} alt="Grid" style={{ width: 16, height: 16 }} />
+            <img src={`${BASE}/icons/svg-60.svg`} alt="Hierarchy" style={{ width: 16, height: 16 }} />
           </button>
         </div>
       </div>
       {error && <div className="error-message">{error}</div>}
       {loading ? (
         <div className="loading-spinner"><span className="loading-text">Loading...</span></div>
-      ) : tasks.length > 0 ? (
+      ) : flatTasks.length > 0 ? (
         <>
-          <div className="worklist-table-container">
-            <div className="worklist-table-header">
-              <div className="worklist-table-header-cell client">
+          <div className="worklist-flat-table-container">
+            <div className="worklist-flat-table-header">
+              <div className="worklist-flat-col client">
                 <span>Client</span>
                 <img src={`${BASE}/icons/svg-61.svg`} alt="Sort" style={{ width: 12, height: 12 }} />
               </div>
-              <div className="worklist-table-header-cell project">
+              <div className="worklist-flat-col project">
                 <span>Project</span>
                 <img src={`${BASE}/icons/svg-61.svg`} alt="Sort" style={{ width: 12, height: 12 }} />
               </div>
-              <div className="worklist-table-header-cell step">
+              <div className="worklist-flat-col step">
                 <span>Step</span>
                 <img src={`${BASE}/icons/svg-61.svg`} alt="Sort" style={{ width: 12, height: 12 }} />
               </div>
-              <div className="worklist-table-header-cell task">
+              <div className="worklist-flat-col task">
                 <span>Task</span>
                 <img src={`${BASE}/icons/svg-61.svg`} alt="Sort" style={{ width: 12, height: 12 }} />
               </div>
-              <div className="worklist-table-header-cell status">Status</div>
-              <div className="worklist-table-header-cell actions" />
+              <div className="worklist-flat-col status">Status</div>
+              <div className="worklist-flat-col actions"></div>
             </div>
-            {tasks.map(task => (
-              <div className="worklist-table-row" key={task.id}>
-                <div className="worklist-table-cell client">{task.client_name}</div>
-                <div className="worklist-table-cell project">{task.project_name}</div>
-                <div className="worklist-table-cell step">{task.step_name}</div>
-                <div className="worklist-table-cell task">
+            {flatTasks.slice(0, pageSize).map(task => (
+              <div className="worklist-flat-row" key={task.id}>
+                <div className="worklist-flat-cell client">{task.client_name}</div>
+                <div className="worklist-flat-cell project">{task.project_name}</div>
+                <div className="worklist-flat-cell step">{task.step_name}</div>
+                <div className="worklist-flat-cell task">
                   <span className={`worklist-status-dot ${task.status}`} />
-                  <span className="worklist-status-label">{STATUS_LABELS[task.status]}</span>
+                  <span>{STATUS_LABELS[task.status]}</span>
                 </div>
-                <div className="worklist-table-cell status">
+                <div className="worklist-flat-cell status">
                   {task.status === 'completed' ? (
                     <span className="worklist-completed-badge">
                       <span>Completed</span>
@@ -278,7 +286,7 @@ export default function WorklistPage() {
                     </button>
                   )}
                 </div>
-                <div className="worklist-table-cell actions" />
+                <div className="worklist-flat-cell actions"></div>
               </div>
             ))}
           </div>
@@ -310,14 +318,14 @@ export default function WorklistPage() {
               >
                 <img src={`${BASE}/icons/svg-77.svg`} alt="Prev" style={{ width: 16, height: 16 }} />
               </button>
-              {Array.from({ length: Math.min(totalPages, 2) }, (_, i) => i + 1).map(page => (
+              {Array.from({ length: Math.min(totalPages, 2) }, (_, i) => i + 1).map(p => (
                 <button
-                  key={page}
-                  className={`worklist-pagination-btn num ${currentPage === page ? 'active' : ''}`}
+                  key={p}
+                  className={`worklist-pagination-btn num ${currentPage === p ? 'active' : ''}`}
                   type="button"
-                  onClick={() => setCurrentPage(page)}
+                  onClick={() => setCurrentPage(p)}
                 >
-                  {page}
+                  {p}
                 </button>
               ))}
               <button
@@ -343,23 +351,29 @@ export default function WorklistPage() {
             </div>
             <div className="filter-modal-divider" />
             <div className="filter-modal-body">
-              <div className="filter-column">
+              <div className="filter-column" style={{ width: 168 }}>
                 <div className="filter-column-label">CLIENT</div>
                 <div className="filter-options">
                   <label className="filter-checkbox-option">
-                    <div className={`filter-checkbox ${isAllSelected('client_id') ? 'checked' : ''}`}>
-                      {isAllSelected('client_id') && <img src={`${BASE}/icons/material.svg`} alt="Check" style={{ width: 12, height: 12 }} />}
+                    <div className={`filter-checkbox ${isAllChecked('client_id') ? 'checked' : ''}`}>
+                      {isAllChecked('client_id') && <span style={{ color: '#fff', fontSize: 10 }}>✓</span>}
                     </div>
+                    <input
+                      type="checkbox"
+                      checked={isAllChecked('client_id')}
+                      onChange={(e) => handleAllChange('client_id', e.target.checked)}
+                      style={{ display: 'none' }}
+                    />
                     <span className="filter-checkbox-label">All</span>
                   </label>
                   {filters?.clients.map(c => (
                     <label className="filter-checkbox-option" key={c.id}>
-                      <div className={`filter-checkbox ${(pendingFilters.client_id || []).includes(c.id) ? 'checked' : ''}`}>
-                        {(pendingFilters.client_id || []).includes(c.id) && <img src={`${BASE}/icons/material.svg`} alt="Check" style={{ width: 12, height: 12 }} />}
+                      <div className={`filter-checkbox ${isFilterChecked('client_id', c.id) ? 'checked' : ''}`}>
+                        {isFilterChecked('client_id', c.id) && <span style={{ color: '#fff', fontSize: 10 }}>✓</span>}
                       </div>
                       <input
                         type="checkbox"
-                        checked={(pendingFilters.client_id || []).includes(c.id)}
+                        checked={isFilterChecked('client_id', c.id)}
                         onChange={(e) => handleFilterChange('client_id', c.id, e.target.checked)}
                         style={{ display: 'none' }}
                       />
@@ -369,23 +383,29 @@ export default function WorklistPage() {
                 </div>
               </div>
               <div className="filter-column-divider" />
-              <div className="filter-column">
+              <div className="filter-column" style={{ flex: 1 }}>
                 <div className="filter-column-label">PROJECT</div>
                 <div className="filter-options">
                   <label className="filter-checkbox-option">
-                    <div className={`filter-checkbox ${isAllSelected('project_id') ? 'checked' : ''}`}>
-                      {isAllSelected('project_id') && <img src={`${BASE}/icons/material.svg`} alt="Check" style={{ width: 12, height: 12 }} />}
+                    <div className={`filter-checkbox ${isAllChecked('project_id') ? 'checked' : ''}`}>
+                      {isAllChecked('project_id') && <span style={{ color: '#fff', fontSize: 10 }}>✓</span>}
                     </div>
+                    <input
+                      type="checkbox"
+                      checked={isAllChecked('project_id')}
+                      onChange={(e) => handleAllChange('project_id', e.target.checked)}
+                      style={{ display: 'none' }}
+                    />
                     <span className="filter-checkbox-label">All</span>
                   </label>
                   {filters?.projects.map(p => (
                     <label className="filter-checkbox-option" key={p.id}>
-                      <div className={`filter-checkbox ${(pendingFilters.project_id || []).includes(p.id) ? 'checked' : ''}`}>
-                        {(pendingFilters.project_id || []).includes(p.id) && <img src={`${BASE}/icons/material.svg`} alt="Check" style={{ width: 12, height: 12 }} />}
+                      <div className={`filter-checkbox ${isFilterChecked('project_id', p.id) ? 'checked' : ''}`}>
+                        {isFilterChecked('project_id', p.id) && <span style={{ color: '#fff', fontSize: 10 }}>✓</span>}
                       </div>
                       <input
                         type="checkbox"
-                        checked={(pendingFilters.project_id || []).includes(p.id)}
+                        checked={isFilterChecked('project_id', p.id)}
                         onChange={(e) => handleFilterChange('project_id', p.id, e.target.checked)}
                         style={{ display: 'none' }}
                       />
@@ -395,23 +415,29 @@ export default function WorklistPage() {
                 </div>
               </div>
               <div className="filter-column-divider" />
-              <div className="filter-column">
+              <div className="filter-column" style={{ width: 146 }}>
                 <div className="filter-column-label">TASK</div>
                 <div className="filter-options">
                   <label className="filter-checkbox-option">
-                    <div className={`filter-checkbox ${isAllSelected('status') ? 'checked' : ''}`}>
-                      {isAllSelected('status') && <img src={`${BASE}/icons/material.svg`} alt="Check" style={{ width: 12, height: 12 }} />}
+                    <div className={`filter-checkbox ${isAllChecked('status') ? 'checked' : ''}`}>
+                      {isAllChecked('status') && <span style={{ color: '#fff', fontSize: 10 }}>✓</span>}
                     </div>
+                    <input
+                      type="checkbox"
+                      checked={isAllChecked('status')}
+                      onChange={(e) => handleAllChange('status', e.target.checked)}
+                      style={{ display: 'none' }}
+                    />
                     <span className="filter-checkbox-label">All</span>
                   </label>
                   {filters?.statuses.map(s => (
                     <label className="filter-checkbox-option" key={s.value}>
-                      <div className={`filter-checkbox ${(pendingFilters.status || []).includes(s.value) ? 'checked' : ''}`}>
-                        {(pendingFilters.status || []).includes(s.value) && <img src={`${BASE}/icons/material.svg`} alt="Check" style={{ width: 12, height: 12 }} />}
+                      <div className={`filter-checkbox ${isFilterChecked('status', s.value) ? 'checked' : ''}`}>
+                        {isFilterChecked('status', s.value) && <span style={{ color: '#fff', fontSize: 10 }}>✓</span>}
                       </div>
                       <input
                         type="checkbox"
-                        checked={(pendingFilters.status || []).includes(s.value)}
+                        checked={isFilterChecked('status', s.value)}
                         onChange={(e) => handleFilterChange('status', s.value, e.target.checked)}
                         style={{ display: 'none' }}
                       />

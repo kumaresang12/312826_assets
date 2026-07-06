@@ -559,7 +559,7 @@ body {
 
 /* Dashboard Page Styles */
 .dashboard-page {
-  padding: 0 var(--spacing-sm);
+  padding: 0 8px;
 }
 
 .dashboard-header {
@@ -850,7 +850,7 @@ body {
   font-weight: 500;
   color: var(--color-secondary);
   line-height: 32px;
-  margin-bottom: 1px;
+  margin-bottom: 2px;
 }
 
 .worklist-subtitle {
@@ -958,14 +958,15 @@ body {
   background: var(--color-success);
 }
 
-.worklist-table-container {
+/* Flat Table Styles */
+.worklist-flat-table-container {
   background: var(--color-white);
   border: 1px solid var(--color-success);
   border-radius: 12px;
   overflow: hidden;
 }
 
-.worklist-table-header {
+.worklist-flat-table-header {
   display: flex;
   align-items: center;
   padding: 10px 16px;
@@ -974,7 +975,7 @@ body {
   gap: 16px;
 }
 
-.worklist-table-header-cell {
+.worklist-flat-col {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -984,37 +985,37 @@ body {
   line-height: 18px;
 }
 
-.worklist-table-header-cell.client {
+.worklist-flat-col.client {
   width: 265px;
   flex-shrink: 0;
 }
 
-.worklist-table-header-cell.project {
+.worklist-flat-col.project {
   width: 265px;
   flex-shrink: 0;
 }
 
-.worklist-table-header-cell.step {
+.worklist-flat-col.step {
   width: 221px;
   flex-shrink: 0;
 }
 
-.worklist-table-header-cell.task {
+.worklist-flat-col.task {
   width: 220px;
   flex-shrink: 0;
 }
 
-.worklist-table-header-cell.status {
+.worklist-flat-col.status {
   width: 160px;
-  flex: 1;
+  flex-shrink: 0;
 }
 
-.worklist-table-header-cell.actions {
+.worklist-flat-col.actions {
   width: 40px;
   flex-shrink: 0;
 }
 
-.worklist-table-row {
+.worklist-flat-row {
   display: flex;
   align-items: center;
   padding: 16px;
@@ -1022,35 +1023,35 @@ body {
   gap: 16px;
 }
 
-.worklist-table-row:last-child {
+.worklist-flat-row:last-child {
   border-bottom: none;
 }
 
-.worklist-table-cell {
+.worklist-flat-cell {
   font-size: 13px;
   font-weight: 400;
   color: var(--color-primary);
   line-height: 20px;
 }
 
-.worklist-table-cell.client {
+.worklist-flat-cell.client {
   width: 265px;
   flex-shrink: 0;
   font-weight: 500;
   color: var(--color-secondary);
 }
 
-.worklist-table-cell.project {
+.worklist-flat-cell.project {
   width: 265px;
   flex-shrink: 0;
 }
 
-.worklist-table-cell.step {
+.worklist-flat-cell.step {
   width: 221px;
   flex-shrink: 0;
 }
 
-.worklist-table-cell.task {
+.worklist-flat-cell.task {
   width: 220px;
   flex-shrink: 0;
   display: flex;
@@ -1058,12 +1059,12 @@ body {
   gap: 8px;
 }
 
-.worklist-table-cell.status {
+.worklist-flat-cell.status {
   width: 160px;
-  flex: 1;
+  flex-shrink: 0;
 }
 
-.worklist-table-cell.actions {
+.worklist-flat-cell.actions {
   width: 40px;
   flex-shrink: 0;
 }
@@ -1089,13 +1090,6 @@ body {
 
 .worklist-status-dot.completed {
   background: var(--color-review);
-}
-
-.worklist-status-label {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--color-secondary);
-  line-height: 20px;
 }
 
 .worklist-mark-btn {
@@ -1287,23 +1281,9 @@ body {
 }
 
 .filter-column {
-  flex: 1;
-  min-width: 0;
-}
-
-.filter-column:first-child {
-  width: 168px;
-  flex: none;
-}
-
-.filter-column:nth-child(3) {
-  width: 168px;
-  flex: none;
-}
-
-.filter-column:last-child {
-  width: 146px;
-  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .filter-column-divider {
@@ -1320,7 +1300,7 @@ body {
   line-height: 150%;
   letter-spacing: -0.1px;
   text-transform: uppercase;
-  margin-bottom: 8px;
+  margin-bottom: 15px;
 }
 
 .filter-options {
