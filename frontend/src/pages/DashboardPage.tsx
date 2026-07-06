@@ -1,43 +1,59 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BASE } from '../api-client';
+import type { DashboardStatsResponse, ActivityListResponse, ActivityItem } from '../types';
 
-interface DashboardStats {
-  review_count: number;
-  approval_count: number;
-  input_required_count: number;
-  completed_count: number;
-  overdue_count: number;
-}
-
-interface ActivityItem {
-  id: string;
-  type: 'task_completed' | 'project_updated' | 'comment_added';
-  description: string;
-  timestamp: string;
-  entity_type: 'task' | 'project';
-  entity_id: string;
-}
-
-const MOCK_STATS: DashboardStats = {
-  review_count: 5,
-  approval_count: 3,
-  input_required_count: 4,
-  completed_count: 8,
-  overdue_count: 2,
+const MOCK_STATS: DashboardStatsResponse = {
+  total_tasks: 20,
+  tasks_by_status: [
+    { status: 'Review', count: 5 },
+    { status: 'Approval', count: 3 },
+    { status: 'Input Required', count: 4 },
+    { status: 'Completed', count: 8 },
+  ],
+  overdue_tasks: 2,
+  tasks_due_today: 3,
+  tasks_completed_this_week: 8,
+  clients_count: 5,
+  projects_count: 8,
 };
 
-const MOCK_ACTIVITY: ActivityItem[] = [
-  { id: 'a1', type: 'task_completed', description: 'Profile and Insights task completed', timestamp: '2 hours ago', entity_type: 'task', entity_id: 't1' },
-  { id: 'a2', type: 'project_updated', description: 'Technology Reinvention project updated', timestamp: '4 hours ago', entity_type: 'project', entity_id: 'p1' },
-  { id: 'a3', type: 'comment_added', description: 'New comment on SAP S/4HANA Enhancement', timestamp: '1 day ago', entity_type: 'project', entity_id: 'p2' },
-  { id: 'a4', type: 'task_completed', description: 'Feedback Phase / Analysis completed', timestamp: '2 days ago', entity_type: 'task', entity_id: 't4' },
-];
+const MOCK_ACTIVITY: ActivityListResponse = {
+  activities: [
+    { id: 'a1', action: 'completed', entity_type: 'task', entity_id: 't1', entity_name: 'Profile and Insights task', project_name: 'Technology Reinvention', client_name: 'Blue Wave', timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() },
+    { id: 'a2', action: 'updated', entity_type: 'project', entity_id: 'p1', entity_name: 'Technology Reinvention project', project_name: null, client_name: 'Blue Wave', timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString() },
+    { id: 'a3', action: 'commented', entity_type: 'project', entity_id: 'p2', entity_name: 'SAP S/4HANA Enhancement', project_name: null, client_name: 'Blue Wave', timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() },
+    { id: 'a4', action: 'completed', entity_type: 'task', entity_id: 't4', entity_name: 'Feedback Phase / Analysis', project_name: 'SAP S/4HANA Enhancement', client_name: 'Blue Wave', timestamp: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString() },
+  ],
+};
+
+function formatTimestamp(timestamp: string): string {
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  if (diffHours < 1) return 'Just now';
+  if (diffHours < 24) return `${diffHours} hours ago`;
+  if (diffDays === 1) return '1 day ago';
+  return `${diffDays} days ago`;
+}
+
+function getActionText(action: ActivityItem['action']): string {
+  switch (action) {
+    case 'completed': return 'completed';
+    case 'assigned': return 'assigned';
+    case 'updated': return 'updated';
+    case 'created': return 'created';
+    case 'commented': return 'commented on';
+    default: return action;
+  }
+}
 
 export default function DashboardPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [stats, setStats] = useState<DashboardStatsResponse | null>(null);
   const [activity, setActivity] = useState<ActivityItem[]>([]);
 
   useEffect(() => {
@@ -46,7 +62,7 @@ export default function DashboardPage() {
       try {
         await new Promise(r => setTimeout(r, 300));
         setStats(MOCK_STATS);
-        setActivity(MOCK_ACTIVITY);
+        setActivity(MOCK_ACTIVITY.activities);
       } finally {
         setLoading(false);
       }
@@ -64,6 +80,11 @@ export default function DashboardPage() {
     } else {
       navigate('/worklist');
     }
+  };
+
+  const getStatByStatus = (status: string): number => {
+    const found = stats?.tasks_by_status.find(s => s.status === status);
+    return found?.count || 0;
   };
 
   if (loading) {
@@ -90,7 +111,7 @@ export default function DashboardPage() {
             <img src={`${BASE}/icons/svg-dashboard-review.svg`} alt="review" style={{ width: '24px', height: '24px' }} />
           </div>
           <div className="stat-content">
-            <span className="stat-value">{stats?.review_count || 0}</span>
+            <span className="stat-value">{getStatByStatus('Review')}</span>
             <span className="stat-label">Review</span>
           </div>
         </button>
@@ -99,7 +120,7 @@ export default function DashboardPage() {
             <img src={`${BASE}/icons/svg-dashboard-approval.svg`} alt="approval" style={{ width: '24px', height: '24px' }} />
           </div>
           <div className="stat-content">
-            <span className="stat-value">{stats?.approval_count || 0}</span>
+            <span className="stat-value">{getStatByStatus('Approval')}</span>
             <span className="stat-label">Approval</span>
           </div>
         </button>
@@ -108,7 +129,7 @@ export default function DashboardPage() {
             <img src={`${BASE}/icons/svg-dashboard-input.svg`} alt="input" style={{ width: '24px', height: '24px' }} />
           </div>
           <div className="stat-content">
-            <span className="stat-value">{stats?.input_required_count || 0}</span>
+            <span className="stat-value">{getStatByStatus('Input Required')}</span>
             <span className="stat-label">Input Required</span>
           </div>
         </button>
@@ -117,7 +138,7 @@ export default function DashboardPage() {
             <img src={`${BASE}/icons/svg-dashboard-completed.svg`} alt="completed" style={{ width: '24px', height: '24px' }} />
           </div>
           <div className="stat-content">
-            <span className="stat-value">{stats?.completed_count || 0}</span>
+            <span className="stat-value">{getStatByStatus('Completed')}</span>
             <span className="stat-label">Completed</span>
           </div>
         </button>
@@ -135,7 +156,7 @@ export default function DashboardPage() {
               <img src={`${BASE}/icons/svg-dashboard-overdue.svg`} alt="overdue" style={{ width: '20px', height: '20px' }} />
             </div>
             <div className="overdue-content">
-              <span className="overdue-count">{stats?.overdue_count || 0}</span>
+              <span className="overdue-count">{stats?.overdue_tasks || 0}</span>
               <span className="overdue-label">tasks are overdue</span>
             </div>
           </div>
@@ -154,8 +175,8 @@ export default function DashboardPage() {
                   <img src={`${BASE}/icons/svg-dashboard-activity.svg`} alt="activity" style={{ width: '16px', height: '16px' }} />
                 </div>
                 <div className="activity-content">
-                  <span className="activity-description">{item.description}</span>
-                  <span className="activity-time">{item.timestamp}</span>
+                  <span className="activity-description">{item.entity_name} {getActionText(item.action)}</span>
+                  <span className="activity-time">{formatTimestamp(item.timestamp)}</span>
                 </div>
               </button>
             ))}

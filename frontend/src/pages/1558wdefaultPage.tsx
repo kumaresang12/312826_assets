@@ -307,6 +307,7 @@ export default function WorklistPage() {
             src={`${BASE}/icons/svg-4.svg`}
             alt="expand"
             className={`project-chevron ${isExpanded ? 'expanded' : ''}`}
+            style={{ width: '14px', height: '14px' }}
           />
           <span className="project-name">{project.name}</span>
           <span className="project-meta">{project.step_count} steps · {project.task_count} tasks</span>
@@ -325,6 +326,7 @@ export default function WorklistPage() {
                   <span className="task-step-name">{task.name}</span>
                   {renderTaskType(task)}
                   <div className="task-status">{renderTaskStatus(task)}</div>
+                  <div className="task-action" />
                 </div>
               ))
             )}
@@ -342,6 +344,7 @@ export default function WorklistPage() {
             src={`${BASE}/icons/svg-3.svg`}
             alt="expand"
             className={`client-chevron ${isExpanded ? 'expanded' : ''}`}
+            style={{ width: '16px', height: '16px' }}
           />
           <span className="client-name">{client.name}</span>
           <span className="client-meta">{client.project_count} projects · {client.task_count} tasks</span>
@@ -369,7 +372,7 @@ export default function WorklistPage() {
       </div>
       <div className="search-filter-bar">
         <div className="search-input-wrapper">
-          <img src={`${BASE}/icons/svg.svg`} alt="search" className="search-icon" />
+          <img src={`${BASE}/icons/svg.svg`} alt="search" className="search-icon" style={{ width: '16px', height: '16px' }} />
           <input
             type="text"
             className="search-input"
@@ -379,15 +382,15 @@ export default function WorklistPage() {
           />
         </div>
         <button className="filter-btn" title="Filter">
-          <img src={`${BASE}/icons/svg-1.svg`} alt="filter" />
+          <img src={`${BASE}/icons/svg-1.svg`} alt="filter" style={{ width: '18px', height: '18px' }} />
         </button>
         <div className="view-toggle">
           <button className="view-toggle-btn" onClick={handleViewToggle} title="Flat view">
-            <img src={`${BASE}/icons/svg-1.svg`} alt="list" />
+            <img src={`${BASE}/icons/svg-1.svg`} alt="list" style={{ width: '16px', height: '16px' }} />
           </button>
           <div className="view-toggle-divider" />
           <button className="view-toggle-btn active" title="Hierarchical view">
-            <img src={`${BASE}/icons/svg-2.svg`} alt="hierarchy" />
+            <img src={`${BASE}/icons/svg-2.svg`} alt="hierarchy" style={{ width: '16px', height: '16px' }} />
           </button>
         </div>
       </div>

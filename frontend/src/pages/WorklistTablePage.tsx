@@ -24,16 +24,16 @@ interface FlatWorklistParams {
 }
 
 const MOCK_TASKS: FlatTask[] = [
-  { id: 't1', client_name: 'Blue Wave', project_name: 'Technology Reinvention', step_name: 'Profile and Insights', task_name: 'Profile and Insights', status: 'Review' },
-  { id: 't2', client_name: 'Blue Wave', project_name: 'Technology Reinvention', step_name: 'Profile and Insights', task_name: 'Profile and Insights', status: 'Completed' },
-  { id: 't3', client_name: 'Blue Wave', project_name: 'Technology Reinvention', step_name: 'Strategy Development', task_name: 'Strategy Development', status: 'Input Required' },
-  { id: 't4', client_name: 'Blue Wave', project_name: 'SAP S/4HANA Enhancement', step_name: 'Feedback Phase / Analysis', task_name: 'Feedback Phase / Analysis', status: 'Completed' },
-  { id: 't5', client_name: 'Blue Wave', project_name: 'SAP S/4HANA Enhancement', step_name: 'Implementation Review', task_name: 'Implementation Review', status: 'Review' },
-  { id: 't6', client_name: 'Apex Global', project_name: 'SAP S/4HANA Optimization', step_name: 'Post-Implementation / Review', task_name: 'Post-Implementation / Review', status: 'Input Required' },
-  { id: 't7', client_name: 'Apex Global', project_name: 'SAP S/4HANA Optimization', step_name: 'Performance Testing', task_name: 'Performance Testing', status: 'Review' },
-  { id: 't8', client_name: 'Apex Global', project_name: 'SAP S/4HANA Future', step_name: 'Strategic Phase / Future Planning', task_name: 'Strategic Phase / Future Planning', status: 'Input Required' },
-  { id: 't9', client_name: 'Meridian Corp', project_name: 'SAP S/4HANA Maintenance', step_name: 'Maintenance Phase / Updates', task_name: 'Maintenance Phase / Updates', status: 'Approval' },
-  { id: 't10', client_name: 'Meridian Corp', project_name: 'SAP S/4HANA Maintenance', step_name: 'Security Patching', task_name: 'Security Patching', status: 'Input Required' },
+  { id: 't1', client_name: 'Blue Wave', project_name: 'Technology Reinvention', step_name: 'Profile and Insights', task_name: 'Review', status: 'Review' },
+  { id: 't2', client_name: 'Blue Wave', project_name: 'Technology Reinvention', step_name: 'Profile and Insights', task_name: 'Approval', status: 'Completed' },
+  { id: 't3', client_name: 'Blue Wave', project_name: 'Technology Reinvention', step_name: 'Strategy Development', task_name: 'Input Required', status: 'Input Required' },
+  { id: 't4', client_name: 'Blue Wave', project_name: 'SAP S/4HANA Enhancement', step_name: 'Feedback Phase / Analysis', task_name: 'Approval', status: 'Completed' },
+  { id: 't5', client_name: 'Blue Wave', project_name: 'SAP S/4HANA Enhancement', step_name: 'Implementation Review', task_name: 'Review', status: 'Review' },
+  { id: 't6', client_name: 'Apex Global', project_name: 'SAP S/4HANA Optimization', step_name: 'Post-Implementation / Review', task_name: 'Input Required', status: 'Input Required' },
+  { id: 't7', client_name: 'Apex Global', project_name: 'SAP S/4HANA Optimization', step_name: 'Performance Testing', task_name: 'Review', status: 'Review' },
+  { id: 't8', client_name: 'Apex Global', project_name: 'SAP S/4HANA Future', step_name: 'Strategic Phase / Future Planning', task_name: 'Input Required', status: 'Input Required' },
+  { id: 't9', client_name: 'Meridian Corp', project_name: 'SAP S/4HANA Maintenance', step_name: 'Maintenance Phase / Updates', task_name: 'Approval', status: 'Approval' },
+  { id: 't10', client_name: 'Meridian Corp', project_name: 'SAP S/4HANA Maintenance', step_name: 'Security Patching', task_name: 'Input Required', status: 'Input Required' },
 ];
 
 export default function WorklistTablePage() {
@@ -293,7 +293,7 @@ export default function WorklistTablePage() {
               <span className="cell-step-name">{task.step_name}</span>
             </div>
             <div className="flat-table-cell task-col">
-              <span className="cell-status-dot" style={{ background: getStatusDotColor(task.status) }} />
+              <span className="cell-status-dot" style={{ background: getStatusDotColor(task.status === 'Completed' ? 'Review' : task.status) }} />
               <span className="cell-task-name">{task.status === 'Completed' ? 'Review' : task.status}</span>
             </div>
             <div className="flat-table-cell status-col">
@@ -365,22 +365,19 @@ export default function WorklistTablePage() {
             </div>
             <div className="filter-panel-divider" />
             <div className="filter-panel-content">
-              <div className="filter-section">
+              <div className="filter-section filter-section-client">
                 <span className="filter-section-label">CLIENT</span>
                 <div className="filter-checkboxes">
-                  <label className="filter-checkbox-item">
-                    <span className={`filter-checkbox ${allClientsSelected ? 'checked' : ''}`} onClick={handleSelectAllClients}>
-                      {allClientsSelected && <img src={`${BASE}/icons/material.svg`} alt="check" style={{ width: '12px', height: '12px' }} />}
+                  <label className="filter-checkbox-item" onClick={handleSelectAllClients}>
+                    <span className={`filter-checkbox ${allClientsSelected ? 'checked' : ''}`}>
+                      {allClientsSelected && <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                     </span>
                     <span className="filter-checkbox-label">All</span>
                   </label>
                   {filters?.clients.map(client => (
-                    <label key={client.id} className="filter-checkbox-item">
-                      <span
-                        className={`filter-checkbox ${selectedClients.includes(client.id) ? 'checked' : ''}`}
-                        onClick={() => toggleClientFilter(client.id)}
-                      >
-                        {selectedClients.includes(client.id) && <img src={`${BASE}/icons/material.svg`} alt="check" style={{ width: '12px', height: '12px' }} />}
+                    <label key={client.id} className="filter-checkbox-item" onClick={() => toggleClientFilter(client.id)}>
+                      <span className={`filter-checkbox ${selectedClients.includes(client.id) ? 'checked' : ''}`}>
+                        {selectedClients.includes(client.id) && <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                       </span>
                       <span className="filter-checkbox-label">{client.name}</span>
                     </label>
@@ -388,22 +385,19 @@ export default function WorklistTablePage() {
                 </div>
               </div>
               <div className="filter-section-divider-vertical" />
-              <div className="filter-section">
+              <div className="filter-section filter-section-project">
                 <span className="filter-section-label">PROJECT</span>
                 <div className="filter-checkboxes">
-                  <label className="filter-checkbox-item">
-                    <span className={`filter-checkbox ${allProjectsSelected ? 'checked' : ''}`} onClick={handleSelectAllProjects}>
-                      {allProjectsSelected && <img src={`${BASE}/icons/material.svg`} alt="check" style={{ width: '12px', height: '12px' }} />}
+                  <label className="filter-checkbox-item" onClick={handleSelectAllProjects}>
+                    <span className={`filter-checkbox ${allProjectsSelected ? 'checked' : ''}`}>
+                      {allProjectsSelected && <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                     </span>
                     <span className="filter-checkbox-label">All</span>
                   </label>
                   {filters?.projects.map(project => (
-                    <label key={project.id} className="filter-checkbox-item">
-                      <span
-                        className={`filter-checkbox ${selectedProjects.includes(project.id) ? 'checked' : ''}`}
-                        onClick={() => toggleProjectFilter(project.id)}
-                      >
-                        {selectedProjects.includes(project.id) && <img src={`${BASE}/icons/material.svg`} alt="check" style={{ width: '12px', height: '12px' }} />}
+                    <label key={project.id} className="filter-checkbox-item" onClick={() => toggleProjectFilter(project.id)}>
+                      <span className={`filter-checkbox ${selectedProjects.includes(project.id) ? 'checked' : ''}`}>
+                        {selectedProjects.includes(project.id) && <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                       </span>
                       <span className="filter-checkbox-label">{project.name}</span>
                     </label>
@@ -411,22 +405,19 @@ export default function WorklistTablePage() {
                 </div>
               </div>
               <div className="filter-section-divider-vertical" />
-              <div className="filter-section">
+              <div className="filter-section filter-section-task">
                 <span className="filter-section-label">TASK</span>
                 <div className="filter-checkboxes">
-                  <label className="filter-checkbox-item">
-                    <span className={`filter-checkbox ${allStatusesSelected ? 'checked' : ''}`} onClick={handleSelectAllStatuses}>
-                      {allStatusesSelected && <img src={`${BASE}/icons/material.svg`} alt="check" style={{ width: '12px', height: '12px' }} />}
+                  <label className="filter-checkbox-item" onClick={handleSelectAllStatuses}>
+                    <span className={`filter-checkbox ${allStatusesSelected ? 'checked' : ''}`}>
+                      {allStatusesSelected && <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                     </span>
                     <span className="filter-checkbox-label">All</span>
                   </label>
                   {filters?.statuses.map(status => (
-                    <label key={status} className="filter-checkbox-item">
-                      <span
-                        className={`filter-checkbox ${selectedStatuses.includes(status) ? 'checked' : ''}`}
-                        onClick={() => toggleStatusFilter(status)}
-                      >
-                        {selectedStatuses.includes(status) && <img src={`${BASE}/icons/material.svg`} alt="check" style={{ width: '12px', height: '12px' }} />}
+                    <label key={status} className="filter-checkbox-item" onClick={() => toggleStatusFilter(status)}>
+                      <span className={`filter-checkbox ${selectedStatuses.includes(status) ? 'checked' : ''}`}>
+                        {selectedStatuses.includes(status) && <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                       </span>
                       <span className="filter-checkbox-label">{status}</span>
                     </label>
