@@ -7,8 +7,8 @@
   "protocol": "http",
   "sdk_provider": null,
   "model": "nova-pro",
-  "port": 41681,
-  "created_at": "2026-07-01T12:42:32.576121+00:00",
+  "port": 58903,
+  "created_at": "2026-07-06T15:19:58.720239+00:00",
   "status": "built",
   "files": [
     "instructions.md",
