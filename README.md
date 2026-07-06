@@ -1,28 +1,99 @@
-# 312826_riai-assets
+# Zelda Application API
 
-This repository is part of the ReInvention.AI platform.
+REST API for Zelda game character management system built with FastAPI.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Character Management**: Create, read, update, and delete Zelda characters
+- **Quest System**: Manage quests with different difficulties and statuses  
+- **Item Inventory**: Handle weapons, armor, consumables, and materials
+- **Search & Filtering**: Advanced filtering and pagination for all entities
+- **In-Memory Storage**: Fast in-memory data store for development
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## Continuous Integration (CI) Pipeline
+2. **Run the application**:
+   ```bash
+   python app.py
+   ```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. **Access the API**:
+   - API Documentation: http://localhost:8000/docs
+   - Health Check: http://localhost:8000/api/v1/health
+
+### Docker
+
+1. **Build and run**:
+   ```bash
+   docker build -t zelda-api .
+   docker run -p 8000:8000 zelda-api
+   ```
+
+## API Endpoints
+
+### Characters
+- `GET /api/v1/characters` - List all characters with filtering
+- `POST /api/v1/characters` - Create a new character
+- `GET /api/v1/characters/{id}` - Get character by ID
+- `PUT /api/v1/characters/{id}` - Update character
+- `DELETE /api/v1/characters/{id}` - Delete character
+
+### Quests
+- `GET /api/v1/quests` - List all quests with filtering
+- `POST /api/v1/quests` - Create a new quest
+- `GET /api/v1/quests/{id}` - Get quest by ID
+- `PUT /api/v1/quests/{id}` - Update quest
+- `DELETE /api/v1/quests/{id}` - Delete quest
+
+### Items
+- `GET /api/v1/items` - List all items with filtering
+- `POST /api/v1/items` - Create a new item
+- `GET /api/v1/items/{id}` - Get item by ID
+- `PUT /api/v1/items/{id}` - Update item
+- `DELETE /api/v1/items/{id}` - Delete item
+
+## Sample Data
+
+The application includes sample data for testing:
+
+- **5 Characters**: Link, Princess Zelda, Mipha, Daruk, Urbosa
+- **5 Quests**: Various difficulty levels from easy deliveries to legendary battles
+- **5 Items**: Weapons, armor, consumables, materials, and key items
+
+## Configuration
+
+Environment variables can be set in `.env` file:
+
+- `APP_BASE_PATH`: Base path prefix for all routes (default: "")
+
+## Development
+
+The application uses:
+- **FastAPI** for the web framework
+- **Pydantic v2** for data validation
+- **In-memory dict** for data storage
+- **UUID** for entity IDs
+- **Uvicorn** as the ASGI server
+
+## Architecture
+
+```
+src/
+├── main.py          # FastAPI app setup and static file serving
+├── database.py      # In-memory store singleton
+├── models.py        # Entity collection keys
+├── schemas.py       # Pydantic request/response models
+├── routes/
+│   └── api.py       # API route handlers
+└── services/
+    └── core.py      # Business logic and CRUD operations
+```
+
+All data is stored in memory and will be reset when the application restarts. This is suitable for development and testing purposes.
