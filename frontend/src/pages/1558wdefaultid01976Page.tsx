@@ -2,17 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { BASE, get_worklist, get_worklist_filters, mark_task_complete } from '../api-client';
 import type { WorklistResponse, WorklistFilterOptionsResponse, WorklistListParams, TaskStatus } from '../types';
 
-interface FlattenedTask {
-  id: string;
-  clientId: string;
-  clientName: string;
-  projectId: string;
-  projectName: string;
-  stepId: string;
-  stepName: string;
-  phaseName: string | null;
-  taskName: string;
-  status: TaskStatus;
+interface ExpandedState {
+  clients: Record<string, boolean>;
+  projects: Record<string, boolean>;
 }
 
 const WorklistPage: React.FC = () => {
@@ -27,6 +19,8 @@ const WorklistPage: React.FC = () => {
   const [pendingFilters, setPendingFilters] = useState<{ client_id: string[]; project_id: string[]; status: string[] }>({ client_id: [], project_id: [], status: [] });
   const [completing, setCompleting] = useState<string | null>(null);
   const [debounceTimer, setDebounceTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
+  const [expanded, setExpanded] = useState<ExpandedState>({ clients: {}, projects: {} });
 
   const loadData = useCallback(async (params: WorklistListParams) => {
     setLoading(true);
@@ -34,6 +28,15 @@ const WorklistPage: React.FC = () => {
     try {
       const data = await get_worklist(params);
       setWorklist(data);
+      const clientExp: Record<string, boolean> = {};
+      const projectExp: Record<string, boolean> = {};
+      data.clients.forEach(c => {
+        clientExp[c.id] = true;
+        c.projects.forEach(p => {
+          projectExp[p.id] = true;
+        });
+      });
+      setExpanded({ clients: clientExp, projects: projectExp });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -89,10 +92,6 @@ const WorklistPage: React.FC = () => {
     setFilters(prev => ({ ...prev, page_size: Number(e.target.value), page: 1 }));
   };
 
-  const handlePageChange = (newPage: number) => {
-    setFilters(prev => ({ ...prev, page: newPage }));
-  };
-
   const openFilterDropdown = () => {
     setPendingFilters({
       client_id: filters.client_id || [],
@@ -128,17 +127,6 @@ const WorklistPage: React.FC = () => {
     });
   };
 
-  const toggleAllFilter = (type: 'client_id' | 'project_id' | 'status', allValues: string[]) => {
-    setPendingFilters(prev => {
-      const isAllSelected = allValues.every(v => prev[type].includes(v));
-      if (isAllSelected) {
-        return { ...prev, [type]: [] };
-      } else {
-        return { ...prev, [type]: [...allValues] };
-      }
-    });
-  };
-
   const getStatusLabel = (status: TaskStatus): string => {
     switch (status) {
       case 'review': return 'Review';
@@ -149,37 +137,24 @@ const WorklistPage: React.FC = () => {
     }
   };
 
-  const flattenTasks = (data: WorklistResponse): FlattenedTask[] => {
-    const tasks: FlattenedTask[] = [];
-    data.clients.forEach(client => {
-      client.projects.forEach(project => {
-        project.steps.forEach(step => {
-          step.tasks.forEach(task => {
-            tasks.push({
-              id: task.id,
-              clientId: client.id,
-              clientName: client.client_name,
-              projectId: project.id,
-              projectName: project.project_name,
-              stepId: step.id,
-              stepName: step.step_name,
-              phaseName: step.phase_name || null,
-              taskName: task.task_name,
-              status: task.status
-            });
-          });
-        });
-      });
-    });
-    return tasks;
+  const toggleClient = (clientId: string) => {
+    setExpanded(prev => ({
+      ...prev,
+      clients: { ...prev.clients, [clientId]: !prev.clients[clientId] }
+    }));
+  };
+
+  const toggleProject = (projectId: string) => {
+    setExpanded(prev => ({
+      ...prev,
+      projects: { ...prev.projects, [projectId]: !prev.projects[projectId] }
+    }));
   };
 
   const filterCount = (pendingFilters.client_id.length + pendingFilters.project_id.length + pendingFilters.status.length);
-  const flattenedTasks = worklist ? flattenTasks(worklist) : [];
-
-  const isAllClientsSelected = filterOptions ? filterOptions.clients.every(c => pendingFilters.client_id.includes(c.id)) || pendingFilters.client_id.length === 0 : false;
-  const isAllProjectsSelected = filterOptions ? filterOptions.projects.every(p => pendingFilters.project_id.includes(p.id)) || pendingFilters.project_id.length === 0 : false;
-  const isAllStatusesSelected = filterOptions ? filterOptions.statuses.every(s => pendingFilters.status.includes(s)) || pendingFilters.status.length === 0 : false;
+  const isAllClientsSelected = filterOptions ? pendingFilters.client_id.length === 0 : false;
+  const isAllProjectsSelected = filterOptions ? pendingFilters.project_id.length === 0 : false;
+  const isAllStatusesSelected = filterOptions ? pendingFilters.status.length === 0 : false;
 
   return (
     <div className="page-container">
@@ -189,7 +164,7 @@ const WorklistPage: React.FC = () => {
       </div>
       <div className="search-filter-bar">
         <div className="search-input-wrapper">
-          <img src={`${BASE}/icons/svg-58.svg`} alt="" className="search-icon" />
+          <img src={`${BASE}/icons/svg.svg`} alt="" className="search-icon" />
           <input
             type="text"
             className="search-input"
@@ -199,7 +174,7 @@ const WorklistPage: React.FC = () => {
           />
         </div>
         <div className="filter-dropdown-wrapper">
-          <button className="filter-btn" onClick={openFilterDropdown}>
+          <button className="filter-btn" onClick={openFilterDropdown} style={{ borderColor: 'var(--color-success)' }}>
             <img src={`${BASE}/icons/svg-59.svg`} alt="Filter" style={{ width: 18, height: 18 }} />
           </button>
           {filterDropdownOpen && (
@@ -213,9 +188,15 @@ const WorklistPage: React.FC = () => {
                   {filterOptions && (
                     <>
                       <div className="filter-column client">
-                        <div className="filter-column-label">Client</div>
+                        <div className="filter-column-label">CLIENT</div>
                         <div className="filter-options-list">
-                          <div className="filter-option-item" onClick={() => toggleAllFilter('client_id', filterOptions.clients.map(c => c.id))}>
+                          <div className="filter-option-item" onClick={() => {
+                            if (isAllClientsSelected) {
+                              setPendingFilters(prev => ({ ...prev, client_id: filterOptions.clients.map(c => c.id) }));
+                            } else {
+                              setPendingFilters(prev => ({ ...prev, client_id: [] }));
+                            }
+                          }}>
                             <div className="filter-checkbox">
                               <div className={`filter-checkbox-inner${isAllClientsSelected ? ' checked' : ''}`}>
                                 {isAllClientsSelected && (
@@ -244,9 +225,15 @@ const WorklistPage: React.FC = () => {
                         </div>
                       </div>
                       <div className="filter-column project">
-                        <div className="filter-column-label">Project</div>
+                        <div className="filter-column-label">PROJECT</div>
                         <div className="filter-options-list">
-                          <div className="filter-option-item" onClick={() => toggleAllFilter('project_id', filterOptions.projects.map(p => p.id))}>
+                          <div className="filter-option-item" onClick={() => {
+                            if (isAllProjectsSelected) {
+                              setPendingFilters(prev => ({ ...prev, project_id: filterOptions.projects.map(p => p.id) }));
+                            } else {
+                              setPendingFilters(prev => ({ ...prev, project_id: [] }));
+                            }
+                          }}>
                             <div className="filter-checkbox">
                               <div className={`filter-checkbox-inner${isAllProjectsSelected ? ' checked' : ''}`}>
                                 {isAllProjectsSelected && (
@@ -275,9 +262,15 @@ const WorklistPage: React.FC = () => {
                         </div>
                       </div>
                       <div className="filter-column task">
-                        <div className="filter-column-label">Task</div>
+                        <div className="filter-column-label">TASK</div>
                         <div className="filter-options-list">
-                          <div className="filter-option-item" onClick={() => toggleAllFilter('status', filterOptions.statuses)}>
+                          <div className="filter-option-item" onClick={() => {
+                            if (isAllStatusesSelected) {
+                              setPendingFilters(prev => ({ ...prev, status: [...filterOptions.statuses] }));
+                            } else {
+                              setPendingFilters(prev => ({ ...prev, status: [] }));
+                            }
+                          }}>
                             <div className="filter-checkbox">
                               <div className={`filter-checkbox-inner${isAllStatusesSelected ? ' checked' : ''}`}>
                                 {isAllStatusesSelected && (
@@ -310,87 +303,88 @@ const WorklistPage: React.FC = () => {
                 </div>
                 <div className="filter-dropdown-footer">
                   <button className="filter-clear-btn" onClick={clearFilters}>Clear All</button>
-                  <button className="filter-apply-btn" onClick={applyFilters}>Apply{filterCount > 0 ? `(${filterCount})` : ''}</button>
+                  <button className="filter-apply-btn" onClick={applyFilters}>Apply{filterCount > 0 ? ` (${filterCount})` : ''}</button>
                 </div>
               </div>
             </>
           )}
         </div>
         <div className="view-toggle">
-          <button className="view-toggle-btn active" onClick={() => {}}>
-            <img src={`${BASE}/icons/svg-59.svg`} alt="List view" />
+          <button className={`view-toggle-btn${viewMode === 'list' ? ' active' : ''}`} onClick={() => setViewMode('list')}>
+            <img src={`${BASE}/icons/svg-1.svg`} alt="List view" />
           </button>
           <div className="view-toggle-divider"></div>
-          <button className="view-toggle-btn" onClick={() => {}}>
-            <img src={`${BASE}/icons/svg-590.svg`} alt="Grid view" />
+          <button className={`view-toggle-btn${viewMode === 'grid' ? ' active' : ''}`} onClick={() => setViewMode('grid')}>
+            <img src={`${BASE}/icons/svg-2.svg`} alt="Grid view" />
           </button>
         </div>
       </div>
       {loading && <div className="loading-spinner">Loading...</div>}
       {error && <div className="error-message">{error}</div>}
-      {!loading && !error && worklist && (
+      {!loading && !error && worklist && worklist.clients.length === 0 && (
+        <div className="empty-state">No tasks found.</div>
+      )}
+      {!loading && !error && worklist && worklist.clients.length > 0 && (
         <>
-          <div className="worklist-table">
-            <div className="worklist-table-header">
-              <div className="worklist-table-header-col client">
-                <span>Client</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="" />
-              </div>
-              <div className="worklist-table-header-col project">
-                <span>Project</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="" />
-              </div>
-              <div className="worklist-table-header-col step">
-                <span>Step</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="" />
-              </div>
-              <div className="worklist-table-header-col task">
-                <span>Task</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="" />
-              </div>
-              <div className="worklist-table-header-col status">
-                <span>Status</span>
-              </div>
-              <div className="worklist-table-header-col action"></div>
-            </div>
-            {flattenedTasks.length === 0 ? (
-              <div className="empty-state">No tasks found.</div>
-            ) : (
-              flattenedTasks.map(task => (
-                <div className="worklist-table-row" key={task.id}>
-                  <div className="worklist-table-cell client">{task.clientName}</div>
-                  <div className="worklist-table-cell project">{task.projectName}</div>
-                  <div className="worklist-table-cell step">{task.phaseName ? `${task.phaseName} / ${task.stepName}` : task.stepName}</div>
-                  <div className="worklist-table-cell task">
-                    <span className={`status-dot ${task.status}`}></span>
-                    <span className="status-text">{getStatusLabel(task.status)}</span>
-                  </div>
-                  <div className="worklist-table-cell status">
-                    {task.status === 'completed' ? (
-                      <span className="completed-badge">
-                        Completed
-                        <img src={`${BASE}/icons/svg-66.svg`} alt="" />
-                      </span>
-                    ) : (
-                      <button
-                        className="mark-complete-btn"
-                        onClick={() => handleMarkComplete(task.id)}
-                        disabled={completing === task.id}
-                      >
-                        {completing === task.id ? 'Completing...' : 'Mark as Completed'}
-                      </button>
+          <div className="worklist-tree">
+            {worklist.clients.map(client => (
+              <div key={client.id} className="tree-client">
+                <div className="tree-client-header" onClick={() => toggleClient(client.id)}>
+                  <img src={`${BASE}/icons/svg-3.svg`} alt="" className={`tree-chevron${expanded.clients[client.id] ? ' expanded' : ''}`} />
+                  <span className="tree-client-name">{client.client_name}</span>
+                  <span className="tree-client-meta">{client.project_count} projects · {client.total_task_count} tasks</span>
+                </div>
+                {expanded.clients[client.id] && client.projects.map(project => (
+                  <div key={project.id} className="tree-project">
+                    <div className="tree-project-header" onClick={() => toggleProject(project.id)}>
+                      <img src={`${BASE}/icons/svg-4.svg`} alt="" className={`tree-chevron-sm${expanded.projects[project.id] ? ' expanded' : ''}`} />
+                      <span className="tree-project-name">{project.project_name}</span>
+                      <span className="tree-project-meta">{project.step_count} steps · {project.task_count} tasks</span>
+                    </div>
+                    {expanded.projects[project.id] && (
+                      <>
+                        <div className="tree-step-header">
+                          <span className="tree-col-step">STEP</span>
+                          <span className="tree-col-task">TASK</span>
+                          <span className="tree-col-status">STATUS</span>
+                        </div>
+                        {project.steps.map(step => step.tasks.map(task => (
+                          <div key={task.id} className="tree-task-row">
+                            <span className="tree-task-step">{step.phase_name ? `${step.phase_name} / ${step.step_name}` : step.step_name}</span>
+                            <span className="tree-task-type">
+                              <span className={`status-dot ${task.status}`}></span>
+                              <span className="status-text">{getStatusLabel(task.status)}</span>
+                            </span>
+                            <span className="tree-task-action">
+                              {task.status === 'completed' ? (
+                                <span className="completed-badge">
+                                  <img src={`${BASE}/icons/svg-completed-check.svg`} alt="" style={{ width: 13, height: 13 }} />
+                                  Completed
+                                </span>
+                              ) : (
+                                <button
+                                  className="mark-complete-btn"
+                                  onClick={() => handleMarkComplete(task.id)}
+                                  disabled={completing === task.id}
+                                >
+                                  {completing === task.id ? 'Completing...' : 'Mark as Completed'}
+                                </button>
+                              )}
+                            </span>
+                          </div>
+                        )))}
+                      </>
                     )}
                   </div>
-                  <div className="worklist-table-cell action"></div>
-                </div>
-              ))
-            )}
+                ))}
+              </div>
+            ))}
           </div>
-          <div className="pagination-footer">
+          <div className="pagination-footer-tree">
             <div className="pagination-left">
-              <span className="pagination-info">Showing 1–{Math.min(filters.page_size || 10, worklist.total_tasks)} of {worklist.total_tasks} results</span>
+              <span className="pagination-info">{worklist.total_tasks} tasks across {worklist.total_clients} clients</span>
               <div className="pagination-select-wrapper">
-                <span className="pagination-label">Results per page</span>
+                <span className="pagination-label">Clients per page</span>
                 <div className="pagination-select">
                   <select value={filters.page_size || 10} onChange={handlePageSizeChange}>
                     <option value={5}>5</option>
@@ -401,31 +395,6 @@ const WorklistPage: React.FC = () => {
                   <img src={`${BASE}/icons/image.svg`} alt="" className="pagination-select-icon" />
                 </div>
               </div>
-            </div>
-            <div className="pagination-right">
-              <button
-                className="pagination-btn"
-                disabled={(filters.page || 1) <= 1}
-                onClick={() => handlePageChange((filters.page || 1) - 1)}
-              >
-                <img src={`${BASE}/icons/svg-77.svg`} alt="Previous" />
-              </button>
-              {Array.from({ length: Math.min(worklist.pagination.total_pages, 2) }, (_, i) => i + 1).map(page => (
-                <button
-                  key={page}
-                  className={`pagination-btn${(filters.page || 1) === page ? ' active' : ''}`}
-                  onClick={() => handlePageChange(page)}
-                >
-                  <span className="pagination-btn-text">{page}</span>
-                </button>
-              ))}
-              <button
-                className="pagination-btn"
-                disabled={(filters.page || 1) >= worklist.pagination.total_pages}
-                onClick={() => handlePageChange((filters.page || 1) + 1)}
-              >
-                <img src={`${BASE}/icons/svg-78.svg`} alt="Next" />
-              </button>
             </div>
           </div>
         </>
