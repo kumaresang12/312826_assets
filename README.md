@@ -1,28 +1,90 @@
-# 312826_riai-assets
+# Student Check-In System API
 
-This repository is part of the ReInvention.AI platform.
+REST API for student attendance tracking and check-in management with authentication.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Student registration and management
+- JWT-based authentication
+- Check-in/check-out tracking
+- Real-time dashboard statistics
+- Current status monitoring
+- Search and filtering capabilities
+- Pagination support
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Build and run the container:
+```bash
+docker build -t student-checkin-system .
+docker run -p 8000:8000 student-checkin-system
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+2. Run the application:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+- **Swagger UI**: `http://localhost:8000/docs`
+- **ReDoc**: `http://localhost:8000/redoc`
+- **OpenAPI JSON**: `http://localhost:8000/openapi.json`
+
+## Sample Data
+
+The application includes sample student accounts for testing:
+
+- **Student ID**: `STU001`, **Password**: `password123` (Alice Johnson)
+- **Student ID**: `STU002`, **Password**: `password123` (Bob Smith)
+- **Student ID**: `STU003`, **Password**: `password123` (Carol Davis)
+- **Student ID**: `STU004`, **Password**: `password123` (David Wilson)
+- **Student ID**: `STU005`, **Password**: `password123` (Eva Brown)
+
+## Key Endpoints
+
+### Authentication
+- `POST /api/v1/auth/login` - Student login
+
+### Student Management
+- `GET /api/v1/students` - List students with filtering
+- `POST /api/v1/students` - Register new student
+- `GET /api/v1/students/{id}` - Get student details
+- `PUT /api/v1/students/{id}` - Update student
+- `DELETE /api/v1/students/{id}` - Delete student
+
+### Check-in Management
+- `GET /api/v1/checkins` - List check-in records
+- `POST /api/v1/checkins` - Create check-in
+- `PUT /api/v1/checkins/{id}/checkout` - Check-out student
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get statistics
+- `GET /api/v1/students/current-status` - Currently checked-in students
+
+## Data Storage
+
+This implementation uses in-memory storage for simplicity. All data is reset when the application restarts. For production use, integrate with a persistent database system.
+
+## Security Notes
+
+- Default JWT secret key is for development only
+- Change `JWT_SECRET_KEY` environment variable in production
+- Passwords are hashed using bcrypt
+- CORS is configured for development (allow all origins)
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path for the application (optional)
+- `JWT_SECRET_KEY` - Secret key for JWT token signing
