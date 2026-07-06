@@ -1,19 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { BASE, get_worklist, get_worklist_filters, mark_task_complete } from '../api-client';
-import type { WorklistResponse, WorklistFilterOptionsResponse, WorklistParams, Status } from '../types';
-
-interface FlatTask {
-  id: string;
-  clientId: string;
-  clientName: string;
-  projectId: string;
-  projectName: string;
-  stepId: string;
-  stepName: string;
-  phaseName: string | null;
-  taskName: string;
-  status: Status;
-}
+import type { WorklistResponse, WorklistFilterOptionsResponse, WorklistParams, Status, WorklistClientResponse, WorklistProjectResponse } from '../types';
 
 const statusLabels: Record<Status, string> = {
   review: 'Review',
@@ -21,6 +8,19 @@ const statusLabels: Record<Status, string> = {
   input_required: 'Input Required',
   approval: 'Approval',
 };
+
+interface FlatTaskRow {
+  clientId: string;
+  clientName: string;
+  projectId: string;
+  projectName: string;
+  stepId: string;
+  stepName: string;
+  phaseName: string | null;
+  taskId: string;
+  taskName: string;
+  status: Status;
+}
 
 export default function WorklistPage() {
   const [worklist, setWorklist] = useState<WorklistResponse | null>(null);
@@ -40,6 +40,9 @@ export default function WorklistPage() {
   const [page, setPage] = useState(1);
   const [completingTask, setCompletingTask] = useState<string | null>(null);
   const [debounceTimer, setDebounceTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+  const [expandedClients, setExpandedClients] = useState<Set<string>>(new Set());
+  const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
+  const [viewMode, setViewMode] = useState<'list' | 'hierarchy'>('list');
   const filterBtnRef = useRef<HTMLButtonElement>(null);
   const [filterPopupPos, setFilterPopupPos] = useState({ top: 0, left: 0 });
 
@@ -49,6 +52,11 @@ export default function WorklistPage() {
     try {
       const data = await get_worklist(params);
       setWorklist(data);
+      const allClientIds = new Set(data.clients.map(c => c.id));
+      const allProjectIds = new Set<string>();
+      data.clients.forEach(c => c.projects.forEach(p => allProjectIds.add(p.id)));
+      setExpandedClients(allClientIds);
+      setExpandedProjects(allProjectIds);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -179,40 +187,34 @@ export default function WorklistPage() {
     }
   };
 
+  const toggleClientExpand = (clientId: string) => {
+    setExpandedClients(prev => {
+      const next = new Set(prev);
+      if (next.has(clientId)) {
+        next.delete(clientId);
+      } else {
+        next.add(clientId);
+      }
+      return next;
+    });
+  };
+
+  const toggleProjectExpand = (projectId: string) => {
+    setExpandedProjects(prev => {
+      const next = new Set(prev);
+      if (next.has(projectId)) {
+        next.delete(projectId);
+      } else {
+        next.add(projectId);
+      }
+      return next;
+    });
+  };
+
   const filterCount = tempSelectedClients.length + tempSelectedProjects.length + tempSelectedStatuses.length;
   const allClientsSelected = filters ? tempSelectedClients.length === filters.clients.length : false;
   const allProjectsSelected = filters ? tempSelectedProjects.length === filters.projects.length : false;
   const allStatusesSelected = filters ? tempSelectedStatuses.length === filters.statuses.length : false;
-
-  const flatTasks: FlatTask[] = [];
-  if (worklist) {
-    worklist.clients.forEach(client => {
-      client.projects.forEach(project => {
-        project.steps.forEach(step => {
-          step.tasks.forEach(task => {
-            flatTasks.push({
-              id: task.id,
-              clientId: client.id,
-              clientName: client.client_name,
-              projectId: project.id,
-              projectName: project.project_name,
-              stepId: step.id,
-              stepName: step.step_name,
-              phaseName: step.phase_name || null,
-              taskName: task.task_name,
-              status: task.status,
-            });
-          });
-        });
-      });
-    });
-  }
-
-  const totalItems = worklist?.pagination.total_items || 0;
-  const totalPages = worklist?.pagination.total_pages || 1;
-  const currentPage = worklist?.pagination.page || 1;
-  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const endItem = Math.min(currentPage * pageSize, totalItems);
 
   const renderCheckbox = (checked: boolean, onClick: () => void) => (
     <div className="filter-checkbox" onClick={onClick}>
@@ -225,6 +227,190 @@ export default function WorklistPage() {
       </div>
     </div>
   );
+
+  const getFlatTaskRows = (): FlatTaskRow[] => {
+    if (!worklist) return [];
+    const rows: FlatTaskRow[] = [];
+    worklist.clients.forEach((client: WorklistClientResponse) => {
+      client.projects.forEach((project: WorklistProjectResponse) => {
+        project.steps.forEach(step => {
+          step.tasks.forEach(task => {
+            rows.push({
+              clientId: client.id,
+              clientName: client.client_name,
+              projectId: project.id,
+              projectName: project.project_name,
+              stepId: step.id,
+              stepName: step.step_name,
+              phaseName: step.phase_name || null,
+              taskId: task.id,
+              taskName: task.task_name,
+              status: task.status,
+            });
+          });
+        });
+      });
+    });
+    return rows;
+  };
+
+  const renderListView = () => {
+    const rows = getFlatTaskRows();
+    const startIdx = (page - 1) * pageSize;
+    const paginatedRows = rows.slice(startIdx, startIdx + pageSize);
+    return (
+      <div className="worklist-table-list">
+        <div className="table-header-row">
+          <div className="table-header-cell client-cell">
+            <span>Client</span>
+            <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12 }} />
+          </div>
+          <div className="table-header-cell project-cell">
+            <span>Project</span>
+            <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12 }} />
+          </div>
+          <div className="table-header-cell step-cell">
+            <span>Step</span>
+            <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12 }} />
+          </div>
+          <div className="table-header-cell task-cell">
+            <span>Task</span>
+            <img src={`${BASE}/icons/svg-61.svg`} alt="sort" style={{ width: 12, height: 12 }} />
+          </div>
+          <div className="table-header-cell status-cell">
+            <span>Status</span>
+          </div>
+          <div className="table-header-cell action-cell"></div>
+        </div>
+        {paginatedRows.map(row => {
+          const isCompleting = completingTask === row.taskId;
+          const isCompleted = row.status === 'completed';
+          const displayStep = row.phaseName ? `${row.phaseName} / ${row.stepName}` : row.stepName;
+          return (
+            <div className="table-data-row" key={row.taskId}>
+              <div className="table-data-cell client-cell">
+                <span className="cell-text-bold">{row.clientName}</span>
+              </div>
+              <div className="table-data-cell project-cell">
+                <span className="cell-text-muted">{row.projectName}</span>
+              </div>
+              <div className="table-data-cell step-cell">
+                <span className="cell-text-muted">{displayStep}</span>
+              </div>
+              <div className="table-data-cell task-cell">
+                <span className={`status-dot ${row.status}`} />
+                <span className="cell-text-normal">{statusLabels[row.status]}</span>
+              </div>
+              <div className="table-data-cell status-cell">
+                {isCompleted ? (
+                  <div className="completed-badge-inline">
+                    <span>Completed</span>
+                    <img src={`${BASE}/icons/svg-66.svg`} alt="check" style={{ width: 13, height: 13 }} />
+                  </div>
+                ) : (
+                  <button
+                    className="mark-complete-btn"
+                    onClick={() => handleMarkComplete(row.taskId)}
+                    disabled={isCompleting}
+                  >
+                    {isCompleting ? 'Completing...' : 'Mark as Completed'}
+                  </button>
+                )}
+              </div>
+              <div className="table-data-cell action-cell"></div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const renderHierarchyView = () => {
+    if (!worklist) return null;
+    return (
+      <div className="worklist-hierarchy">
+        {worklist.clients.map((client: WorklistClientResponse) => {
+          const isClientExpanded = expandedClients.has(client.id);
+          return (
+            <div key={client.id} className="hierarchy-client">
+              <div className="client-row" onClick={() => toggleClientExpand(client.id)}>
+                <img
+                  src={`${BASE}/icons/svg-77.svg`}
+                  alt="expand"
+                  className={`client-chevron ${!isClientExpanded ? 'collapsed' : ''}`}
+                />
+                <span className="client-name">{client.client_name}</span>
+                <span className="client-meta">{client.project_count} projects · {client.total_task_count} tasks</span>
+              </div>
+              {isClientExpanded && client.projects.map((project: WorklistProjectResponse) => {
+                const isProjectExpanded = expandedProjects.has(project.id);
+                return (
+                  <div key={project.id} className="hierarchy-project">
+                    <div className="project-row" onClick={() => toggleProjectExpand(project.id)}>
+                      <img
+                        src={`${BASE}/icons/svg-77.svg`}
+                        alt="expand"
+                        className={`project-chevron ${!isProjectExpanded ? 'collapsed' : ''}`}
+                      />
+                      <span className="project-name">{project.project_name}</span>
+                      <span className="project-meta">{project.step_count} steps · {project.task_count} tasks</span>
+                    </div>
+                    {isProjectExpanded && (
+                      <>
+                        <div className="step-header">
+                          <span className="step-header-col step-col">STEP</span>
+                          <span className="step-header-col task-col">TASK</span>
+                          <span className="step-header-col status-col">STATUS</span>
+                          <span className="step-header-col action-col"></span>
+                        </div>
+                        {project.steps.map(step => (
+                          step.tasks.map(task => {
+                            const isCompleting = completingTask === task.id;
+                            const isCompleted = task.status === 'completed';
+                            const displayStep = step.phase_name ? `${step.phase_name} / ${step.step_name}` : step.step_name;
+                            return (
+                              <div className="task-row" key={task.id}>
+                                <span className="task-step-name">{displayStep}</span>
+                                <div className="task-status">
+                                  <span className={`status-dot ${task.status}`} />
+                                  <span className="status-text">{statusLabels[task.status]}</span>
+                                </div>
+                                <div className="task-action">
+                                  {isCompleted ? (
+                                    <span className="completed-badge">Completed</span>
+                                  ) : (
+                                    <button
+                                      className="mark-complete-btn"
+                                      onClick={(e) => { e.stopPropagation(); handleMarkComplete(task.id); }}
+                                      disabled={isCompleting}
+                                    >
+                                      {isCompleting ? 'Completing...' : 'Mark as Completed'}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })
+                        ))}
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const totalTasks = worklist?.total_tasks || 0;
+  const pagination = worklist?.pagination;
+  const totalPages = pagination?.total_pages || 1;
+  const currentPage = pagination?.page || 1;
+  const totalItems = pagination?.total_items || 0;
+  const startItem = totalItems > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+  const endItem = Math.min(currentPage * pageSize, totalItems);
 
   return (
     <div className="page-container">
@@ -243,16 +429,22 @@ export default function WorklistPage() {
             value={searchInput}
           />
         </div>
-        <button className="filter-btn" ref={filterBtnRef} onClick={openFilterPopup}>
+        <button className="filter-btn" ref={filterBtnRef} onClick={openFilterPopup} style={{ borderColor: '#1B203C' }}>
           <img src={`${BASE}/icons/svg-59.svg`} alt="filter" style={{ width: 18, height: 18 }} />
         </button>
         <div className="view-toggle">
-          <button className="view-toggle-btn active">
+          <button
+            className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
+            onClick={() => setViewMode('list')}
+          >
             <img src={`${BASE}/icons/svg-59.svg`} alt="list view" />
           </button>
           <div className="view-toggle-divider" />
-          <button className="view-toggle-btn">
-            <img src={`${BASE}/icons/svg-60.svg`} alt="grid view" />
+          <button
+            className={`view-toggle-btn ${viewMode === 'hierarchy' ? 'active' : ''}`}
+            onClick={() => setViewMode('hierarchy')}
+          >
+            <img src={`${BASE}/icons/svg-60.svg`} alt="hierarchy view" />
           </button>
         </div>
       </div>
@@ -261,70 +453,12 @@ export default function WorklistPage() {
       {!loading && !error && worklist && (
         <>
           <div className="worklist-table">
-            <div className="worklist-table-header">
-              <div className="worklist-table-header-col client-col">
-                <span>Client</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" />
-              </div>
-              <div className="worklist-table-header-col project-col">
-                <span>Project</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" />
-              </div>
-              <div className="worklist-table-header-col step-col">
-                <span>Step</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" />
-              </div>
-              <div className="worklist-table-header-col task-col">
-                <span>Task</span>
-                <img src={`${BASE}/icons/svg-61.svg`} alt="sort" />
-              </div>
-              <div className="worklist-table-header-col status-col">
-                <span>Status</span>
-              </div>
-              <div className="worklist-table-header-col action-col" />
-            </div>
-            {flatTasks.length === 0 ? (
+            {worklist.clients.length === 0 ? (
               <div className="empty-state">No tasks found.</div>
+            ) : viewMode === 'list' ? (
+              renderListView()
             ) : (
-              flatTasks.map(task => {
-                const isCompleting = completingTask === task.id;
-                const isCompleted = task.status === 'completed';
-                const displayStep = task.phaseName ? `${task.phaseName} / ${task.stepName}` : task.stepName;
-                return (
-                  <div className="worklist-row" key={task.id}>
-                    <div className="worklist-col client-col">
-                      <span className="worklist-client-name">{task.clientName}</span>
-                    </div>
-                    <div className="worklist-col project-col">
-                      <span className="worklist-project-name">{task.projectName}</span>
-                    </div>
-                    <div className="worklist-col step-col">
-                      <span className="worklist-step-name">{displayStep}</span>
-                    </div>
-                    <div className="worklist-col task-col">
-                      <span className={`status-dot ${task.status}`} />
-                      <span className="status-text">{statusLabels[task.status]}</span>
-                    </div>
-                    <div className="worklist-col status-col" />
-                    <div className="worklist-col action-col">
-                      {isCompleted ? (
-                        <span className="completed-badge">
-                          Completed
-                          <img src={`${BASE}/icons/svg-66.svg`} alt="check" />
-                        </span>
-                      ) : (
-                        <button
-                          className="mark-complete-btn"
-                          onClick={() => handleMarkComplete(task.id)}
-                          disabled={isCompleting}
-                        >
-                          {isCompleting ? 'Completing...' : 'Mark as Completed'}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
+              renderHierarchyView()
             )}
           </div>
           <div className="pagination-footer">
@@ -350,21 +484,21 @@ export default function WorklistPage() {
                 </div>
               </div>
             </div>
-            <div className="pagination-pages">
+            <div className="pagination-right">
               <button
                 className="pagination-btn"
                 disabled={currentPage <= 1}
                 onClick={() => setPage(p => Math.max(1, p - 1))}
               >
-                <img src={`${BASE}/icons/svg-77.svg`} alt="prev" />
+                <img src={`${BASE}/icons/svg-77.svg`} alt="prev" style={{ width: 16, height: 16 }} />
               </button>
               {Array.from({ length: Math.min(totalPages, 2) }, (_, i) => i + 1).map(p => (
                 <button
                   key={p}
-                  className={`pagination-btn ${currentPage === p ? 'active' : ''}`}
+                  className={`pagination-page-btn ${currentPage === p ? 'active' : ''}`}
                   onClick={() => setPage(p)}
                 >
-                  <span className="pagination-btn-text">{p}</span>
+                  {p}
                 </button>
               ))}
               <button
@@ -372,7 +506,7 @@ export default function WorklistPage() {
                 disabled={currentPage >= totalPages}
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               >
-                <img src={`${BASE}/icons/svg-78.svg`} alt="next" />
+                <img src={`${BASE}/icons/svg-78.svg`} alt="next" style={{ width: 16, height: 16 }} />
               </button>
             </div>
           </div>
@@ -391,10 +525,11 @@ export default function WorklistPage() {
             <div className="filter-popup-header">
               <span className="filter-popup-title">Filters</span>
             </div>
+            <div className="filter-popup-header-divider" />
             {filters && (
               <div className="filter-popup-body">
                 <div className="filter-column client-col">
-                  <div className="filter-column-label">Client</div>
+                  <div className="filter-column-label">CLIENT</div>
                   <div className="filter-checkbox-list">
                     <div className="filter-checkbox-item">
                       {renderCheckbox(allClientsSelected, toggleAllClients)}
@@ -408,8 +543,9 @@ export default function WorklistPage() {
                     ))}
                   </div>
                 </div>
+                <div className="filter-column-divider" />
                 <div className="filter-column project-col">
-                  <div className="filter-column-label">Project</div>
+                  <div className="filter-column-label">PROJECT</div>
                   <div className="filter-checkbox-list">
                     <div className="filter-checkbox-item">
                       {renderCheckbox(allProjectsSelected, toggleAllProjects)}
@@ -423,8 +559,9 @@ export default function WorklistPage() {
                     ))}
                   </div>
                 </div>
+                <div className="filter-column-divider" />
                 <div className="filter-column task-col">
-                  <div className="filter-column-label">Task</div>
+                  <div className="filter-column-label">TASK</div>
                   <div className="filter-checkbox-list">
                     <div className="filter-checkbox-item">
                       {renderCheckbox(allStatusesSelected, toggleAllStatuses)}
@@ -440,6 +577,7 @@ export default function WorklistPage() {
                 </div>
               </div>
             )}
+            <div className="filter-popup-footer-divider" />
             <div className="filter-popup-footer">
               <button className="filter-clear-btn" onClick={handleClearFilters}>Clear All</button>
               <button className="filter-apply-btn" onClick={handleApplyFilters}>
