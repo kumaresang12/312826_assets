@@ -1,9 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { BASE } from './api-client';
 import Layout from './components/Layout';
 import WorklistPage from './pages/1558wdefaultid01976Page';
 
-const basename = BASE || '/';
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function App() {
   return (
@@ -11,6 +10,10 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/worklist" replace />} />
         <Route path="/worklist" element={<Layout><WorklistPage /></Layout>} />
+        <Route path="/dashboard" element={<Layout><div className="placeholder-page">Dashboard - Coming Soon</div></Layout>} />
+        <Route path="/marketplace" element={<Layout><div className="placeholder-page">Marketplace - Coming Soon</div></Layout>} />
+        <Route path="/projects" element={<Layout><div className="placeholder-page">Projects - Coming Soon</div></Layout>} />
+        <Route path="/favorites" element={<Layout><div className="placeholder-page">Favorites - Coming Soon</div></Layout>} />
       </Routes>
     </BrowserRouter>
   );

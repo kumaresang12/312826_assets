@@ -9,16 +9,19 @@ export interface Column<T> {
 interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
-  keyExtractor: (row: T) => string;
+  keyExtractor: (item: T) => string;
 }
 
-export default function DataTable<T>({ data, columns, keyExtractor }: DataTableProps<T>) {
+function DataTable<T>({ data, columns, keyExtractor }: DataTableProps<T>): React.ReactElement {
+  if (data.length === 0) {
+    return <div className="empty-state">No data found.</div>;
+  }
   return (
     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
       <thead>
         <tr>
           {columns.map((col) => (
-            <th key={String(col.key)} style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid var(--color-success)' }}>
+            <th key={String(col.key)} style={{ textAlign: 'left', padding: '12px 16px', borderBottom: '1px solid var(--color-success)', fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-medium)', color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
               {col.header}
             </th>
           ))}
@@ -28,7 +31,7 @@ export default function DataTable<T>({ data, columns, keyExtractor }: DataTableP
         {data.map((row) => (
           <tr key={keyExtractor(row)}>
             {columns.map((col) => (
-              <td key={String(col.key)} style={{ padding: '8px 12px', borderBottom: '1px solid var(--color-success)' }}>
+              <td key={String(col.key)} style={{ padding: '12px 16px', borderBottom: '1px solid var(--color-success)', fontSize: 'var(--font-size-sm)', color: 'var(--color-secondary)' }}>
                 {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
               </td>
             ))}
@@ -38,3 +41,5 @@ export default function DataTable<T>({ data, columns, keyExtractor }: DataTableP
     </table>
   );
 }
+
+export default DataTable;

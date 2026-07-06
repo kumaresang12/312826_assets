@@ -1,5 +1,5 @@
 export const STATUS_OPTIONS = ['review', 'completed', 'input_required', 'approval'] as const;
-export type Status = typeof STATUS_OPTIONS[number];
+export type TaskStatus = typeof STATUS_OPTIONS[number];
 
 export interface ErrorResponse {
   status_code: number;
@@ -21,7 +21,7 @@ export interface TaskResponse {
   id: string;
   task_name: string;
   step_id: string;
-  status: Status;
+  status: TaskStatus;
   assigned_user_id?: string;
 }
 
@@ -35,20 +35,20 @@ export interface TaskDetailResponse {
   project_name: string;
   client_id: string;
   client_name: string;
-  status: Status;
+  status: TaskStatus;
   assigned_user_id?: string;
   created_at?: string;
   updated_at?: string;
 }
 
 export interface TaskStatusUpdateRequest {
-  status: Status;
+  status: TaskStatus;
 }
 
 export interface WorklistTaskResponse {
   id: string;
   task_name: string;
-  status: Status;
+  status: TaskStatus;
 }
 
 export interface WorklistStepResponse {
@@ -97,10 +97,10 @@ export interface WorklistFilterOptionsResponse {
   clients: FilterOptionResponse[];
   projects: FilterOptionResponse[];
   steps: FilterOptionResponse[];
-  statuses: Status[];
+  statuses: TaskStatus[];
 }
 
-export interface WorklistParams {
+export interface WorklistListParams {
   search?: string;
   client_id?: string[];
   project_id?: string[];
