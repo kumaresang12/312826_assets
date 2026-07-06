@@ -6,9 +6,9 @@
   "description": "Helps employees navigate HR policies and procedures",
   "protocol": "http",
   "sdk_provider": null,
-  "model": "nova-lite",
-  "port": 59603,
-  "created_at": "2026-07-06T05:27:45.929879+00:00",
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 50293,
+  "created_at": "2026-07-06T09:34:18.616367+00:00",
   "status": "built",
   "files": [
     "instructions.md",
