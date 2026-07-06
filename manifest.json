@@ -7,8 +7,8 @@
   "protocol": "http",
   "sdk_provider": null,
   "model": "nova-lite",
-  "port": 56927,
-  "created_at": "2026-07-06T04:27:35.585420+00:00",
+  "port": 60674,
+  "created_at": "2026-07-06T04:49:29.906084+00:00",
   "status": "built",
   "files": [
     "instructions.md",
