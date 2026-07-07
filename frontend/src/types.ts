@@ -1,5 +1,5 @@
-export const STATUS_OPTIONS = ['Review', 'Approval', 'Completed', 'Input Required'] as const;
-export type TaskStatus = typeof STATUS_OPTIONS[number];
+export const TASK_STATUS_OPTIONS = ['Review', 'Approval', 'Completed', 'Input Required'] as const;
+export type TaskStatus = typeof TASK_STATUS_OPTIONS[number];
 
 export interface ErrorResponse {
   status_code: number;
@@ -59,20 +59,20 @@ export interface WorklistResponse {
   summary?: WorklistSummary;
 }
 
-export interface FilterClient {
+export interface FilterOptionClient {
   id: string;
   name: string;
 }
 
-export interface FilterProject {
+export interface FilterOptionProject {
   id: string;
   name: string;
   client_id: string;
 }
 
 export interface FilterOptions {
-  clients: FilterClient[];
-  projects: FilterProject[];
+  clients: FilterOptionClient[];
+  projects: FilterOptionProject[];
   statuses: TaskStatus[];
 }
 
@@ -101,14 +101,14 @@ export interface UserProfile {
   user_name: string;
   email: string;
   role: string;
-  avatar_url: string | null;
+  avatar_url?: string | null;
 }
 
 export interface WorklistParams {
   search?: string;
   client_id?: string[];
   project_id?: string[];
-  status?: TaskStatus[];
+  status?: string[];
   view?: 'hierarchical' | 'flat';
   page?: number;
   page_size?: number;
