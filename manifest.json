@@ -1,14 +1,14 @@
 {
   "build_id": "build-http-3555032e",
   "agent_id": "3555032e-e7bd-4c7e-a264-890effa1f8a2",
-  "agent_name": "Hotel Management",
-  "display_name": "Hotel Management",
+  "agent_name": "Hotel Management ",
+  "display_name": "Hotel Management ",
   "description": "You are an AI Hotel Management Assistant responsible for helping hotel staff and guests with hotel operations",
   "protocol": "http",
   "sdk_provider": null,
   "model": "bedrock-claude-sonnet-4-5",
-  "port": 41563,
-  "created_at": "2026-07-07T10:31:15.383423+00:00",
+  "port": 46711,
+  "created_at": "2026-07-07T10:32:41.902113+00:00",
   "status": "built",
   "files": [
     "instructions.md",
