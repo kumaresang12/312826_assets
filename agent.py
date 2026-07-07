@@ -1,4 +1,4 @@
-"""LangGraph Agent - Hotel Management """
+"""LangGraph Agent - Hotel Management"""
 import os
 from pathlib import Path
 from typing import TypedDict, Annotated, Sequence
