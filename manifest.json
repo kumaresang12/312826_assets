@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-a0e7e98c",
+  "agent_id": "a0e7e98c-3744-49d1-a965-eca5456f9c6c",
+  "agent_name": "Flight ticket booking agent helper",
+  "display_name": "Flight ticket booking agent helper",
+  "description": "You are a professional travel assistant specializing in airline ticket booking and travel planning.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 58007,
+  "created_at": "2026-07-07T12:03:56.918963+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
