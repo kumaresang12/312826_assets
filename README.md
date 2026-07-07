@@ -1,28 +1,83 @@
-# 312826_riai-assets
+# Worklist Application API
 
-This repository is part of the ReInvention.AI platform.
+API for managing work items, tracking progress, and organizing tasks.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Create, read, update, and delete work items
+- Organize work items by categories
+- Track status changes with history
+- Filter and search work items
+- Paginated list views
+- Status summary statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t worklist-app .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 worklist-app
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check API health status
+
+### Work Items
+- `GET /api/v1/work-items` - List work items with filtering, sorting, and pagination
+- `POST /api/v1/work-items` - Create a new work item
+- `GET /api/v1/work-items/summary` - Get work items summary by status
+- `GET /api/v1/work-items/{id}` - Get work item details with status history
+- `PUT /api/v1/work-items/{id}` - Update a work item
+- `DELETE /api/v1/work-items/{id}` - Delete a work item
+- `PATCH /api/v1/work-items/{id}/status` - Update work item status
+- `GET /api/v1/work-items/{id}/history` - Get status change history
+
+### Categories
+- `GET /api/v1/categories` - List all categories
+- `POST /api/v1/categories` - Create a new category
+- `GET /api/v1/categories/{id}` - Get category details
+- `PUT /api/v1/categories/{id}` - Update a category
+- `DELETE /api/v1/categories/{id}` - Delete a category
+
+## Query Parameters for Work Items List
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| search | string | Search by title or description |
+| status | string | Filter by status (pending, in_progress, on_hold, completed, cancelled) |
+| priority | string | Filter by priority (low, medium, high, critical) |
+| category_id | uuid | Filter by category |
+| due_date_from | date | Filter by due date start |
+| due_date_to | date | Filter by due date end |
+| sort_by | string | Sort field (due_date, priority, created_at, status, title) |
+| order | string | Sort order (asc, desc) |
+| page | integer | Page number (default: 1) |
+| page_size | integer | Items per page (default: 20, max: 100) |
+
+## API Documentation
+
+Once the server is running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
