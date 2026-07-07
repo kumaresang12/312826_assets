@@ -1,28 +1,105 @@
-# 312826_riai-assets
+# Leave Management API
 
-This repository is part of the ReInvention.AI platform.
+Employee leave request submission and manager approval workflow API built with FastAPI.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Employee Management**: Create, read, update employee profiles
+- **Leave Requests**: Submit, track, and manage leave requests
+- **Manager Approval Workflow**: Approve or reject leave requests with comments
+- **Leave Balance Tracking**: Track allocated, used, pending, and available leave balances
+- **Leave Types**: Support for Annual, Sick, Maternity, Paternity, and Personal leave
+- **Business Logic**: Automatic business days calculation, balance validation, and status management
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker (Recommended)
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run
+docker build -t leave-management-api .
+docker run -p 8000:8000 leave-management-api
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+- **Interactive API Docs**: `http://localhost:8000/docs`
+- **OpenAPI Schema**: `http://localhost:8000/openapi.json`
+- **Health Check**: `http://localhost:8000/api/v1/health`
+
+## API Endpoints
+
+### Employees
+- `GET /api/v1/employees` - List employees with filtering and search
+- `POST /api/v1/employees` - Create new employee
+- `GET /api/v1/employees/{id}` - Get employee details
+- `PUT /api/v1/employees/{id}` - Update employee
+- `GET /api/v1/employees/{id}/leave-balance` - Get employee leave balances
+
+### Leave Requests
+- `GET /api/v1/leave-requests` - List leave requests with filtering
+- `POST /api/v1/leave-requests` - Create new leave request
+- `GET /api/v1/leave-requests/{id}` - Get leave request details
+- `PUT /api/v1/leave-requests/{id}` - Update leave request
+- `DELETE /api/v1/leave-requests/{id}` - Delete leave request
+- `POST /api/v1/leave-requests/{id}/approve` - Approve leave request
+- `POST /api/v1/leave-requests/{id}/reject` - Reject leave request
+
+### Leave Types
+- `GET /api/v1/leave-types` - List available leave types
+
+## Business Rules
+
+- **Request Numbers**: Auto-generated in format `LR-YYYY-NNNNN`
+- **Business Days**: Calculated excluding weekends
+- **Balance Validation**: Prevents requests exceeding available balance
+- **Status Workflow**: DRAFT → SUBMITTED → APPROVED/REJECTED
+- **Manager Assignment**: Automatically set from employee hierarchy
+- **Date Validation**: End date must be after start date
+
+## Sample Data
+
+The application includes sample data for testing:
+- **Manager**: Sarah Johnson (Engineering)
+- **Employees**: John Smith, Emily Davis (Engineering), Michael Brown (Marketing)
+- **Leave Types**: Annual (25 days), Sick (10 days), Maternity (90 days), Paternity (14 days), Personal (5 days)
+- **Sample Requests**: Pre-created leave requests for demonstration
+
+## Data Storage
+
+This implementation uses an in-memory dictionary for data storage. Data is reset when the application restarts. For production use, integrate with a persistent database system.
+
+## Environment Variables
+
+- `APP_BASE_PATH`: Base path prefix for all routes (optional)
+- `DEBUG`: Enable debug mode (default: false)
+
+## Technology Stack
+
+- **FastAPI**: Modern Python web framework
+- **Pydantic**: Data validation and serialization
+- **Uvicorn**: ASGI server
+- **Python 3.11+**: Runtime environment
+
+## Development
+
+```bash
+# Run with auto-reload for development
+uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+## License
+
+This project is provided as-is for demonstration purposes.
