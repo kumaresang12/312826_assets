@@ -16,28 +16,20 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     <div className="app-layout">
       <header className="header">
         <div className="header-logo" onClick={() => navigate('/worklist')}>
-          <div className="logo-icon" />
+          <img src={`${BASE}/icons/group-2061-4.svg`} alt="Logo" style={{ width: 24, height: 24 }} />
           <span className="logo-text">
             <span>RE</span><span>INVENTION.AI</span>
           </span>
         </div>
         <div className="header-actions">
           <button className="header-btn" aria-label="Search">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <circle cx="9" cy="9" r="6" stroke="#75787A" strokeWidth="2" />
-              <path d="M14 14L18 18" stroke="#75787A" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <img src={`${BASE}/icons/svg-84.svg`} alt="Search" style={{ width: 20, height: 20 }} />
           </button>
           <button className="header-btn" aria-label="Theme">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <circle cx="10" cy="10" r="7" stroke="#75787A" strokeWidth="2" />
-            </svg>
+            <img src={`${BASE}/icons/svg-28.svg`} alt="Theme" style={{ width: 20, height: 20 }} />
           </button>
           <button className="header-btn" aria-label="Notifications">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <path d="M4 8C4 4.68629 6.68629 2 10 2C13.3137 2 16 4.68629 16 8V12L18 14H2L4 12V8Z" stroke="#75787A" strokeWidth="2" />
-              <path d="M9 18H11" stroke="#75787A" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <img src={`${BASE}/icons/svg-86.svg`} alt="Notifications" style={{ width: 20, height: 20 }} />
           </button>
         </div>
       </header>
@@ -48,7 +40,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div className="sidebar-header">
               <button className="new-chat-btn" onClick={() => navigate('/chats/new')}>
                 <div className="new-chat-icon">
-                  <img src={`${BASE}/icons/ai-starter.png`} alt="AI" style={{ width: 34, height: 34 }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                  <div className="ai-starter-placeholder" />
                 </div>
                 <span className="new-chat-text">New Chat</span>
               </button>
@@ -56,30 +48,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <nav className="sidebar-nav">
               <button className="nav-item" onClick={() => navigate('/dashboard')}>
                 <div className="nav-icon">
-                  <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-                    <path d="M8 11V19H3V9L11 2L19 9V19H14V11H8Z" stroke="#75787A" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <img src={`${BASE}/icons/svg-90.svg`} alt="Dashboard" style={{ width: 22, height: 22 }} />
                 </div>
                 <span className="nav-text">Dashboard</span>
               </button>
               <button className="nav-item" onClick={() => navigate('/worklist')}>
                 <div className={`nav-icon ${isActive('/worklist') ? 'active' : ''}`}>
-                  <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-                    <path d="M7 2H15V4H19V20H3V4H7V2Z" stroke={isActive('/worklist') ? '#FFFFFF' : '#75787A'} strokeWidth="2" />
-                    <path d="M8 11H14" stroke={isActive('/worklist') ? '#FFFFFF' : '#75787A'} strokeWidth="2" />
-                    <path d="M8 15H12" stroke={isActive('/worklist') ? '#FFFFFF' : '#75787A'} strokeWidth="2" />
-                  </svg>
+                  <img src={`${BASE}/icons/svg-91.svg`} alt="Worklist" style={{ width: 22, height: 22 }} />
                 </div>
                 <span className={`nav-text ${isActive('/worklist') ? 'active' : ''}`}>Worklist</span>
               </button>
               <button className="nav-item" onClick={() => navigate('/marketplace')}>
                 <div className="nav-icon">
-                  <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-                    <rect x="3" y="3" width="6" height="6" rx="1" stroke="#75787A" strokeWidth="1" />
-                    <rect x="13" y="3" width="6" height="6" rx="1" stroke="#75787A" strokeWidth="1" />
-                    <rect x="13" y="13" width="6" height="6" rx="1" stroke="#75787A" strokeWidth="1" />
-                    <rect x="3" y="13" width="6" height="6" rx="1" stroke="#75787A" strokeWidth="1" />
-                  </svg>
+                  <img src={`${BASE}/icons/svg-92.svg`} alt="Marketplace" style={{ width: 22, height: 22 }} />
                 </div>
                 <span className="nav-text">Marketplace</span>
               </button>
@@ -158,19 +139,27 @@ const SidebarSections: React.FC = () => {
                 <span className="list-item-text">Create Project</span>
               </div>
             </button>
-            {projects.map((project, index) => (
-              <button key={project.id} className="section-list-item">
-                <div className="list-item-content">
-                  <img src={`${BASE}/icons/svg-${10 + index * 2 + (index > 0 ? 1 : 0)}.svg`} alt="Project" className="list-item-icon" style={{ width: 18, height: 18 }} />
-                  <span className="list-item-text">{project.name}</span>
-                </div>
-                {project.hasExpand && (
-                  <div className="list-item-actions">
-                    <img src={`${BASE}/icons/svg-11.svg`} alt="Expand" className="expand-icon" style={{ width: 14, height: 14 }} />
-                  </div>
-                )}
-              </button>
-            ))}
+            <button className="section-list-item">
+              <div className="list-item-content">
+                <img src={`${BASE}/icons/svg-10.svg`} alt="Project" className="list-item-icon" style={{ width: 18, height: 18 }} />
+                <span className="list-item-text">{projects[0].name}</span>
+              </div>
+              <div className="list-item-actions">
+                <img src={`${BASE}/icons/svg-11.svg`} alt="Expand" className="expand-icon" style={{ width: 14, height: 14 }} />
+              </div>
+            </button>
+            <button className="section-list-item">
+              <div className="list-item-content">
+                <img src={`${BASE}/icons/svg-13.svg`} alt="Project" className="list-item-icon" style={{ width: 18, height: 18 }} />
+                <span className="list-item-text">{projects[1].name}</span>
+              </div>
+            </button>
+            <button className="section-list-item">
+              <div className="list-item-content">
+                <img src={`${BASE}/icons/svg-15.svg`} alt="Project" className="list-item-icon" style={{ width: 18, height: 18 }} />
+                <span className="list-item-text">{projects[2].name}</span>
+              </div>
+            </button>
           </div>
         )}
       </div>
@@ -195,14 +184,24 @@ const SidebarSections: React.FC = () => {
                 <span className="list-item-text">Start new chat</span>
               </div>
             </button>
-            {chats.map((chat, index) => (
-              <button key={chat.id} className="section-list-item">
-                <div className="list-item-content">
-                  <img src={`${BASE}/icons/svg-${19 + index * 2}.svg`} alt="Chat" className="list-item-icon" style={{ width: 18, height: 18 }} />
-                  <span className="list-item-text">{chat.name}</span>
-                </div>
-              </button>
-            ))}
+            <button className="section-list-item">
+              <div className="list-item-content">
+                <img src={`${BASE}/icons/svg-19.svg`} alt="Chat" className="list-item-icon" style={{ width: 18, height: 18 }} />
+                <span className="list-item-text">{chats[0].name}</span>
+              </div>
+            </button>
+            <button className="section-list-item">
+              <div className="list-item-content">
+                <img src={`${BASE}/icons/svg-21.svg`} alt="Chat" className="list-item-icon" style={{ width: 18, height: 18 }} />
+                <span className="list-item-text">{chats[1].name}</span>
+              </div>
+            </button>
+            <button className="section-list-item">
+              <div className="list-item-content">
+                <img src={`${BASE}/icons/svg-23.svg`} alt="Chat" className="list-item-icon" style={{ width: 18, height: 18 }} />
+                <span className="list-item-text">{chats[2].name}</span>
+              </div>
+            </button>
           </div>
         )}
       </div>
