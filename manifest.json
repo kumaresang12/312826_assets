@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-087895ac",
+  "agent_id": "087895ac-5eea-4a3f-bb0b-3bad78da5208",
+  "agent_name": "& , && , | , ||",
+  "display_name": "& , && , | , ||",
+  "description": "Canvas agent: & , && , | , ||",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "& , && , | , ||",
+  "port": 47767,
+  "created_at": "2026-07-08T09:23:52.749089+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
