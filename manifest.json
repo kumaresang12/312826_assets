@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-fbaa244d",
+  "agent_id": "fbaa244d-ed7f-40fe-903f-b096aba495eb",
+  "agent_name": "command injection",
+  "display_name": "command injection",
+  "description": "testing command injection",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 59721,
+  "created_at": "2026-07-08T09:22:31.861600+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "1713b30f-409f-4a74-b255-f4b71762126f"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
