@@ -1,28 +1,102 @@
-# 312826_riai-assets
+# LocalBites API
 
-This repository is part of the ReInvention.AI platform.
+Restaurant marketplace with hyperlocal delivery and loyalty system.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Restaurant Management**: CRUD operations for restaurants with search and filtering
+- **Offer Management**: Time-based promotional offers with usage tracking
+- **Order Processing**: Complete order lifecycle with status tracking
+- **Loyalty System**: Points-based rewards program with tier management
+- **Hyperlocal Delivery**: Neighborhood-based restaurant discovery
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run
+docker build -t localbites-api .
+docker run -p 8000:8000 localbites-api
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+- **Interactive API Docs**: http://localhost:8000/docs
+- **ReDoc**: http://localhost:8000/redoc
+- **Health Check**: http://localhost:8000/api/v1/health
+
+## API Endpoints
+
+### Restaurants
+- `GET /api/v1/restaurants` - List restaurants with search and filters
+- `POST /api/v1/restaurants` - Create new restaurant
+- `GET /api/v1/restaurants/{id}` - Get restaurant details
+- `PUT /api/v1/restaurants/{id}` - Update restaurant
+- `DELETE /api/v1/restaurants/{id}` - Delete restaurant
+
+### Offers  
+- `GET /api/v1/offers` - List offers with filters
+- `POST /api/v1/offers` - Create new offer
+- `GET /api/v1/offers/{id}` - Get offer details
+- `PUT /api/v1/offers/{id}` - Update offer
+- `DELETE /api/v1/offers/{id}` - Delete offer
+
+### Orders
+- `GET /api/v1/orders` - List orders with filters
+- `POST /api/v1/orders` - Create new order
+- `GET /api/v1/orders/{id}` - Get order details
+- `PUT /api/v1/orders/{id}` - Update order status
+
+### Loyalty
+- `GET /api/v1/loyalty/points` - Get loyalty points and transactions
+- `POST /api/v1/loyalty/redeem` - Redeem loyalty points
+
+## Sample Data
+
+The application includes sample data:
+- 4 restaurants across different cuisines and neighborhoods
+- 3 active promotional offers
+- 3 sample orders with different statuses
+
+## Configuration
+
+Environment variables can be set in a `.env` file:
+
+```env
+APP_BASE_PATH=""  # Base path for API routes (optional)
+DEBUG=false       # Enable debug mode
+```
+
+## Architecture
+
+- **FastAPI**: Modern Python web framework
+- **Pydantic**: Data validation and serialization
+- **In-Memory Storage**: No external database dependencies
+- **Uvicorn**: ASGI server for production deployment
+
+## Business Logic
+
+- **Restaurant Email Uniqueness**: Enforced across active restaurants
+- **Offer Activation**: Automatically computed based on date ranges
+- **Order Calculations**: Automatic subtotal, tax, delivery fee, and discount calculations
+- **Loyalty Points**: Earned at 1 point per $10 spent, redeemable at $0.01 per point
+- **Tier System**: Bronze/Silver/Gold/Platinum based on total points earned
+
+## Development
+
+The application uses an in-memory data store that persists for the lifetime of the process. All data is reset when the application restarts.
+
+For production use, replace the in-memory store with a proper database like PostgreSQL.
