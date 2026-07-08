@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-d2405851",
+  "agent_id": "d2405851-02f4-4c28-a1b1-e8cf48a4b652",
+  "agent_name": "demo",
+  "display_name": "demo",
+  "description": "Canvas agent: demo",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "& , && , | , ||",
+  "port": 32813,
+  "created_at": "2026-07-08T09:23:42.687351+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
