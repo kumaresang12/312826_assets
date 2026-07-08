@@ -1,0 +1,147 @@
+import type { Wave, WaveCreateRequest, WaveUpdateRequest, WaveListParams, WaveListResponse, Component, ComponentCreateRequest, ComponentUpdateRequest, ComponentListParams, ComponentListResponse, Module, ModuleCreateRequest, ModuleUpdateRequest, ModuleListParams, ModuleListResponse, DashboardMetrics } from './types';
+
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+export async function health_check(): Promise<{ status: string }> {
+  const res = await fetch(`${BASE}/api/v1/health`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function get_waves(params: WaveListParams = {}): Promise<WaveListResponse> {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v === undefined || v === '' || v === null) return;
+    q.set(k, String(v));
+  });
+  const res = await fetch(`${BASE}/api/v1/waves?${q}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function create_wave(data: WaveCreateRequest): Promise<Wave> {
+  const res = await fetch(`${BASE}/api/v1/waves`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function get_wave(wave_id: string): Promise<Wave> {
+  const res = await fetch(`${BASE}/api/v1/waves/${wave_id}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function update_wave(wave_id: string, data: WaveUpdateRequest): Promise<Wave> {
+  const res = await fetch(`${BASE}/api/v1/waves/${wave_id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function delete_wave(wave_id: string): Promise<void> {
+  const res = await fetch(`${BASE}/api/v1/waves/${wave_id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new Error(await res.text());
+}
+
+export async function get_components(params: ComponentListParams = {}): Promise<ComponentListResponse> {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v === undefined || v === '' || v === null) return;
+    q.set(k, String(v));
+  });
+  const res = await fetch(`${BASE}/api/v1/components?${q}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function create_component(data: ComponentCreateRequest): Promise<Component> {
+  const res = await fetch(`${BASE}/api/v1/components`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function get_component(component_id: string): Promise<Component> {
+  const res = await fetch(`${BASE}/api/v1/components/${component_id}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function update_component(component_id: string, data: ComponentUpdateRequest): Promise<Component> {
+  const res = await fetch(`${BASE}/api/v1/components/${component_id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function delete_component(component_id: string): Promise<void> {
+  const res = await fetch(`${BASE}/api/v1/components/${component_id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new Error(await res.text());
+}
+
+export async function get_modules(params: ModuleListParams = {}): Promise<ModuleListResponse> {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v === undefined || v === '' || v === null) return;
+    q.set(k, String(v));
+  });
+  const res = await fetch(`${BASE}/api/v1/modules?${q}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function create_module(data: ModuleCreateRequest): Promise<Module> {
+  const res = await fetch(`${BASE}/api/v1/modules`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function get_module(module_id: string): Promise<Module> {
+  const res = await fetch(`${BASE}/api/v1/modules/${module_id}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function update_module(module_id: string, data: ModuleUpdateRequest): Promise<Module> {
+  const res = await fetch(`${BASE}/api/v1/modules/${module_id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export async function delete_module(module_id: string): Promise<void> {
+  const res = await fetch(`${BASE}/api/v1/modules/${module_id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new Error(await res.text());
+}
+
+export async function get_dashboard_metrics(): Promise<DashboardMetrics> {
+  const res = await fetch(`${BASE}/api/v1/dashboard/metrics`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
