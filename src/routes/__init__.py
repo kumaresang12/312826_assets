@@ -1,0 +1,1 @@
+"""Routes package for Student Onboarding Platform API"""
