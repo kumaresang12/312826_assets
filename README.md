@@ -1,28 +1,120 @@
-# 312826_riai-assets
+# Task Management System API
 
-This repository is part of the ReInvention.AI platform.
+A FastAPI-based REST API for managing projects, tasks, and users. This is a complete implementation of the OpenAPI specification provided.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **User Management**: Create, read, update, delete users with role-based access
+- **Project Management**: Manage projects with ownership and status tracking
+- **Task Management**: Create and assign tasks with priorities, due dates, and status tracking
+- **Authentication**: Simple JWT-like token authentication
+- **Filtering & Pagination**: Advanced filtering and pagination on all list endpoints
+- **In-Memory Storage**: Uses Python dictionaries for data persistence
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run the container
+docker build -t task-management-api .
+docker run -p 8000:8000 task-management-api
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the development server
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+- **Swagger UI**: http://localhost:8000/docs
+- **ReDoc**: http://localhost:8000/redoc
+- **OpenAPI JSON**: http://localhost:8000/openapi.json
+
+## Sample Data
+
+The application automatically seeds with sample data on startup:
+
+- **Users**: Admin, Project Manager, Developer, and Viewer roles
+- **Projects**: Website Redesign and Mobile App Development
+- **Tasks**: Various tasks assigned to different users
+
+### Default Login Credentials
+
+```
+Admin: admin@example.com / admin123
+PM: pm@example.com / pm123456
+Developer: dev@example.com / dev123456
+Viewer: viewer@example.com / viewer123
+```
+
+## API Endpoints
+
+### Authentication
+- `POST /api/v1/auth/login` - User login
+
+### Users
+- `GET /api/v1/users` - List users with filtering
+- `POST /api/v1/users` - Create new user  
+- `GET /api/v1/users/{id}` - Get user by ID
+- `PUT /api/v1/users/{id}` - Update user
+- `DELETE /api/v1/users/{id}` - Delete user
+
+### Projects
+- `GET /api/v1/projects` - List projects with filtering
+- `POST /api/v1/projects` - Create new project
+- `GET /api/v1/projects/{id}` - Get project by ID
+- `PUT /api/v1/projects/{id}` - Update project
+- `DELETE /api/v1/projects/{id}` - Delete project
+
+### Tasks
+- `GET /api/v1/tasks` - List tasks with filtering
+- `POST /api/v1/tasks` - Create new task
+- `GET /api/v1/tasks/{id}` - Get task by ID  
+- `PUT /api/v1/tasks/{id}` - Update task
+- `DELETE /api/v1/tasks/{id}` - Delete task
+
+## Configuration
+
+Environment variables can be set in a `.env` file:
+
+```
+APP_BASE_PATH=""    # Base path for API (default: empty)
+DEBUG=false         # Debug mode (default: false)
+```
+
+## Data Model
+
+### User
+- ID, name, email (unique), password, role
+- Roles: ADMIN, PROJECT_MANAGER, DEVELOPER, VIEWER
+
+### Project  
+- ID, name, description, status, owner, start/end dates
+- Status: ACTIVE, COMPLETED, ARCHIVED
+
+### Task
+- ID, title, description, status, priority, project assignment
+- Status: TODO, IN_PROGRESS, DONE, CANCELLED  
+- Priority: LOW, MEDIUM, HIGH, URGENT
+
+## Development
+
+The application uses:
+- **FastAPI** for the web framework
+- **Pydantic v2** for data validation
+- **In-memory storage** using Python dictionaries
+- **UUID** for entity IDs
+- **BCrypt** for password hashing
+
+## License
+
+MIT License
