@@ -1,0 +1,1 @@
+# Student Registration Platform API
