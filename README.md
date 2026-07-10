@@ -1,28 +1,126 @@
-# 312826_riai-assets
+# TechFlow Solutions Ticketing API
 
-This repository is part of the ReInvention.AI platform.
+Comprehensive ticketing system with skill-based routing, SLA management, and multi-channel support.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Multi-channel Support**: Handle tickets from Chat, Email, Phone, and WhatsApp
+- **Skill-based Routing**: Assign tickets to agents based on their skills
+- **SLA Management**: Automatic SLA calculation and tracking based on priority
+- **Customer Management**: Complete customer profiles with ticket history
+- **Agent Management**: Track agent performance and workload
+- **Dashboard Analytics**: Real-time statistics and KPIs
+- **Priority Management**: Critical, High, Medium, Low priority levels
+- **Status Tracking**: Full ticket lifecycle management
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run
+docker build -t techflow-ticketing .
+docker run -p 8000:8000 techflow-ticketing
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+Once running, visit:
+- **Swagger UI**: `http://localhost:8000/docs`
+- **ReDoc**: `http://localhost:8000/redoc`
+- **Health Check**: `http://localhost:8000/api/v1/health`
+
+## API Endpoints
+
+### Tickets
+- `GET /api/v1/tickets` - List all tickets with filtering and pagination
+- `POST /api/v1/tickets` - Create a new ticket
+- `GET /api/v1/tickets/{id}` - Get specific ticket
+- `PUT /api/v1/tickets/{id}` - Update ticket
+- `DELETE /api/v1/tickets/{id}` - Delete ticket
+
+### Agents
+- `GET /api/v1/agents` - List all agents
+- `POST /api/v1/agents` - Create new agent
+- `GET /api/v1/agents/{id}` - Get specific agent
+- `PUT /api/v1/agents/{id}` - Update agent
+
+### Customers
+- `GET /api/v1/customers` - List all customers
+- `POST /api/v1/customers` - Create new customer
+- `GET /api/v1/customers/{id}` - Get specific customer
+- `PUT /api/v1/customers/{id}` - Update customer
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics and KPIs
+
+## Sample Data
+
+The application comes with pre-seeded sample data including:
+- 4 customers from different companies
+- 4 agents with various skills and statuses
+- 5 tickets in different states (created, assigned, in progress, resolved)
+
+## Configuration
+
+Set environment variables in `.env` file:
+
+```env
+APP_BASE_PATH=""  # Optional base path for reverse proxy
+```
+
+## Architecture
+
+- **FastAPI**: Modern Python web framework
+- **Pydantic**: Data validation and serialization
+- **In-memory Storage**: Simple dict-based storage for demo purposes
+- **Uvicorn**: ASGI server for production deployment
+
+## Business Rules
+
+### SLA Management
+- **Critical**: 1 hour SLA
+- **High**: 4 hours SLA
+- **Medium**: 8 hours SLA
+- **Low**: 24 hours SLA
+
+### Agent Routing
+- Tickets matched to agents by skill category
+- Agent capacity limits enforced (max concurrent tickets)
+- Load balancing based on current ticket count
+
+### Status Flow
+```
+Created → Assigned → In Progress → (Resolved|Escalated|On Hold) → Closed
+```
+
+### Performance Metrics
+- Average handle time per agent
+- CSAT scores tracking
+- SLA compliance percentage
+- Response time analytics
+
+## Development
+
+The application uses an in-memory data store for simplicity. In production, replace with a proper database like PostgreSQL.
+
+Key directories:
+- `src/routes/` - API endpoint definitions
+- `src/services/` - Business logic and data operations
+- `src/schemas/` - Pydantic models for request/response validation
+
+## License
+
+MIT License - see LICENSE file for details.
