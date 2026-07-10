@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { get_work_item, update_work_item, update_work_item_status, delete_work_item, get_categories } from '../api-client';
+import { get_work_item, update_work_item, delete_work_item, update_work_item_status, get_categories } from '../api-client';
 import type { WorkItemResponse, WorkItemUpdate, CategoryResponse, Status, Priority } from '../types';
 import { STATUS_OPTIONS, PRIORITY_OPTIONS } from '../types';
 export default function WorkItemDetailPage() {
@@ -10,50 +10,33 @@ export default function WorkItemDetailPage() {
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [formData, setFormData] = useState<WorkItemUpdate>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
-  const showToast = (message: string, type: 'success' | 'error') => {
-    setToast({ message, type });
+  const [toast, setToast] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState<WorkItemUpdate>({});
+  const showToast = (msg: string) => {
+    setToast(msg);
     setTimeout(() => setToast(null), 3000);
   };
   useEffect(() => {
     if (!id) return;
     const load = async () => {
       setLoading(true);
-      setError(null);
       try {
-        const [itemRes, catsRes] = await Promise.all([get_work_item(id), get_categories()]);
-        setItem(itemRes);
-        setCategories(catsRes);
-      } catch (e) { setError((e as Error).message); }
-      finally { setLoading(false); }
+        const [data, cats] = await Promise.all([get_work_item(id), get_categories()]);
+        setItem(data);
+        setCategories(cats);
+      } catch (e) {
+        setError((e as Error).message);
+      } finally {
+        setLoading(false);
+      }
     };
     load();
   }, [id]);
-  const handleDelete = async () => {
-    if (!id || !window.confirm('Delete this work item?')) return;
-    try {
-      await delete_work_item(id);
-      showToast('Work item deleted', 'success');
-      navigate('/');
-    } catch (e) { showToast((e as Error).message, 'error'); }
-  };
-  const handleStatusChange = async (status: Status) => {
-    if (!id) return;
-    setStatusDropdownOpen(false);
-    try {
-      const updated = await update_work_item_status(id, { status });
-      setItem(updated);
-      showToast('Status updated', 'success');
-    } catch (e) { showToast((e as Error).message, 'error'); }
-  };
-  const openEditModal = () => {
+  const handleEdit = () => {
     if (!item) return;
-    setFormData({
+    setForm({
       title: item.title,
       description: item.description,
       status: item.status,
@@ -61,133 +44,204 @@ export default function WorkItemDetailPage() {
       due_date: item.due_date,
       category_id: item.category_id,
     });
-    setFormError(null);
-    setEditModalOpen(true);
+    setShowModal(true);
   };
-  const handleEditSubmit = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!id) return;
-    if (!formData.title?.trim()) { setFormError('Title is required'); return; }
-    setSubmitting(true);
-    setFormError(null);
+    if (!id || !form.title?.trim()) return;
+    setSaving(true);
     try {
-      const updated = await update_work_item(id, formData);
+      const updated = await update_work_item(id, form);
       setItem(updated);
-      setEditModalOpen(false);
-      showToast('Work item updated', 'success');
-    } catch (err) { setFormError((err as Error).message); }
-    finally { setSubmitting(false); }
+      setShowModal(false);
+      showToast('Work item updated');
+    } catch (err) {
+      showToast((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
   };
-  const formatDateTime = (dateStr: string | null) => {
-    if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleString();
+  const handleDelete = async () => {
+    if (!id || !window.confirm('Delete this work item?')) return;
+    try {
+      await delete_work_item(id);
+      showToast('Work item deleted');
+      navigate('/');
+    } catch (err) {
+      showToast((err as Error).message);
+    }
+  };
+  const handleStatusChange = async (status: Status) => {
+    if (!id) return;
+    try {
+      const updated = await update_work_item_status(id, { status });
+      setItem(updated);
+      showToast('Status updated');
+    } catch (err) {
+      showToast((err as Error).message);
+    }
   };
   if (loading) return <div className="loading">Loading...</div>;
-  if (error) return <div className="card"><p style={{ color: 'var(--color-danger)' }}>{error}</p><button className="btn btn-primary" onClick={() => navigate('/')}>Back to list</button></div>;
-  if (!item) return <div className="card"><p>Work item not found</p><button className="btn btn-primary" onClick={() => navigate('/')}>Back to list</button></div>;
+  if (error) return (
+    <div className="empty-state">
+      <div className="empty-state-title">Error</div>
+      <div className="empty-state-desc">{error}</div>
+      <button className="btn btn-primary" onClick={() => navigate('/')}>Back to list</button>
+    </div>
+  );
+  if (!item) return null;
   return (
     <div>
       <div className="detail-header">
-        <div>
-          <button className="btn btn-secondary" onClick={() => navigate(-1)} style={{ marginBottom: 'var(--spacing-sm)' }}>← Back</button>
-          <h1 className="detail-title">{item.title}</h1>
-        </div>
-        <div className="detail-actions">
-          <button className="btn btn-primary" onClick={openEditModal}>Edit</button>
-          <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
-        </div>
-      </div>
-      <div className="detail-meta">
-        <div className="status-dropdown">
-          <button className="status-dropdown-btn" onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}>
-            <span className={`pill pill-${item.status}`}>{item.status.replace('_', ' ')}</span>
-          </button>
-          {statusDropdownOpen && (
-            <div className="status-dropdown-menu">
-              {STATUS_OPTIONS.map(s => (
-                <button key={s} className="status-dropdown-item" onClick={() => handleStatusChange(s)}>{s.replace('_', ' ')}</button>
-              ))}
-            </div>
-          )}
-        </div>
-        <span className={`pill pill-${item.priority}`}>{item.priority}</span>
-        {item.is_overdue && <span className="pill pill-overdue">Overdue</span>}
-        {item.category && (
-          <span className="category-chip" style={{ background: `${item.category.color}20` }}>
-            <span className="category-dot" style={{ background: item.category.color }}></span>
-            {item.category.name}
-          </span>
-        )}
+        <button className="btn btn-secondary" onClick={() => navigate(-1)}>← Back</button>
+        <h1 className="detail-title">{item.title}</h1>
+        <button className="btn btn-primary" onClick={handleEdit}>Edit</button>
+        <button className="btn btn-danger" onClick={handleDelete}>Delete</button>
       </div>
       <div className="card">
-        <div className="detail-section">
-          <div className="detail-label">Description</div>
-          <div className="detail-value">{item.description || 'No description'}</div>
+        <div className="detail-grid">
+          <div className="detail-field">
+            <div className="detail-label">Status</div>
+            <div className="detail-value">
+              <select
+                className="select"
+                value={item.status}
+                onChange={e => handleStatusChange(e.target.value as Status)}
+                style={{ maxWidth: '200px' }}
+              >
+                {STATUS_OPTIONS.map(s => (
+                  <option key={s} value={s}>{s.replace('_', ' ')}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="detail-field">
+            <div className="detail-label">Priority</div>
+            <div className="detail-value">
+              <span className={`pill pill-${item.priority}`}>{item.priority}</span>
+            </div>
+          </div>
+          <div className="detail-field">
+            <div className="detail-label">Category</div>
+            <div className="detail-value">
+              {item.category ? (
+                <span className="category-chip" style={{ background: item.category.color + '20', color: item.category.color }}>
+                  <span className="category-dot" style={{ background: item.category.color }} />
+                  {item.category.name}
+                </span>
+              ) : '—'}
+            </div>
+          </div>
+          <div className="detail-field">
+            <div className="detail-label">Due Date</div>
+            <div className="detail-value" style={{ color: item.is_overdue ? 'var(--color-danger)' : undefined }}>
+              {item.due_date ? new Date(item.due_date).toLocaleString() : '—'}
+              {item.is_overdue && <span className="pill pill-overdue" style={{ marginLeft: '8px' }}>Overdue</span>}
+            </div>
+          </div>
+          <div className="detail-field">
+            <div className="detail-label">Created</div>
+            <div className="detail-value">{new Date(item.created_at).toLocaleString()}</div>
+          </div>
+          <div className="detail-field">
+            <div className="detail-label">Updated</div>
+            <div className="detail-value">{new Date(item.updated_at).toLocaleString()}</div>
+          </div>
         </div>
-        <div className="detail-section">
-          <div className="detail-label">Due Date</div>
-          <div className="detail-value">{formatDateTime(item.due_date)}</div>
-        </div>
-        <div className="detail-section">
-          <div className="detail-label">Created</div>
-          <div className="detail-value">{formatDateTime(item.created_at)}</div>
-        </div>
-        <div className="detail-section">
-          <div className="detail-label">Last Updated</div>
-          <div className="detail-value">{formatDateTime(item.updated_at)}</div>
-        </div>
+        {item.description && (
+          <div className="detail-field" style={{ marginTop: 'var(--spacing-lg)' }}>
+            <div className="detail-label">Description</div>
+            <div className="detail-value" style={{ whiteSpace: 'pre-wrap' }}>{item.description}</div>
+          </div>
+        )}
       </div>
-      {editModalOpen && (
-        <div className="modal-overlay" onClick={() => setEditModalOpen(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+      {showModal && (
+        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2 className="modal-title">Edit Work Item</h2>
-              <button className="modal-close" onClick={() => setEditModalOpen(false)}>×</button>
+              <button className="btn-icon" onClick={() => setShowModal(false)}>✕</button>
             </div>
-            <form onSubmit={handleEditSubmit}>
+            <form onSubmit={handleSave}>
               <div className="modal-body">
-                {formError && <p className="form-error" style={{ marginBottom: 'var(--spacing-md)' }}>{formError}</p>}
                 <div className="form-group">
-                  <label className="form-label">Title <span className="form-required">*</span></label>
-                  <input type="text" className="input" maxLength={100} value={formData.title || ''} onChange={(e) => setFormData({ ...formData, title: e.target.value })} required />
+                  <label className="form-label required">Title</label>
+                  <input
+                    type="text"
+                    className="input"
+                    value={form.title || ''}
+                    onChange={e => setForm({ ...form, title: e.target.value })}
+                    maxLength={100}
+                    required
+                  />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Description</label>
-                  <textarea className="textarea" maxLength={1000} value={formData.description || ''} onChange={(e) => setFormData({ ...formData, description: e.target.value || null })} />
+                  <textarea
+                    className="textarea"
+                    value={form.description || ''}
+                    onChange={e => setForm({ ...form, description: e.target.value || null })}
+                    maxLength={1000}
+                  />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Status</label>
-                  <select className="select" value={formData.status || ''} onChange={(e) => setFormData({ ...formData, status: e.target.value as Status })}>
-                    {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
+                  <select
+                    className="select"
+                    value={form.status}
+                    onChange={e => setForm({ ...form, status: e.target.value as Status })}
+                  >
+                    {STATUS_OPTIONS.map(s => (
+                      <option key={s} value={s}>{s.replace('_', ' ')}</option>
+                    ))}
                   </select>
                 </div>
                 <div className="form-group">
                   <label className="form-label">Priority</label>
-                  <select className="select" value={formData.priority || ''} onChange={(e) => setFormData({ ...formData, priority: e.target.value as Priority })}>
-                    {PRIORITY_OPTIONS.map(p => <option key={p} value={p}>{p}</option>)}
+                  <select
+                    className="select"
+                    value={form.priority}
+                    onChange={e => setForm({ ...form, priority: e.target.value as Priority })}
+                  >
+                    {PRIORITY_OPTIONS.map(p => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
                   </select>
                 </div>
                 <div className="form-group">
                   <label className="form-label">Due Date</label>
-                  <input type="datetime-local" className="input" value={formData.due_date ? formData.due_date.slice(0, 16) : ''} onChange={(e) => setFormData({ ...formData, due_date: e.target.value ? new Date(e.target.value).toISOString() : null })} />
+                  <input
+                    type="datetime-local"
+                    className="input"
+                    value={form.due_date ? form.due_date.slice(0, 16) : ''}
+                    onChange={e => setForm({ ...form, due_date: e.target.value ? new Date(e.target.value).toISOString() : null })}
+                  />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Category</label>
-                  <select className="select" value={formData.category_id || ''} onChange={(e) => setFormData({ ...formData, category_id: e.target.value || null })}>
-                    <option value="">No category</option>
-                    {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  <select
+                    className="select"
+                    value={form.category_id || ''}
+                    onChange={e => setForm({ ...form, category_id: e.target.value || null })}
+                  >
+                    <option value="">None</option>
+                    {categories.map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
                   </select>
                 </div>
               </div>
               <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={() => setEditModalOpen(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary" disabled={submitting}>{submitting ? 'Saving...' : 'Save'}</button>
+                <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={saving || !form.title?.trim()}>
+                  {saving ? 'Saving...' : 'Save'}
+                </button>
               </div>
             </form>
           </div>
         </div>
       )}
-      {toast && <div className={`toast toast-${toast.type}`}>{toast.message}</div>}
+      {toast && <div className="toast">{toast}</div>}
     </div>
   );
 }

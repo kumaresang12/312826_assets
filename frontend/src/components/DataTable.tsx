@@ -12,25 +12,40 @@ interface DataTableProps<T> {
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   onSort?: (key: string) => void;
-  keyExtractor: (row: T) => string;
+  keyField: keyof T;
 }
-export default function DataTable<T>({ data, columns, onRowClick, sortBy, sortOrder, onSort, keyExtractor }: DataTableProps<T>) {
+export default function DataTable<T>({
+  data,
+  columns,
+  onRowClick,
+  sortBy,
+  sortOrder,
+  onSort,
+  keyField,
+}: DataTableProps<T>) {
   return (
     <div className="table-container">
-      <table>
+      <table className="table">
         <thead>
           <tr>
             {columns.map(col => (
-              <th key={String(col.key)} onClick={() => col.sortable && onSort?.(String(col.key))}>
+              <th
+                key={String(col.key)}
+                onClick={() => col.sortable !== false && onSort?.(String(col.key))}
+                className={`${col.sortable !== false ? 'sortable' : ''} ${sortBy === col.key ? (sortOrder === 'asc' ? 'sort-asc' : 'sort-desc') : ''}`}
+              >
                 {col.header}
-                {col.sortable && sortBy === String(col.key) && (sortOrder === 'asc' ? ' ▲' : ' ▼')}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {data.map(row => (
-            <tr key={keyExtractor(row)} className={onRowClick ? 'clickable-row' : ''} onClick={() => onRowClick?.(row)}>
+            <tr
+              key={String(row[keyField])}
+              onClick={() => onRowClick?.(row)}
+              className={onRowClick ? 'table-row' : ''}
+            >
               {columns.map(col => (
                 <td key={String(col.key)}>
                   {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
