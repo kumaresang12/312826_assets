@@ -1,28 +1,76 @@
-# 312826_riai-assets
+# Daily Class Attendance Tracking System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing student attendance in classes.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Class Management**: Create, update, delete, and list classes
+- **Student Management**: Create, update, delete, and list students
+- **Enrollment**: Enroll students in classes and manage class rosters
+- **Attendance Tracking**: Record daily attendance, view attendance history
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+docker build -t attendance-api .
+docker run -p 8000:8000 attendance-api
+```
 
-## Continuous Integration (CI) Pipeline
+### Using Python directly
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+## API Documentation
+
+Once the server is running, access the interactive API documentation at:
+
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Classes
+- `GET /api/v1/classes` - List all classes (with filtering, sorting, pagination)
+- `POST /api/v1/classes` - Create a new class
+- `GET /api/v1/classes/{class_id}` - Get class details
+- `PUT /api/v1/classes/{class_id}` - Update a class
+- `DELETE /api/v1/classes/{class_id}` - Delete a class (soft delete)
+
+### Class Roster
+- `GET /api/v1/classes/{class_id}/students` - Get students enrolled in a class
+- `POST /api/v1/classes/{class_id}/students` - Enroll a student in a class
+- `DELETE /api/v1/classes/{class_id}/students/{student_id}` - Remove student from class
+
+### Students
+- `GET /api/v1/students` - List all students (with filtering, sorting, pagination)
+- `POST /api/v1/students` - Create a new student
+- `GET /api/v1/students/{student_id}` - Get student details
+- `PUT /api/v1/students/{student_id}` - Update a student
+- `DELETE /api/v1/students/{student_id}` - Delete a student (soft delete)
+- `GET /api/v1/students/{student_id}/attendance` - Get student attendance history
+
+### Attendance
+- `GET /api/v1/attendance/class/{class_id}` - Get class attendance for a date
+- `POST /api/v1/attendance/class/{class_id}` - Submit class attendance
+- `GET /api/v1/attendance/class/{class_id}/history` - Get class attendance history
+- `PUT /api/v1/attendance/{attendance_id}` - Update attendance record
+
+## Data Storage
+
+This application uses in-memory storage. All data is reset when the server restarts.
+Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path prefix for all routes (optional)
