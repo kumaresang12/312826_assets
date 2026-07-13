@@ -1,28 +1,106 @@
-# 312826_riai-assets
+# Hospital Management System API
 
-This repository is part of the ReInvention.AI platform.
+A comprehensive hospital management system API built with FastAPI for managing patients, doctors, appointments, and billing.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Patient Management**: Create, read, update, and delete patient records with MRN generation
+- **Doctor Management**: Manage doctor profiles with NPI validation and department categorization
+- **Appointment Scheduling**: Schedule and manage appointments with status tracking
+- **Billing System**: Create and track bills with insurance and patient amount calculations
+- **Search & Filtering**: Advanced filtering and search capabilities across all entities
+- **Pagination**: Efficient pagination for all list endpoints
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run the container
+docker build -t hospital-management-system .
+docker run -p 8000:8000 hospital-management-system
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+- **API Documentation**: `http://localhost:8000/docs`
+- **Health Check**: `http://localhost:8000/api/v1/health`
+
+## API Endpoints
+
+### Patients
+- `GET /api/v1/patients` - List patients with search and filtering
+- `POST /api/v1/patients` - Create a new patient
+- `GET /api/v1/patients/{id}` - Get patient by ID
+- `PUT /api/v1/patients/{id}` - Update patient
+- `DELETE /api/v1/patients/{id}` - Soft delete patient (set to inactive)
+
+### Doctors
+- `GET /api/v1/doctors` - List doctors with search and filtering
+- `POST /api/v1/doctors` - Create a new doctor
+- `GET /api/v1/doctors/{id}` - Get doctor by ID
+- `PUT /api/v1/doctors/{id}` - Update doctor
+
+### Appointments
+- `GET /api/v1/appointments` - List appointments with filtering
+- `POST /api/v1/appointments` - Create a new appointment
+- `GET /api/v1/appointments/{id}` - Get appointment by ID
+- `PUT /api/v1/appointments/{id}` - Update appointment
+- `DELETE /api/v1/appointments/{id}` - Delete appointment
+
+### Bills
+- `GET /api/v1/bills` - List bills with filtering
+- `POST /api/v1/bills` - Create a new bill
+- `GET /api/v1/bills/{id}` - Get bill by ID
+- `PUT /api/v1/bills/{id}` - Update bill
+
+## Data Features
+
+### Auto-Generated Identifiers
+- **MRN**: Medical Record Numbers generated as `MRN-0001`, `MRN-0002`, etc.
+- **Appointment Numbers**: Generated as `APT-0001`, `APT-0002`, etc.
+- **Bill Numbers**: Generated as `BILL-0001`, `BILL-0002`, etc.
+
+### Business Logic
+- **Email Uniqueness**: Patient and doctor emails must be unique
+- **NPI Validation**: Doctor NPI must be exactly 10 characters and unique
+- **Soft Delete**: Patient deletion sets status to 'inactive'
+- **Overdue Calculation**: Bills automatically marked as overdue when due date passes
+- **Foreign Key Validation**: Appointments validate patient and doctor existence
+- **Related Data**: Appointments and bills include patient/doctor names for easy display
+
+### Sample Data
+
+The application includes realistic sample data:
+- 3 sample patients with complete profiles
+- 3 sample doctors across different departments
+- 3 sample appointments with different statuses
+- 3 sample bills with varying payment statuses
+
+## Architecture
+
+- **FastAPI**: Modern, fast web framework for building APIs
+- **Pydantic**: Data validation using Python type annotations
+- **In-Memory Storage**: Uses Python dictionaries for data persistence
+- **Docker Ready**: Production-ready containerization
+- **CORS Enabled**: Cross-origin resource sharing for frontend integration
+
+## Environment Variables
+
+- `APP_BASE_PATH`: Optional base path for API routes (default: empty)
+
+## Development
+
+The application uses an in-memory data store that persists for the lifetime of the process. Data is automatically seeded on startup and includes realistic sample records for testing.
+
+For production use, consider integrating with a persistent database like PostgreSQL or MongoDB.
