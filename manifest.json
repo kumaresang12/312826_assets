@@ -1,0 +1,18 @@
+{
+  "agent_id": "8281970f-251b-4db3-a837-4c759c51c65a",
+  "agent_name": "Incident Response Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-8281970f",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ]
+}
