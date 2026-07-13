@@ -1,0 +1,1 @@
+# Routes module for Hospital Management System API
