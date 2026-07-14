@@ -1,0 +1,25 @@
+{
+  "build_id": "build-http-c1c46401",
+  "agent_id": "c1c46401-469d-453f-8875-af9a3b638b79",
+  "agent_name": "Research Agent 231",
+  "display_name": "Research Agent 231",
+  "description": "abd",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 49933,
+  "created_at": "2026-07-14T07:39:01.140553+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
