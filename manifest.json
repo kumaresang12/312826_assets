@@ -1,0 +1,37 @@
+{
+  "build_id": "build-http-5ced534d",
+  "agent_id": "5ced534d-23a4-4240-b8e0-5d227be30b6d",
+  "agent_name": "assist 98",
+  "display_name": "assist 98",
+  "description": "abc",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 38539,
+  "created_at": "2026-07-14T14:22:38.106292+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "b9a274ca-5f6e-4bb7-a83f-00ea8b827dd8"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
