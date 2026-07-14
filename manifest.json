@@ -1,0 +1,17 @@
+{
+  "agent_id": "fdc1f607-56bd-4824-84e2-4755c4a86748",
+  "agent_name": "Email response",
+  "protocol": "a2a",
+  "build_id": "a2a-fdc1f607",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
