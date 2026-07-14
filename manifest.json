@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-3db230bf",
+  "agent_id": "3db230bf-13af-4223-8c2a-ae186509602e",
+  "agent_name": "Test67",
+  "display_name": "Test67",
+  "description": "You are an AI Hotel Management Assistant ",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 44125,
+  "created_at": "2026-07-14T04:08:48.720272+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
