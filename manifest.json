@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-ebf18390",
+  "agent_id": "ebf18390-8544-4653-b0ab-b97bed8fe2df",
+  "agent_name": "CodeCraft AI",
+  "display_name": "CodeCraft AI",
+  "description": "A coding assistant that helps developers write, explain, debug, optimize, and review code. It supports multiple programming languages, provides best practices, identifies bugs, suggests improvements, generates documentation, and explains complex concepts while emphasizing readable, maintainable, and secure code.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 35301,
+  "created_at": "2026-07-15T04:09:55.856251+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://demo02.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "60383263-53ca-48f4-ab62-00d31d452389"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
