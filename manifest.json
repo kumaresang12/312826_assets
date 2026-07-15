@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-9f0a1950",
+  "agent_id": "9f0a1950-3200-44f9-8562-68c34a984013",
+  "agent_name": "QA Knowledge Assist1",
+  "display_name": "QA Knowledge Assist1",
+  "description": "Canvas agent: QA Knowledge Assist1",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 41885,
+  "created_at": "2026-07-15T09:34:41.285250+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://dev01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "45c577b8-f30a-49e3-8e06-ea8fb624582c"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
