@@ -1,0 +1,17 @@
+{
+  "agent_id": "5f45be51-cb66-4ff6-a03c-b371d245f6a9",
+  "agent_name": "Test Scoring Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-5f45be51",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
