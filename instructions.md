@@ -1,0 +1,2 @@
+Invoke the ART MCP - ART Digital Twin is an MCP server that enables AI agents to support the end-to-end ART reinvention workflow. It provides secure access to workbenches, assessments, process hierarchies, value drivers, value levers, capabilities, focus areas, diagnostics, journey data, process-map uploads, and reinvention reports. Consumers can use these tools to assess current-state processes, generate and manage transformation propositions, upload process artifacts, track workflow status, and support data-driven Digital Twin reinvention activities.
+
