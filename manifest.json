@@ -1,0 +1,17 @@
+{
+  "agent_id": "c5eda7ff-ea72-4bef-bd7a-1df3650ad5dd",
+  "agent_name": "Test_Travel",
+  "protocol": "a2a",
+  "build_id": "a2a-c5eda7ff",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
