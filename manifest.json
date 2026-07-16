@@ -1,0 +1,25 @@
+{
+  "build_id": "build-http-8a2b3a44",
+  "agent_id": "8a2b3a44-d9a7-447a-aa01-363cf3e7c643",
+  "agent_name": "Assist99",
+  "display_name": "Assist99",
+  "description": "abc",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 52215,
+  "created_at": "2026-07-16T12:18:12.274705+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
