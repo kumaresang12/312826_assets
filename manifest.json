@@ -1,0 +1,17 @@
+{
+  "agent_id": "35fd3981-87d2-430b-a6a6-a7b498eb9842",
+  "agent_name": "QA Assist 129",
+  "protocol": "a2a",
+  "build_id": "a2a-35fd3981",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
