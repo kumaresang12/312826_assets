@@ -1,28 +1,138 @@
-# 312826_riai-assets
+# API Testing Framework Management API
 
-This repository is part of the ReInvention.AI platform.
+A REST API for managing test suites, test execution results, and framework configuration for API testing workflows.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Test Suite Management**: Create, update, and manage test suites for different service types
+- **Test Execution Tracking**: Track test execution results across environments
+- **Framework Configuration**: Manage testing framework settings and integrations
+- **Dashboard Analytics**: View testing statistics and execution history
+- **In-Memory Storage**: Fast, lightweight storage for development and testing
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run
+docker build -t api-testing-framework .
+docker run -p 8000:8000 api-testing-framework
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+Once running, visit:
+- **Swagger UI**: `http://localhost:8000/docs`
+- **ReDoc**: `http://localhost:8000/redoc`
+- **OpenAPI JSON**: `http://localhost:8000/openapi.json`
+
+## API Endpoints
+
+### Test Suites
+- `GET /api/v1/test-suites` - List test suites with filtering and pagination
+- `POST /api/v1/test-suites` - Create a new test suite
+- `GET /api/v1/test-suites/{id}` - Get test suite details
+- `PUT /api/v1/test-suites/{id}` - Update test suite
+- `DELETE /api/v1/test-suites/{id}` - Delete test suite
+
+### Test Executions
+- `GET /api/v1/test-executions` - List test execution history
+- `POST /api/v1/test-executions` - Start a new test execution
+- `GET /api/v1/test-executions/{id}` - Get execution details
+- `PATCH /api/v1/test-executions/{id}` - Update execution status
+
+### Framework Configuration
+- `GET /api/v1/framework-configs` - List framework configurations
+- `POST /api/v1/framework-configs` - Create configuration
+- `GET /api/v1/framework-configs/{id}` - Get configuration details
+- `PUT /api/v1/framework-configs/{id}` - Update configuration
+- `DELETE /api/v1/framework-configs/{id}` - Delete configuration
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+## Test Types
+
+The API supports four types of test suites:
+- **Functional**: End-to-end functional testing
+- **Contract**: API contract and schema validation
+- **Performance**: Load and performance testing
+- **Reliability**: Reliability and chaos testing
+
+## Environments
+
+Tests can be executed across multiple environments:
+- **dev**: Development environment
+- **staging**: Staging environment  
+- **production**: Production environment
+
+## Configuration Types
+
+Framework configurations support different types:
+- **timeout**: Request and connection timeout settings
+- **retry**: Retry policies and backoff strategies
+- **threshold**: Performance and reliability thresholds
+- **integration**: External service integrations (Slack, etc.)
+
+## Sample Data
+
+The application includes sample test suites, executions, and configurations for demonstration purposes. This data is automatically created when the application starts if no data exists.
+
+## Environment Variables
+
+- `APP_BASE_PATH`: Base path for the application (default: "")
+- `DEBUG`: Enable debug mode (default: false)
+- `ALLOWED_ORIGINS`: CORS allowed origins (default: "*")
+
+## Architecture
+
+- **FastAPI**: Modern Python web framework with automatic API documentation
+- **Pydantic**: Data validation and serialization using Python type hints
+- **In-Memory Storage**: Simple dict-based storage for fast development and testing
+- **Uvicorn**: ASGI server for production deployment
+
+## Development
+
+### Project Structure
+
+```
+src/
+├── __init__.py
+├── main.py              # FastAPI application and startup
+├── schemas.py           # Pydantic models for request/response
+├── routes/
+│   ├── __init__.py
+│   └── api.py          # API route handlers
+├── services/
+│   ├── __init__.py
+│   └── core.py         # Business logic and data operations
+├── database.py         # In-memory storage management
+└── models.py           # Data model definitions
+```
+
+### Adding New Features
+
+1. Define Pydantic schemas in `schemas.py`
+2. Add business logic functions in `services/core.py`
+3. Create API routes in `routes/api.py`
+4. Update the entity keys in `models.py` if needed
+
+## License
+
+This project is licensed under the MIT License.
