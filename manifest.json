@@ -1,0 +1,17 @@
+{
+  "agent_id": "fac00493-406a-40f2-8ca7-980f8c803a3a",
+  "agent_name": "Servicenow agent",
+  "protocol": "a2a",
+  "build_id": "a2a-fac00493",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
