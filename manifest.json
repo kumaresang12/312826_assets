@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-b2026a74",
+  "agent_id": "b2026a74-b559-4de2-bed8-2d73acf1a1f5",
+  "agent_name": "Bus booking Agent",
+  "display_name": "Bus booking Agent",
+  "description": "You are a professional travel assistant specializing in bus ticket booking and travel planning",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 44175,
+  "created_at": "2026-07-17T06:03:28.839125+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
