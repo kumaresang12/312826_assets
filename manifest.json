@@ -1,0 +1,17 @@
+{
+  "agent_id": "17f38dba-fdb4-4f04-a5a3-d57c6e113d89",
+  "agent_name": "Live News Assistant Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-17f38dba",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
