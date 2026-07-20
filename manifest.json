@@ -1,0 +1,25 @@
+{
+  "build_id": "build-http-c648876f",
+  "agent_id": "c648876f-337a-47d8-b25a-7d04bc889c81",
+  "agent_name": "migration-test-004",
+  "display_name": "migration-test-004",
+  "description": "research agent",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 51492,
+  "created_at": "2026-07-20T08:28:49.008682+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
