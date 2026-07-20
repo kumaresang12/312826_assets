@@ -1,21 +1,26 @@
-import { Outlet } from 'react-router-dom';
+import { ReactNode } from 'react';
 import Header from './Header';
 import Sidebar from './Sidebar';
+import Footer from './Footer';
 import { BASE } from '../api-client';
 
-export default function Layout() {
+interface LayoutProps {
+  children: ReactNode;
+}
+
+export default function Layout({ children }: LayoutProps) {
   return (
     <div className="app-layout">
       <Header />
       <Sidebar />
       <main className="main-content">
-        <Outlet />
-        <footer className="footer">
-          <span className="footer-text">© 2026 Accenture. All rights reserved.</span>
-        </footer>
+        <div className="page-content">
+          {children}
+        </div>
+        <Footer />
       </main>
-      <button className="ai-chat-btn">
-        <img src={`${BASE}/icons/stars-01.svg`} width="28" height="28" alt="AI Chat" />
+      <button className="floating-chat-btn">
+        <img src={`${BASE}/icons/stars-01.svg`} alt="AI Chat" width={28} height={28} />
       </button>
     </div>
   );

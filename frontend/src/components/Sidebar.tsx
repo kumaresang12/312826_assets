@@ -1,94 +1,101 @@
 import { Link, useLocation } from 'react-router-dom';
 import { BASE } from '../api-client';
 
+const navItems = [
+  { path: '/', label: 'Dashboard', icon: 'home-05.svg' },
+  { path: '/worklist', label: 'Worklist', icon: 'clipboard-check.svg' },
+  { path: '/marketplace', label: 'Marketplace', icon: 'grid-01.svg' },
+  { path: '/projects', label: 'Projects', icon: 'layers-three-02.svg' },
+  { path: '/favorites', label: 'Favorites', icon: 'svg-28.svg' },
+];
+
 export default function Sidebar() {
   const location = useLocation();
-  
-  const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: 'svg-24.svg' },
-    { path: '/worklist', label: 'Worklist', icon: 'svg-25.svg' },
-    { path: '/marketplace', label: 'Marketplace', icon: 'svg-26.svg' },
-    { path: '/projects', label: 'Projects', icon: 'svg-27.svg' },
-    { path: '/favorites', label: 'Favorites', icon: 'svg-28.svg' },
-  ];
 
   return (
     <aside className="sidebar">
-      <div className="sidebar-new-chat">
-        <Link to="/" className="new-chat-btn">
-          <div className="new-chat-icon">
-            <img src={`${BASE}/icons/stars-01.svg`} width="34" height="34" alt="AI" />
+      <div className="sidebar-top">
+        <Link to="/" className="sidebar-new-chat">
+          <div className="sidebar-new-chat-icon">
+            <img src={`${BASE}/icons/stars-01.svg`} alt="" width={34} height={34} />
           </div>
-          <span>New Chat</span>
+          <span className="sidebar-new-chat-text">New Chat</span>
         </Link>
       </div>
-      
+
       <nav className="sidebar-nav">
         {navItems.map((item) => (
           <Link
             key={item.path}
             to={item.path}
-            className={`nav-item ${location.pathname === item.path ? 'active' : ''}`}
+            className={`sidebar-nav-item ${location.pathname === item.path ? 'active' : ''}`}
           >
-            <div className="nav-icon">
-              <img src={`${BASE}/icons/${item.icon}`} width="22" height="22" alt={item.label} />
+            <div className="sidebar-nav-icon">
+              <img src={`${BASE}/icons/${item.icon}`} alt="" width={22} height={22} />
             </div>
-            <span className="nav-label">{item.label}</span>
+            <span className="sidebar-nav-text">{item.label}</span>
           </Link>
         ))}
       </nav>
-      
-      <div className="sidebar-section">
-        <div className="sidebar-divider" />
-        
-        <div className="sidebar-section-header">
-          <span>Projects</span>
-          <img src={`${BASE}/icons/svg-29.svg`} width="14" height="14" alt="Expand" />
+
+      <div className="sidebar-sections">
+        <div className="sidebar-section-divider" />
+        <div className="sidebar-section">
+          <div className="sidebar-section-header">
+            <span className="sidebar-section-title">Projects</span>
+            <img src={`${BASE}/icons/svg-29.svg`} alt="" className="sidebar-section-toggle" width={14} height={14} />
+          </div>
+          <Link to="/projects/new" className="sidebar-section-item">
+            <img src={`${BASE}/icons/folder-plus.svg`} alt="" width={18} height={18} />
+            <span>Create Project</span>
+          </Link>
+          <div className="sidebar-section-item">
+            <img src={`${BASE}/icons/folder-check.svg`} alt="" width={18} height={18} />
+            <span>Technology Rein…</span>
+          </div>
+          <div className="sidebar-section-item">
+            <img src={`${BASE}/icons/folder-check.svg`} alt="" width={18} height={18} />
+            <span>Technology Reinve…</span>
+          </div>
         </div>
-        
-        <div className="sidebar-menu-item">
-          <img src={`${BASE}/icons/svg-30.svg`} width="18" height="18" alt="Create" />
-          <span>Create Project</span>
+
+        <div className="sidebar-section-divider" />
+        <div className="sidebar-section">
+          <div className="sidebar-section-header">
+            <span className="sidebar-section-title">Recent Chats</span>
+            <img src={`${BASE}/icons/svg-29.svg`} alt="" className="sidebar-section-toggle" width={14} height={14} />
+          </div>
+          <div className="sidebar-section-item">
+            <img src={`${BASE}/icons/message-plus-circle.svg`} alt="" width={18} height={18} />
+            <span>Start new chat</span>
+          </div>
+          <div className="sidebar-section-item">
+            <img src={`${BASE}/icons/message-circle-01.svg`} alt="" width={18} height={18} />
+            <span>Technology Reinve…</span>
+          </div>
+          <div className="sidebar-section-item">
+            <img src={`${BASE}/icons/message-circle-01.svg`} alt="" width={18} height={18} />
+            <span>Technology Reinve…</span>
+          </div>
         </div>
-        <div className="sidebar-menu-item">
-          <img src={`${BASE}/icons/svg-31.svg`} width="18" height="18" alt="Project" />
-          <span>Technology Rein…</span>
-        </div>
-        <div className="sidebar-menu-item">
-          <img src={`${BASE}/icons/svg-34.svg`} width="18" height="18" alt="Project" />
-          <span>Technology Reinve…</span>
-        </div>
-        
-        <div className="sidebar-divider" />
-        
-        <div className="sidebar-section-header">
-          <span>Recent Chats</span>
-          <img src={`${BASE}/icons/svg-29.svg`} width="14" height="14" alt="Expand" />
-        </div>
-        
-        <div className="sidebar-menu-item">
-          <img src={`${BASE}/icons/svg-39.svg`} width="18" height="18" alt="New chat" />
-          <span>Start new chat</span>
-        </div>
-        <div className="sidebar-menu-item">
-          <img src={`${BASE}/icons/svg-40.svg`} width="18" height="18" alt="Chat" />
-          <span>Technology Reinve…</span>
-        </div>
-        
-        <div className="sidebar-divider" />
-        
-        <div className="sidebar-section-header">
-          <span>Archives</span>
-          <img src={`${BASE}/icons/svg-46.svg`} width="14" height="14" alt="Expand" />
+
+        <div className="sidebar-section-divider" />
+        <div className="sidebar-section">
+          <div className="sidebar-section-header">
+            <span className="sidebar-section-title">Archives</span>
+            <img src={`${BASE}/icons/svg-46.svg`} alt="" className="sidebar-section-toggle" width={14} height={14} />
+          </div>
         </div>
       </div>
-      
+
       <div className="sidebar-user">
-        <div className="user-profile">
-          <div className="user-avatar">MH</div>
-          <div className="user-info">
-            <span className="user-name">Matthew Hogger</span>
-            <span className="user-role">Solution Architect</span>
+        <div className="sidebar-user-info">
+          <div className="sidebar-user-avatar">
+            <div style={{ width: 42, height: 42, borderRadius: '50%', background: 'linear-gradient(180deg, #B7A8F9 0%, #FFD2D4 100%)' }} />
+          </div>
+          <div className="sidebar-user-details">
+            <div className="sidebar-user-name">Matthew Hogger</div>
+            <div className="sidebar-user-role">Solution Architect</div>
           </div>
         </div>
       </div>

@@ -1,79 +1,113 @@
+/**
+ * API client for the worklist application.
+ */
+
 import type {
-  TasksResponse,
-  GroupedTasksResponse,
+  Client,
   FilterOptions,
-  MarkCompletedRequest,
-  MarkCompletedResponse,
-  HealthResponse,
+  GroupedClient,
+  GroupedTaskFilters,
+  PaginatedTasks,
+  Project,
+  Task,
+  TaskCreate,
+  TaskFilters,
+  TaskUpdate,
+  TaskWithDetails,
 } from './types';
 
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const API_BASE = '/api';
-
-async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    ...options,
+async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(`${BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
       ...options?.headers,
     },
+    ...options,
   });
+
   if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
+    const error = await response.text();
+    throw new Error(error || `HTTP ${response.status}`);
   }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
   return response.json();
 }
 
-export async function getHealth(): Promise<HealthResponse> {
-  return fetchJson<HealthResponse>(`${API_BASE}/health`);
+// Clients
+export async function getClients(): Promise<Client[]> {
+  return fetchApi<Client[]>('/api/clients');
 }
 
-export async function getTasks(params: {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  client_ids?: string[];
-  project_ids?: string[];
-  task_names?: string[];
-}): Promise<TasksResponse> {
-  const searchParams = new URLSearchParams();
-  
-  if (params.page) searchParams.set('page', String(params.page));
-  if (params.per_page) searchParams.set('per_page', String(params.per_page));
-  if (params.search) searchParams.set('search', params.search);
-  if (params.client_ids?.length) searchParams.set('client_ids', params.client_ids.join(','));
-  if (params.project_ids?.length) searchParams.set('project_ids', params.project_ids.join(','));
-  if (params.task_names?.length) searchParams.set('task_names', params.task_names.join(','));
-  
-  const query = searchParams.toString();
-  return fetchJson<TasksResponse>(`${API_BASE}/tasks${query ? `?${query}` : ''}`);
+export async function getClient(id: string): Promise<Client> {
+  return fetchApi<Client>(`/api/clients/${id}`);
 }
 
-export async function getGroupedTasks(params: {
-  search?: string;
-  client_ids?: string[];
-  project_ids?: string[];
-  task_names?: string[];
-}): Promise<GroupedTasksResponse> {
-  const searchParams = new URLSearchParams();
-  
-  if (params.search) searchParams.set('search', params.search);
-  if (params.client_ids?.length) searchParams.set('client_ids', params.client_ids.join(','));
-  if (params.project_ids?.length) searchParams.set('project_ids', params.project_ids.join(','));
-  if (params.task_names?.length) searchParams.set('task_names', params.task_names.join(','));
-  
-  const query = searchParams.toString();
-  return fetchJson<GroupedTasksResponse>(`${API_BASE}/tasks/grouped${query ? `?${query}` : ''}`);
+// Projects
+export async function getProjects(clientId?: string): Promise<Project[]> {
+  const params = clientId ? `?client_id=${clientId}` : '';
+  return fetchApi<Project[]>(`/api/projects${params}`);
 }
 
-export async function markTaskCompleted(request: MarkCompletedRequest): Promise<MarkCompletedResponse> {
-  return fetchJson<MarkCompletedResponse>(`${API_BASE}/tasks/complete`, {
+export async function getProject(id: string): Promise<Project> {
+  return fetchApi<Project>(`/api/projects/${id}`);
+}
+
+// Tasks
+export async function getTasks(filters?: TaskFilters): Promise<PaginatedTasks> {
+  const params = new URLSearchParams();
+  if (filters?.client_id) params.append('client_id', filters.client_id);
+  if (filters?.project_id) params.append('project_id', filters.project_id);
+  if (filters?.status) params.append('status', filters.status);
+  if (filters?.search) params.append('search', filters.search);
+  if (filters?.page) params.append('page', String(filters.page));
+  if (filters?.per_page) params.append('per_page', String(filters.per_page));
+
+  const query = params.toString();
+  return fetchApi<PaginatedTasks>(`/api/tasks${query ? `?${query}` : ''}`);
+}
+
+export async function getGroupedTasks(filters?: GroupedTaskFilters): Promise<GroupedClient[]> {
+  const params = new URLSearchParams();
+  if (filters?.client_ids?.length) params.append('client_ids', filters.client_ids.join(','));
+  if (filters?.project_ids?.length) params.append('project_ids', filters.project_ids.join(','));
+  if (filters?.statuses?.length) params.append('statuses', filters.statuses.join(','));
+  if (filters?.search) params.append('search', filters.search);
+
+  const query = params.toString();
+  return fetchApi<GroupedClient[]>(`/api/tasks/grouped${query ? `?${query}` : ''}`);
+}
+
+export async function getTask(id: string): Promise<TaskWithDetails> {
+  return fetchApi<TaskWithDetails>(`/api/tasks/${id}`);
+}
+
+export async function createTask(data: TaskCreate): Promise<Task> {
+  return fetchApi<Task>('/api/tasks', {
     method: 'POST',
-    body: JSON.stringify(request),
+    body: JSON.stringify(data),
   });
 }
 
+export async function updateTask(id: string, data: TaskUpdate): Promise<Task> {
+  return fetchApi<Task>(`/api/tasks/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteTask(id: string): Promise<void> {
+  return fetchApi<void>(`/api/tasks/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+// Filters
 export async function getFilterOptions(): Promise<FilterOptions> {
-  return fetchJson<FilterOptions>(`${API_BASE}/filters`);
+  return fetchApi<FilterOptions>('/api/filters');
 }

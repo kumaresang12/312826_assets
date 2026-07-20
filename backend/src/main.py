@@ -1,31 +1,36 @@
-"""FastAPI application for the worklist backend."""
+"""FastAPI application entry point."""
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+import os
 from pathlib import Path
 
-from .routes.api import router
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(
-    title="Worklist API",
-    description="API for managing worklist tasks across clients and projects",
-    version="1.0.0"
-)
+from src.routes.api import router
 
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# BASE_PATH is set by the deployment environment (ALB routing prefix).
+# All API routes and static assets are served under this prefix.
+# Strip trailing slash so prefix="" when APP_BASE_PATH is "/" or unset.
+BASE_PATH = os.getenv("APP_BASE_PATH", "").rstrip("/")
 
-# Include API routes
-app.include_router(router)
+app = FastAPI(title="Worklist API", version="1.0.0")
 
-# Serve static files from frontend build
-frontend_dist = Path(__file__).parent.parent.parent / "frontend" / "dist"
-if frontend_dist.exists():
-    app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
+# Routes in api.py already carry the /api/... prefix.
+# Including with prefix=BASE_PATH makes every route live at
+# {BASE_PATH}/api/... — matching the ALB-level routing and the
+# frontend BASE constant.
+app.include_router(router, prefix=BASE_PATH)
+
+# Static files are placed at backend/static/ by the build pipeline
+# (one level above this file's directory).
+# Use an absolute path derived from this file so the backend works
+# regardless of the working directory it is launched from.
+_STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+
+if _STATIC_DIR.exists():
+    app.mount(
+        BASE_PATH or "/",
+        StaticFiles(directory=str(_STATIC_DIR), html=True),
+        name="static",
+    )

@@ -1,22 +1,34 @@
+import { Link, useLocation } from 'react-router-dom';
 import { BASE } from '../api-client';
 
 export default function Header() {
+  const location = useLocation();
+  const isLanding = location.pathname === '/';
+
   return (
-    <header className="header">
-      <div className="header-logo">
-        <img src={`${BASE}/icons/group-2061.svg`} width="24" height="24" alt="Logo" />
-        <span>REINVENTION.AI</span>
-      </div>
+    <header className="header" style={isLanding ? { background: 'transparent', boxShadow: 'none' } : undefined}>
+      <Link to="/" className="header-logo">
+        <img
+          src={`${BASE}/icons/group-2061-3.svg`}
+          alt="Logo"
+          className="header-logo-icon"
+          width={24}
+          height={24}
+        />
+        <span className="header-logo-text">
+          <span>RE</span>INVENTION.AI
+        </span>
+      </Link>
       <div className="header-actions">
-        <button className="header-btn">
-          <img src={`${BASE}/icons/svg-21.svg`} width="20" height="20" alt="Search" />
+        <button className="header-icon-btn">
+          <img src={`${BASE}/icons/search-lg.svg`} alt="Search" width={20} height={20} />
         </button>
-        <button className="header-btn">
-          <img src={`${BASE}/icons/svg-22.svg`} width="20" height="20" alt="Settings" />
+        <button className="header-icon-btn">
+          <img src={`${BASE}/icons/moon-01.svg`} alt="Theme" width={20} height={20} />
         </button>
-        <button className="header-btn">
-          <img src={`${BASE}/icons/svg-23.svg`} width="20" height="20" alt="Notifications" />
-          <span className="notification-badge"></span>
+        <button className="header-icon-btn">
+          <img src={`${BASE}/icons/bell-01.svg`} alt="Notifications" width={20} height={20} />
+          <span className="notification-badge" />
         </button>
       </div>
     </header>

@@ -1,231 +1,206 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getTasks, getGroupedTasks, getFilterOptions, markTaskCompleted, BASE } from '../api-client';
-import type { TasksResponse, GroupedTasksResponse, FilterOptions, FilterState } from '../types';
-import TaskTable from './TaskTable';
-import GroupedView from './GroupedView';
-import FilterPanel from './FilterPanel';
+import Layout from './Layout';
+import WorklistTable from './WorklistTable';
+import WorklistGrouped from './WorklistGrouped';
+import FilterModal from './FilterModal';
+import { BASE, getTasks, getGroupedTasks, updateTask } from '../api-client';
+import type { PaginatedTasks, GroupedClient, TaskStatus, TaskFilters, GroupedTaskFilters } from '../types';
 
 type ViewMode = 'table' | 'grouped';
+
+interface AppliedFilters {
+  clientIds: string[];
+  projectIds: string[];
+  statuses: TaskStatus[];
+}
 
 export default function WorklistPage() {
   const [viewMode, setViewMode] = useState<ViewMode>('table');
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
   const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState<FilterState>({
+  const [appliedFilters, setAppliedFilters] = useState<AppliedFilters>({
     clientIds: [],
     projectIds: [],
-    taskNames: [],
+    statuses: [],
   });
-  
-  const [tasksResponse, setTasksResponse] = useState<TasksResponse | null>(null);
-  const [groupedResponse, setGroupedResponse] = useState<GroupedTasksResponse | null>(null);
-  const [filterOptions, setFilterOptions] = useState<FilterOptions | null>(null);
+
+  // Table view state
+  const [tableData, setTableData] = useState<PaginatedTasks | null>(null);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+
+  // Grouped view state
+  const [groupedData, setGroupedData] = useState<GroupedClient[]>([]);
+
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const loadFilterOptions = useCallback(async () => {
+  // Fetch table data
+  const fetchTableData = useCallback(async () => {
     try {
-      const options = await getFilterOptions();
-      setFilterOptions(options);
-    } catch (error) {
-      console.error('Failed to load filter options:', error);
-    }
-  }, []);
+      setLoading(true);
+      setError(null);
 
-  const loadTasks = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (viewMode === 'table') {
-        const response = await getTasks({
-          page,
-          per_page: perPage,
-          search: search || undefined,
-          client_ids: filters.clientIds.length ? filters.clientIds : undefined,
-          project_ids: filters.projectIds.length ? filters.projectIds : undefined,
-          task_names: filters.taskNames.length ? filters.taskNames : undefined,
-        });
-        setTasksResponse(response);
-      } else {
-        const response = await getGroupedTasks({
-          search: search || undefined,
-          client_ids: filters.clientIds.length ? filters.clientIds : undefined,
-          project_ids: filters.projectIds.length ? filters.projectIds : undefined,
-          task_names: filters.taskNames.length ? filters.taskNames : undefined,
-        });
-        setGroupedResponse(response);
-      }
-    } catch (error) {
-      console.error('Failed to load tasks:', error);
+      const filters: TaskFilters = {
+        page,
+        per_page: perPage,
+      };
+
+      if (search) filters.search = search;
+      if (appliedFilters.clientIds.length === 1) filters.client_id = appliedFilters.clientIds[0];
+      if (appliedFilters.projectIds.length === 1) filters.project_id = appliedFilters.projectIds[0];
+      if (appliedFilters.statuses.length === 1) filters.status = appliedFilters.statuses[0];
+
+      const data = await getTasks(filters);
+      setTableData(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load tasks');
     } finally {
       setLoading(false);
     }
-  }, [viewMode, page, perPage, search, filters]);
+  }, [page, perPage, search, appliedFilters]);
 
+  // Fetch grouped data
+  const fetchGroupedData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const filters: GroupedTaskFilters = {};
+      if (search) filters.search = search;
+      if (appliedFilters.clientIds.length) filters.client_ids = appliedFilters.clientIds;
+      if (appliedFilters.projectIds.length) filters.project_ids = appliedFilters.projectIds;
+      if (appliedFilters.statuses.length) filters.statuses = appliedFilters.statuses;
+
+      const data = await getGroupedTasks(filters);
+      setGroupedData(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load tasks');
+    } finally {
+      setLoading(false);
+    }
+  }, [search, appliedFilters]);
+
+  // Fetch data based on view mode
   useEffect(() => {
-    loadFilterOptions();
-  }, [loadFilterOptions]);
+    if (viewMode === 'table') {
+      fetchTableData();
+    } else {
+      fetchGroupedData();
+    }
+  }, [viewMode, fetchTableData, fetchGroupedData]);
 
+  // Handle search with debounce
   useEffect(() => {
-    loadTasks();
-  }, [loadTasks]);
+    const timer = setTimeout(() => {
+      if (viewMode === 'table') {
+        setPage(1);
+        fetchTableData();
+      } else {
+        fetchGroupedData();
+      }
+    }, 300);
 
-  const handleSearch = (value: string) => {
-    setSearch(value);
-    setPage(1);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const handleMarkCompleted = async (taskId: string) => {
+    try {
+      await updateTask(taskId, { status: 'Completed' as TaskStatus });
+      if (viewMode === 'table') {
+        fetchTableData();
+      } else {
+        fetchGroupedData();
+      }
+    } catch (err) {
+      console.error('Failed to update task:', err);
+    }
   };
 
-  const handleApplyFilters = (newFilters: FilterState) => {
-    setFilters(newFilters);
+  const handleApplyFilters = (filters: AppliedFilters) => {
+    setAppliedFilters(filters);
     setShowFilters(false);
     setPage(1);
   };
 
-  const handleMarkComplete = async (taskId: string) => {
-    try {
-      const result = await markTaskCompleted({ task_id: taskId });
-      if (result.success) {
-        loadTasks();
-      }
-    } catch (error) {
-      console.error('Failed to mark task as completed:', error);
-    }
-  };
-
-  const activeFilterCount = filters.clientIds.length + filters.projectIds.length + filters.taskNames.length;
+  const filterCount = appliedFilters.clientIds.length + appliedFilters.projectIds.length + appliedFilters.statuses.length;
 
   return (
-    <div className="content-container">
+    <Layout>
       <div className="page-header">
         <h1 className="page-title">My Worklist</h1>
         <p className="page-subtitle">Tasks assigned to you across all projects</p>
       </div>
 
-      <div className="controls-bar">
-        <div className="search-input-container">
-          <img className="search-icon" src={`${BASE}/icons/svg.svg`} width="16" height="16" alt="Search" />
+      <div className="toolbar">
+        <div className="search-input">
+          <img src={`${BASE}/icons/svg.svg`} alt="Search" width={16} height={16} />
           <input
             type="text"
-            className="search-input"
             placeholder="Search clients, projects or steps..."
             value={search}
-            onChange={(e) => handleSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
-        <button 
-          className={`filter-btn ${showFilters || activeFilterCount > 0 ? 'active' : ''}`}
-          onClick={() => setShowFilters(!showFilters)}
+        <button
+          className={`filter-btn ${showFilters || filterCount > 0 ? 'active' : ''}`}
+          onClick={() => setShowFilters(true)}
         >
-          <img src={`${BASE}/icons/svg-3.svg`} width="18" height="18" alt="Filter" />
+          <img src={`${BASE}/icons/svg-3.svg`} alt="Filter" width={18} height={18} />
         </button>
 
         <div className="view-toggle">
           <button
             className={`view-toggle-btn ${viewMode === 'table' ? 'active' : ''}`}
             onClick={() => setViewMode('table')}
+            title="Table View"
           >
-            <img src={`${BASE}/icons/svg-1.svg`} width="16" height="16" alt="Table view" />
+            <img src={`${BASE}/icons/svg-1.svg`} alt="Table" width={16} height={16} />
           </button>
           <div className="view-toggle-divider" />
           <button
             className={`view-toggle-btn ${viewMode === 'grouped' ? 'active' : ''}`}
             onClick={() => setViewMode('grouped')}
+            title="Grouped View"
           >
-            <img src={`${BASE}/icons/svg-2.svg`} width="16" height="16" alt="Grouped view" />
+            <img src={`${BASE}/icons/svg-2.svg`} alt="Grouped" width={16} height={16} />
           </button>
         </div>
       </div>
 
-      {showFilters && filterOptions && (
-        <FilterPanel
-          filterOptions={filterOptions}
-          currentFilters={filters}
+      {loading ? (
+        <div className="loading">Loading tasks...</div>
+      ) : error ? (
+        <div className="empty-state">
+          <p className="empty-state-text">{error}</p>
+        </div>
+      ) : viewMode === 'table' && tableData ? (
+        <WorklistTable
+          data={tableData}
+          page={page}
+          perPage={perPage}
+          onPageChange={setPage}
+          onPerPageChange={(value) => {
+            setPerPage(value);
+            setPage(1);
+          }}
+          onMarkCompleted={handleMarkCompleted}
+        />
+      ) : viewMode === 'grouped' ? (
+        <WorklistGrouped
+          data={groupedData}
+          onMarkCompleted={handleMarkCompleted}
+        />
+      ) : null}
+
+      {showFilters && (
+        <FilterModal
+          initialFilters={appliedFilters}
           onApply={handleApplyFilters}
           onClose={() => setShowFilters(false)}
         />
       )}
-
-      {loading ? (
-        <div style={{ padding: 20, textAlign: 'center', color: 'var(--color-primary)' }}>
-          Loading...
-        </div>
-      ) : viewMode === 'table' && tasksResponse ? (
-        <>
-          <TaskTable 
-            tasks={tasksResponse.tasks} 
-            onMarkComplete={handleMarkComplete}
-          />
-          <div className="pagination-container">
-            <div className="pagination-info">
-              <span className="pagination-text">
-                Showing {((page - 1) * perPage) + 1}–{Math.min(page * perPage, tasksResponse.total)} of {tasksResponse.total} results
-              </span>
-              <div className="per-page-select">
-                <span>Results per page</span>
-                <select 
-                  className="per-page-dropdown"
-                  value={perPage}
-                  onChange={(e) => {
-                    setPerPage(Number(e.target.value));
-                    setPage(1);
-                  }}
-                >
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
-                </select>
-              </div>
-            </div>
-            <div className="pagination-buttons">
-              <button 
-                className="pagination-btn"
-                disabled={page === 1}
-                onClick={() => setPage(p => p - 1)}
-              >
-                <img src={`${BASE}/icons/svg-19.svg`} width="16" height="16" alt="Previous" />
-              </button>
-              {Array.from({ length: tasksResponse.total_pages }, (_, i) => i + 1).map(p => (
-                <button
-                  key={p}
-                  className={`pagination-btn ${page === p ? 'active' : ''}`}
-                  onClick={() => setPage(p)}
-                >
-                  {p}
-                </button>
-              ))}
-              <button 
-                className="pagination-btn"
-                disabled={page === tasksResponse.total_pages}
-                onClick={() => setPage(p => p + 1)}
-              >
-                <img src={`${BASE}/icons/svg-20.svg`} width="16" height="16" alt="Next" />
-              </button>
-            </div>
-          </div>
-        </>
-      ) : viewMode === 'grouped' && groupedResponse ? (
-        <>
-          <GroupedView 
-            clients={groupedResponse.clients}
-            onMarkComplete={handleMarkComplete}
-          />
-          <div className="pagination-container">
-            <div className="pagination-info">
-              <span className="pagination-text">
-                {groupedResponse.total_tasks} tasks across {groupedResponse.total_clients} clients
-              </span>
-              <div className="per-page-select">
-                <span>Clients per page</span>
-                <select className="per-page-dropdown" defaultValue={10}>
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </>
-      ) : null}
-    </div>
+    </Layout>
   );
 }

@@ -1,3 +1,7 @@
+/**
+ * TypeScript types for the worklist application.
+ */
+
 export type TaskStatus = 'Review' | 'Approval' | 'Input Required' | 'Completed';
 
 export interface Client {
@@ -11,79 +15,78 @@ export interface Project {
   client_id: string;
 }
 
-export interface TaskDetail {
+export interface Task {
   id: string;
-  name: string;
+  step: string;
+  task_name: string;
   status: TaskStatus;
-  completed: boolean;
-  step_id: string;
-  step_name: string;
-  project_id: string;
-  project_name: string;
   client_id: string;
-  client_name: string;
+  project_id: string;
 }
 
-export interface TasksResponse {
-  tasks: TaskDetail[];
+export interface TaskWithDetails extends Task {
+  client_name: string;
+  project_name: string;
+}
+
+export interface TaskCreate {
+  step: string;
+  task_name: string;
+  status: TaskStatus;
+  client_id: string;
+  project_id: string;
+}
+
+export interface TaskUpdate {
+  step?: string;
+  task_name?: string;
+  status?: TaskStatus;
+  client_id?: string;
+  project_id?: string;
+}
+
+export interface GroupedProject {
+  id: string;
+  name: string;
+  step_count: number;
+  task_count: number;
+  tasks: TaskWithDetails[];
+}
+
+export interface GroupedClient {
+  id: string;
+  name: string;
+  project_count: number;
+  task_count: number;
+  projects: GroupedProject[];
+}
+
+export interface PaginatedTasks {
+  items: TaskWithDetails[];
   total: number;
   page: number;
   per_page: number;
   total_pages: number;
 }
 
-export interface GroupedTaskItem {
-  step_name: string;
-  task_name: string;
-  status: TaskStatus;
-  completed: boolean;
-  task_id: string;
-}
-
-export interface GroupedProject {
-  project_id: string;
-  project_name: string;
-  step_count: number;
-  task_count: number;
-  tasks: GroupedTaskItem[];
-}
-
-export interface GroupedClient {
-  client_id: string;
-  client_name: string;
-  project_count: number;
-  task_count: number;
-  projects: GroupedProject[];
-}
-
-export interface GroupedTasksResponse {
-  clients: GroupedClient[];
-  total_tasks: number;
-  total_clients: number;
-}
-
 export interface FilterOptions {
   clients: Client[];
   projects: Project[];
-  tasks: string[];
+  statuses: string[];
 }
 
-export interface MarkCompletedRequest {
-  task_id: string;
+export interface TaskFilters {
+  client_id?: string;
+  project_id?: string;
+  status?: TaskStatus;
+  search?: string;
+  page?: number;
+  per_page?: number;
 }
 
-export interface MarkCompletedResponse {
-  success: boolean;
-  task: TaskDetail | null;
-}
-
-export interface HealthResponse {
-  status: string;
-  version: string;
-}
-
-export interface FilterState {
-  clientIds: string[];
-  projectIds: string[];
-  taskNames: string[];
+export interface GroupedTaskFilters {
+  client_ids?: string[];
+  project_ids?: string[];
+  statuses?: TaskStatus[];
+  search?: string;
 }
