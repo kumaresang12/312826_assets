@@ -1,28 +1,106 @@
-# 312826_riai-assets
+# Support Ticket Workflow API
 
-This repository is part of the ReInvention.AI platform.
+Comprehensive support ticket management system with intelligent routing and SLA tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Ticket Management**: Create, update, and track support tickets with automatic SLA calculation
+- **Agent Management**: Manage support agents with workload tracking and specialties
+- **Intelligent Routing**: Route tickets based on priority, category, and agent availability
+- **SLA Tracking**: Automatic SLA breach detection and reporting
+- **Queue Management**: View ticket queues by segment, tier, and category
+- **Metrics & Analytics**: Comprehensive SLA compliance metrics and reporting
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## API Endpoints
 
-## Development Guidelines
+### Health Check
+- `GET /api/v1/health` - Service health check
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+### Tickets
+- `GET /api/v1/tickets` - List tickets with filtering and pagination
+- `POST /api/v1/tickets` - Create new support ticket
+- `GET /api/v1/tickets/{id}` - Get ticket details
+- `PUT /api/v1/tickets/{id}` - Update ticket
+- `PATCH /api/v1/tickets/{id}/status` - Update ticket status
 
-## Continuous Integration (CI) Pipeline
+### Agents
+- `GET /api/v1/agents` - List support agents
+- `POST /api/v1/agents` - Create new agent
+- `GET /api/v1/agents/{id}` - Get agent details
+- `PUT /api/v1/agents/{id}` - Update agent
+- `GET /api/v1/agents/{id}/workload` - Get agent workload statistics
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+### Queues & Metrics
+- `GET /api/v1/queues` - Get ticket queues with counts
+- `GET /api/v1/sla/metrics` - Get SLA compliance metrics
+
+## Quick Start
+
+### Using Docker
+
+```bash
+# Build the image
+docker build -t support-ticket-api .
+
+# Run the container
+docker run -p 8000:8000 support-ticket-api
+```
+
+### Local Development
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## Configuration
+
+The application uses environment variables for configuration:
+
+- `APP_BASE_PATH`: Base path for the API (default: empty)
+
+Copy `.env.example` to `.env` and modify as needed.
+
+## Data Model
+
+### Tickets
+- **Priority Levels**: Critical P1, High P2, Medium P3, Low P4
+- **Status Workflow**: New → Assigned → In Progress → Resolved → Closed
+- **Customer Segments**: Enterprise, Mid-Market, SMB, Startup, Partner, Trial
+- **Support Tiers**: Premium, Professional, Standard, Community
+
+### SLA Definitions
+- **Premium**: 1 hour response, 4 hours resolution
+- **Professional**: 4 hours response, 24 hours resolution  
+- **Standard**: 24 hours response, 72 hours resolution
+- **Community**: Best effort
+
+### Agents
+- Support for multiple specialties and teams
+- Workload tracking with configurable ticket limits
+- Status management (Active, Inactive, On-Call)
+
+## Sample Data
+
+The application includes sample data for development:
+- 4 support agents across different teams
+- 5 sample tickets with varying priorities and statuses
+- Realistic customer data and scenarios
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Architecture
+
+- **Backend**: FastAPI with Python 3.11+
+- **Data Storage**: In-memory dictionary (production-ready database integration available)
+- **Validation**: Pydantic models with comprehensive validation
+- **CORS**: Enabled for frontend integration
