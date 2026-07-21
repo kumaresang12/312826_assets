@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-9d36ff9b",
+  "agent_id": "9d36ff9b-e5a8-4343-83a0-082ea7ef61e7",
+  "agent_name": "Research Assistant",
+  "display_name": "Research Assistant",
+  "description": "An AI assistant that gathers information, summarizes complex topics, compares options, and produces well-structured research reports with reliable sources.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 46675,
+  "created_at": "2026-07-21T04:31:25.739529+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://demo02.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "6944fe52-de4d-41a3-b405-633e427d7223"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
