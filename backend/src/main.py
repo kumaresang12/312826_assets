@@ -16,7 +16,11 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 # Strip trailing slash so prefix="" when APP_BASE_PATH is "/" or unset.
 BASE_PATH = os.getenv("APP_BASE_PATH", "").rstrip("/")
 
-app = FastAPI(title="Student Attendance Tracking System", version="1.0.0")
+app = FastAPI(
+    title="Student Attendance Tracking System",
+    description="API for managing student attendance records",
+    version="1.0.0"
+)
 
 # Routes in api.py already carry the /api/... prefix.
 # Including with prefix=BASE_PATH makes every route live at

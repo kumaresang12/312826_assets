@@ -1,302 +1,324 @@
-import {
-  Student,
-  StudentCreate,
-  StudentUpdate,
-  Class,
-  ClassCreate,
-  ClassUpdate,
-  EnrolledStudent,
+/**
+ * API client for the Student Attendance Tracking System
+ */
+
+import type {
+  AttendanceBulkCreate,
+  AttendanceBulkResponse,
   AttendanceRecord,
-  AttendanceCreate,
-  AttendanceUpdate,
-  BulkAttendanceResponse,
-  AttendanceSummary,
-  DashboardStats,
-  DailyReport,
-  StudentReport,
-  ClassReport,
-  User,
-  PaginatedResponse,
-  StudentStatus,
   AttendanceStatus,
+  AttendanceUpdate,
+  ClassAttendanceReport,
+  ClassAttendanceSummary,
+  ClassCreate,
+  ClassModel,
+  ClassUpdate,
+  DailyAttendanceReport,
+  DashboardMetrics,
+  HealthResponse,
+  MessageResponse,
+  Student,
+  StudentAttendanceReport,
+  StudentAttendanceSummary,
+  StudentBelowThreshold,
+  StudentCreate,
+  StudentStatus,
+  StudentUpdate,
+  User,
+  UserCreate,
   UserRole,
-} from "./types";
+  UserUpdate,
+} from './types';
 
-export const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-async function request<T>(
-  endpoint: string,
-  options?: RequestInit
-): Promise<T> {
-  const response = await fetch(`${BASE}${endpoint}`, {
+async function fetchJSON<T>(url: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(`${BASE}${url}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
       ...options?.headers,
     },
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: "Request failed" }));
-    throw new Error(error.detail || `HTTP error ${response.status}`);
+    const error = await response.text();
+    throw new Error(error || `HTTP ${response.status}`);
   }
 
   return response.json();
 }
 
-// ============ STUDENTS ============
+// Health
+export async function getHealth(): Promise<HealthResponse> {
+  return fetchJSON<HealthResponse>('/api/health');
+}
 
-export async function getStudents(params?: {
+// Users
+export async function getUsers(role?: UserRole): Promise<User[]> {
+  const params = role ? `?role=${role}` : '';
+  return fetchJSON<User[]>(`/api/users${params}`);
+}
+
+export async function createUser(data: UserCreate): Promise<User> {
+  return fetchJSON<User>('/api/users', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function getUser(userId: string): Promise<User> {
+  return fetchJSON<User>(`/api/users/${userId}`);
+}
+
+export async function updateUser(userId: string, data: UserUpdate): Promise<User> {
+  return fetchJSON<User>(`/api/users/${userId}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteUser(userId: string): Promise<MessageResponse> {
+  return fetchJSON<MessageResponse>(`/api/users/${userId}`, {
+    method: 'DELETE',
+  });
+}
+
+// Students
+export async function getStudents(filters?: {
   status?: StudentStatus;
   grade?: string;
   search?: string;
-  page?: number;
-  page_size?: number;
-}): Promise<PaginatedResponse<Student>> {
-  const searchParams = new URLSearchParams();
-  if (params?.status) searchParams.set("status", params.status);
-  if (params?.grade) searchParams.set("grade", params.grade);
-  if (params?.search) searchParams.set("search", params.search);
-  if (params?.page) searchParams.set("page", params.page.toString());
-  if (params?.page_size) searchParams.set("page_size", params.page_size.toString());
-
-  const query = searchParams.toString();
-  return request<PaginatedResponse<Student>>(`/api/students${query ? `?${query}` : ""}`);
-}
-
-export async function getStudent(id: string): Promise<Student> {
-  return request<Student>(`/api/students/${id}`);
+}): Promise<Student[]> {
+  const params = new URLSearchParams();
+  if (filters?.status) params.append('status', filters.status);
+  if (filters?.grade) params.append('grade', filters.grade);
+  if (filters?.search) params.append('search', filters.search);
+  const queryString = params.toString();
+  return fetchJSON<Student[]>(`/api/students${queryString ? `?${queryString}` : ''}`);
 }
 
 export async function createStudent(data: StudentCreate): Promise<Student> {
-  return request<Student>("/api/students", {
-    method: "POST",
+  return fetchJSON<Student>('/api/students', {
+    method: 'POST',
     body: JSON.stringify(data),
   });
 }
 
-export async function updateStudent(id: string, data: StudentUpdate): Promise<Student> {
-  return request<Student>(`/api/students/${id}`, {
-    method: "PUT",
+export async function getStudent(studentId: string): Promise<Student> {
+  return fetchJSON<Student>(`/api/students/${studentId}`);
+}
+
+export async function updateStudent(studentId: string, data: StudentUpdate): Promise<Student> {
+  return fetchJSON<Student>(`/api/students/${studentId}`, {
+    method: 'PUT',
     body: JSON.stringify(data),
   });
 }
 
-export async function deleteStudent(id: string): Promise<void> {
-  await request(`/api/students/${id}`, { method: "DELETE" });
+export async function deleteStudent(studentId: string): Promise<MessageResponse> {
+  return fetchJSON<MessageResponse>(`/api/students/${studentId}`, {
+    method: 'DELETE',
+  });
 }
 
 export async function getStudentAttendance(
-  id: string,
-  params?: {
-    date_from?: string;
-    date_to?: string;
-    page?: number;
-    page_size?: number;
-  }
-): Promise<PaginatedResponse<AttendanceRecord>> {
-  const searchParams = new URLSearchParams();
-  if (params?.date_from) searchParams.set("date_from", params.date_from);
-  if (params?.date_to) searchParams.set("date_to", params.date_to);
-  if (params?.page) searchParams.set("page", params.page.toString());
-  if (params?.page_size) searchParams.set("page_size", params.page_size.toString());
-
-  const query = searchParams.toString();
-  return request<PaginatedResponse<AttendanceRecord>>(
-    `/api/students/${id}/attendance${query ? `?${query}` : ""}`
+  studentId: string,
+  dateFrom?: string,
+  dateTo?: string
+): Promise<AttendanceRecord[]> {
+  const params = new URLSearchParams();
+  if (dateFrom) params.append('date_from', dateFrom);
+  if (dateTo) params.append('date_to', dateTo);
+  const queryString = params.toString();
+  return fetchJSON<AttendanceRecord[]>(
+    `/api/students/${studentId}/attendance${queryString ? `?${queryString}` : ''}`
   );
 }
 
-// ============ CLASSES ============
+export async function getStudentClasses(studentId: string): Promise<ClassModel[]> {
+  return fetchJSON<ClassModel[]>(`/api/students/${studentId}/classes`);
+}
 
-export async function getClasses(params?: {
+// Classes
+export async function getClasses(filters?: {
   teacher_id?: string;
   is_active?: boolean;
   search?: string;
-  page?: number;
-  page_size?: number;
-}): Promise<PaginatedResponse<Class>> {
-  const searchParams = new URLSearchParams();
-  if (params?.teacher_id) searchParams.set("teacher_id", params.teacher_id);
-  if (params?.is_active !== undefined) searchParams.set("is_active", params.is_active.toString());
-  if (params?.search) searchParams.set("search", params.search);
-  if (params?.page) searchParams.set("page", params.page.toString());
-  if (params?.page_size) searchParams.set("page_size", params.page_size.toString());
-
-  const query = searchParams.toString();
-  return request<PaginatedResponse<Class>>(`/api/classes${query ? `?${query}` : ""}`);
+}): Promise<ClassModel[]> {
+  const params = new URLSearchParams();
+  if (filters?.teacher_id) params.append('teacher_id', filters.teacher_id);
+  if (filters?.is_active !== undefined) params.append('is_active', String(filters.is_active));
+  if (filters?.search) params.append('search', filters.search);
+  const queryString = params.toString();
+  return fetchJSON<ClassModel[]>(`/api/classes${queryString ? `?${queryString}` : ''}`);
 }
 
-export async function getClass(id: string): Promise<Class> {
-  return request<Class>(`/api/classes/${id}`);
-}
-
-export async function createClass(data: ClassCreate): Promise<Class> {
-  return request<Class>("/api/classes", {
-    method: "POST",
+export async function createClass(data: ClassCreate): Promise<ClassModel> {
+  return fetchJSON<ClassModel>('/api/classes', {
+    method: 'POST',
     body: JSON.stringify(data),
   });
 }
 
-export async function updateClass(id: string, data: ClassUpdate): Promise<Class> {
-  return request<Class>(`/api/classes/${id}`, {
-    method: "PUT",
+export async function getClass(classId: string): Promise<ClassModel> {
+  return fetchJSON<ClassModel>(`/api/classes/${classId}`);
+}
+
+export async function updateClass(classId: string, data: ClassUpdate): Promise<ClassModel> {
+  return fetchJSON<ClassModel>(`/api/classes/${classId}`, {
+    method: 'PUT',
     body: JSON.stringify(data),
   });
 }
 
-export async function deleteClass(id: string): Promise<void> {
-  await request(`/api/classes/${id}`, { method: "DELETE" });
-}
-
-export async function getClassStudents(id: string): Promise<EnrolledStudent[]> {
-  return request<EnrolledStudent[]>(`/api/classes/${id}/students`);
-}
-
-export async function enrollStudent(classId: string, studentId: string): Promise<void> {
-  await request(`/api/classes/${classId}/students`, {
-    method: "POST",
-    body: JSON.stringify({ student_id: studentId, class_id: classId }),
+export async function deleteClass(classId: string): Promise<MessageResponse> {
+  return fetchJSON<MessageResponse>(`/api/classes/${classId}`, {
+    method: 'DELETE',
   });
 }
 
-export async function removeStudentFromClass(classId: string, studentId: string): Promise<void> {
-  await request(`/api/classes/${classId}/students/${studentId}`, {
-    method: "DELETE",
+export async function getClassStudents(classId: string): Promise<Student[]> {
+  return fetchJSON<Student[]>(`/api/classes/${classId}/students`);
+}
+
+export async function enrollStudents(classId: string, studentIds: string[]): Promise<MessageResponse> {
+  return fetchJSON<MessageResponse>(`/api/classes/${classId}/students`, {
+    method: 'POST',
+    body: JSON.stringify(studentIds),
+  });
+}
+
+export async function removeStudentFromClass(
+  classId: string,
+  studentId: string
+): Promise<MessageResponse> {
+  return fetchJSON<MessageResponse>(`/api/classes/${classId}/students/${studentId}`, {
+    method: 'DELETE',
   });
 }
 
 export async function getClassAttendance(
-  id: string,
-  params?: {
-    date?: string;
-    date_from?: string;
-    date_to?: string;
-    page?: number;
-    page_size?: number;
-  }
-): Promise<PaginatedResponse<AttendanceRecord>> {
-  const searchParams = new URLSearchParams();
-  if (params?.date) searchParams.set("date", params.date);
-  if (params?.date_from) searchParams.set("date_from", params.date_from);
-  if (params?.date_to) searchParams.set("date_to", params.date_to);
-  if (params?.page) searchParams.set("page", params.page.toString());
-  if (params?.page_size) searchParams.set("page_size", params.page_size.toString());
-
-  const query = searchParams.toString();
-  return request<PaginatedResponse<AttendanceRecord>>(
-    `/api/classes/${id}/attendance${query ? `?${query}` : ""}`
+  classId: string,
+  dateFrom?: string,
+  dateTo?: string
+): Promise<AttendanceRecord[]> {
+  const params = new URLSearchParams();
+  if (dateFrom) params.append('date_from', dateFrom);
+  if (dateTo) params.append('date_to', dateTo);
+  const queryString = params.toString();
+  return fetchJSON<AttendanceRecord[]>(
+    `/api/classes/${classId}/attendance${queryString ? `?${queryString}` : ''}`
   );
 }
 
-// ============ ATTENDANCE ============
-
-export async function getAttendance(params?: {
-  class_id?: string;
+// Attendance
+export async function getAttendance(filters?: {
   student_id?: string;
+  class_id?: string;
   date_from?: string;
   date_to?: string;
   status?: AttendanceStatus;
-  page?: number;
-  page_size?: number;
-}): Promise<PaginatedResponse<AttendanceRecord>> {
-  const searchParams = new URLSearchParams();
-  if (params?.class_id) searchParams.set("class_id", params.class_id);
-  if (params?.student_id) searchParams.set("student_id", params.student_id);
-  if (params?.date_from) searchParams.set("date_from", params.date_from);
-  if (params?.date_to) searchParams.set("date_to", params.date_to);
-  if (params?.status) searchParams.set("status", params.status);
-  if (params?.page) searchParams.set("page", params.page.toString());
-  if (params?.page_size) searchParams.set("page_size", params.page_size.toString());
-
-  const query = searchParams.toString();
-  return request<PaginatedResponse<AttendanceRecord>>(`/api/attendance${query ? `?${query}` : ""}`);
+}): Promise<AttendanceRecord[]> {
+  const params = new URLSearchParams();
+  if (filters?.student_id) params.append('student_id', filters.student_id);
+  if (filters?.class_id) params.append('class_id', filters.class_id);
+  if (filters?.date_from) params.append('date_from', filters.date_from);
+  if (filters?.date_to) params.append('date_to', filters.date_to);
+  if (filters?.status) params.append('status', filters.status);
+  const queryString = params.toString();
+  return fetchJSON<AttendanceRecord[]>(`/api/attendance${queryString ? `?${queryString}` : ''}`);
 }
 
-export async function bulkCreateAttendance(data: AttendanceCreate): Promise<BulkAttendanceResponse> {
-  return request<BulkAttendanceResponse>("/api/attendance/bulk", {
-    method: "POST",
+export async function bulkCreateAttendance(data: AttendanceBulkCreate): Promise<AttendanceBulkResponse> {
+  return fetchJSON<AttendanceBulkResponse>('/api/attendance/bulk', {
+    method: 'POST',
     body: JSON.stringify(data),
   });
 }
 
-export async function getAttendanceRecord(id: string): Promise<AttendanceRecord> {
-  return request<AttendanceRecord>(`/api/attendance/${id}`);
+export async function getAttendanceRecord(attendanceId: string): Promise<AttendanceRecord> {
+  return fetchJSON<AttendanceRecord>(`/api/attendance/${attendanceId}`);
 }
 
-export async function updateAttendance(id: string, data: AttendanceUpdate): Promise<AttendanceRecord> {
-  return request<AttendanceRecord>(`/api/attendance/${id}`, {
-    method: "PUT",
+export async function updateAttendance(
+  attendanceId: string,
+  data: AttendanceUpdate
+): Promise<AttendanceRecord> {
+  return fetchJSON<AttendanceRecord>(`/api/attendance/${attendanceId}`, {
+    method: 'PUT',
     body: JSON.stringify(data),
   });
 }
 
-export async function getAttendanceSummary(params?: {
-  student_id?: string;
-  class_id?: string;
-  date_from?: string;
-  date_to?: string;
-}): Promise<AttendanceSummary> {
-  const searchParams = new URLSearchParams();
-  if (params?.student_id) searchParams.set("student_id", params.student_id);
-  if (params?.class_id) searchParams.set("class_id", params.class_id);
-  if (params?.date_from) searchParams.set("date_from", params.date_from);
-  if (params?.date_to) searchParams.set("date_to", params.date_to);
-
-  const query = searchParams.toString();
-  return request<AttendanceSummary>(`/api/attendance/summary${query ? `?${query}` : ""}`);
+export async function getStudentAttendanceSummary(
+  studentId: string,
+  dateFrom?: string,
+  dateTo?: string
+): Promise<StudentAttendanceSummary> {
+  const params = new URLSearchParams();
+  if (dateFrom) params.append('date_from', dateFrom);
+  if (dateTo) params.append('date_to', dateTo);
+  const queryString = params.toString();
+  return fetchJSON<StudentAttendanceSummary>(
+    `/api/attendance/summary/student/${studentId}${queryString ? `?${queryString}` : ''}`
+  );
 }
 
-// ============ REPORTS ============
+export async function getClassAttendanceSummary(
+  classId: string,
+  dateFrom?: string,
+  dateTo?: string
+): Promise<ClassAttendanceSummary> {
+  const params = new URLSearchParams();
+  if (dateFrom) params.append('date_from', dateFrom);
+  if (dateTo) params.append('date_to', dateTo);
+  const queryString = params.toString();
+  return fetchJSON<ClassAttendanceSummary>(
+    `/api/attendance/summary/class/${classId}${queryString ? `?${queryString}` : ''}`
+  );
+}
 
-export async function getDailyReport(date?: string): Promise<DailyReport> {
-  const query = date ? `?date=${date}` : "";
-  return request<DailyReport>(`/api/reports/daily${query}`);
+// Reports
+export async function getDailyReport(date?: string): Promise<DailyAttendanceReport[]> {
+  const params = date ? `?report_date=${date}` : '';
+  return fetchJSON<DailyAttendanceReport[]>(`/api/reports/daily${params}`);
 }
 
 export async function getStudentReport(
-  id: string,
-  params?: { date_from?: string; date_to?: string }
-): Promise<StudentReport> {
-  const searchParams = new URLSearchParams();
-  if (params?.date_from) searchParams.set("date_from", params.date_from);
-  if (params?.date_to) searchParams.set("date_to", params.date_to);
-
-  const query = searchParams.toString();
-  return request<StudentReport>(`/api/reports/student/${id}${query ? `?${query}` : ""}`);
+  studentId: string,
+  dateFrom?: string,
+  dateTo?: string
+): Promise<StudentAttendanceReport> {
+  const params = new URLSearchParams();
+  if (dateFrom) params.append('date_from', dateFrom);
+  if (dateTo) params.append('date_to', dateTo);
+  const queryString = params.toString();
+  return fetchJSON<StudentAttendanceReport>(
+    `/api/reports/student/${studentId}${queryString ? `?${queryString}` : ''}`
+  );
 }
 
 export async function getClassReport(
-  id: string,
-  params?: { date_from?: string; date_to?: string }
-): Promise<ClassReport> {
-  const searchParams = new URLSearchParams();
-  if (params?.date_from) searchParams.set("date_from", params.date_from);
-  if (params?.date_to) searchParams.set("date_to", params.date_to);
-
-  const query = searchParams.toString();
-  return request<ClassReport>(`/api/reports/class/${id}${query ? `?${query}` : ""}`);
+  classId: string,
+  dateFrom?: string,
+  dateTo?: string
+): Promise<ClassAttendanceReport> {
+  const params = new URLSearchParams();
+  if (dateFrom) params.append('date_from', dateFrom);
+  if (dateTo) params.append('date_to', dateTo);
+  const queryString = params.toString();
+  return fetchJSON<ClassAttendanceReport>(
+    `/api/reports/class/${classId}${queryString ? `?${queryString}` : ''}`
+  );
 }
 
-// ============ DASHBOARD ============
-
-export async function getDashboardStats(): Promise<DashboardStats> {
-  return request<DashboardStats>("/api/dashboard/stats");
+// Dashboard
+export async function getDashboardMetrics(): Promise<DashboardMetrics> {
+  return fetchJSON<DashboardMetrics>('/api/dashboard/metrics');
 }
 
-// ============ USERS ============
-
-export async function getUsers(role?: UserRole): Promise<User[]> {
-  const query = role ? `?role=${role}` : "";
-  return request<User[]>(`/api/users${query}`);
-}
-
-export async function getUser(id: string): Promise<User> {
-  return request<User>(`/api/users/${id}`);
-}
-
-// ============ GRADES ============
-
-export async function getGrades(): Promise<string[]> {
-  return request<string[]>("/api/grades");
+export async function getStudentsBelowThreshold(threshold?: number): Promise<StudentBelowThreshold[]> {
+  const params = threshold !== undefined ? `?threshold=${threshold}` : '';
+  return fetchJSON<StudentBelowThreshold[]>(`/api/dashboard/students-below-threshold${params}`);
 }

@@ -1,453 +1,574 @@
-from datetime import date
-from typing import Optional, List
+"""API routes for the Student Attendance Tracking System."""
+
+from datetime import date, timedelta
+from typing import Optional
+
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel
 
 from src.schemas import (
-    UserRole, AttendanceStatus, StudentStatus,
-    StudentCreate, StudentUpdate, Student,
-    ClassCreate, ClassUpdate, Class,
-    EnrollmentCreate, Enrollment, EnrolledStudent,
-    AttendanceCreate, AttendanceUpdate, AttendanceRecord, BulkAttendanceResponse,
-    AttendanceSummary, DashboardStats,
-    PaginatedResponse
+    AttendanceBulkCreate,
+    AttendanceBulkResponse,
+    AttendanceRecord,
+    AttendanceStatus,
+    AttendanceSummary,
+    AttendanceUpdate,
+    ClassAttendanceReport,
+    ClassAttendanceSummary,
+    ClassCreate,
+    ClassModel,
+    ClassUpdate,
+    DailyAttendanceReport,
+    DashboardMetrics,
+    HealthResponse,
+    MessageResponse,
+    Student,
+    StudentAttendanceReport,
+    StudentAttendanceSummary,
+    StudentCreate,
+    StudentStatus,
+    StudentUpdate,
+    User,
+    UserCreate,
+    UserRole,
+    UserUpdate,
 )
-from src.services import core
+from src.services.core import (
+    calculate_attendance_summary,
+    create_attendance,
+    create_class,
+    create_student,
+    create_user,
+    delete_class,
+    delete_student,
+    delete_user,
+    enroll_student,
+    get_attendance,
+    get_attendance_by_class_date,
+    get_attendance_records,
+    get_class,
+    get_class_students,
+    get_classes,
+    get_student,
+    get_student_classes,
+    get_students,
+    get_students_below_threshold,
+    get_user,
+    get_users,
+    remove_student_from_class,
+    update_attendance,
+    update_class,
+    update_student,
+    update_user,
+)
 
 router = APIRouter()
 
+# Default user ID for marking attendance (in production, this would come from auth)
+DEFAULT_USER_ID = "system"
 
-# ============ HEALTH CHECK ============
 
-@router.get("/api/health")
+# Health check
+@router.get("/api/health", response_model=HealthResponse)
 def health_check():
-    return {"status": "healthy", "service": "attendance-tracking"}
+    """Health check endpoint."""
+    return HealthResponse(status="healthy", version="1.0.0")
 
 
-# ============ STUDENTS ============
+# User endpoints
+@router.get("/api/users", response_model=list[User])
+def list_users(role: Optional[UserRole] = None):
+    """List all users, optionally filtered by role."""
+    return get_users(role=role)
 
-@router.get("/api/students", response_model=PaginatedResponse)
+
+@router.post("/api/users", response_model=User, status_code=201)
+def create_user_endpoint(user_data: UserCreate):
+    """Create a new user."""
+    return create_user(user_data.model_dump())
+
+
+@router.get("/api/users/{user_id}", response_model=User)
+def get_user_endpoint(user_id: str):
+    """Get a user by ID."""
+    user = get_user(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+
+@router.put("/api/users/{user_id}", response_model=User)
+def update_user_endpoint(user_id: str, user_data: UserUpdate):
+    """Update a user."""
+    user = update_user(user_id, user_data.model_dump(exclude_unset=True))
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+
+@router.delete("/api/users/{user_id}", response_model=MessageResponse)
+def delete_user_endpoint(user_id: str):
+    """Delete a user (soft delete)."""
+    if not delete_user(user_id):
+        raise HTTPException(status_code=404, detail="User not found")
+    return MessageResponse(message="User deleted successfully")
+
+
+# Student endpoints
+@router.get("/api/students", response_model=list[Student])
 def list_students(
     status: Optional[StudentStatus] = None,
     grade: Optional[str] = None,
     search: Optional[str] = None,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100)
 ):
-    students, total = core.get_students(
-        status=status,
-        grade=grade,
-        search=search,
-        page=page,
-        page_size=page_size
-    )
-    total_pages = (total + page_size - 1) // page_size
-    return {
-        "items": students,
-        "total": total,
-        "page": page,
-        "page_size": page_size,
-        "total_pages": total_pages
-    }
+    """List all students with optional filters."""
+    return get_students(status=status, grade=grade, search=search)
 
 
 @router.post("/api/students", response_model=Student, status_code=201)
-def create_student(data: StudentCreate):
-    # Check for duplicate student_id
-    existing = core.get_student_by_student_id(data.student_id)
-    if existing:
-        raise HTTPException(status_code=400, detail="Student ID already exists")
-    
-    student = core.create_student(
-        student_id=data.student_id,
-        first_name=data.first_name,
-        last_name=data.last_name,
-        email=data.email,
-        phone=data.phone,
-        grade=data.grade,
-        date_of_birth=data.date_of_birth,
-        enrollment_date=data.enrollment_date
-    )
-    return student
+def create_student_endpoint(student_data: StudentCreate):
+    """Create a new student."""
+    return create_student(student_data.model_dump())
 
 
-@router.get("/api/students/{id}", response_model=Student)
-def get_student(id: str):
-    student = core.get_student(id)
+@router.get("/api/students/{student_id}", response_model=Student)
+def get_student_endpoint(student_id: str):
+    """Get a student by ID."""
+    student = get_student(student_id)
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
     return student
 
 
-@router.put("/api/students/{id}", response_model=Student)
-def update_student(id: str, data: StudentUpdate):
-    student = core.update_student(id, data.model_dump(exclude_unset=True))
+@router.put("/api/students/{student_id}", response_model=Student)
+def update_student_endpoint(student_id: str, student_data: StudentUpdate):
+    """Update a student."""
+    student = update_student(student_id, student_data.model_dump(exclude_unset=True))
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
     return student
 
 
-@router.delete("/api/students/{id}")
-def delete_student(id: str):
-    if not core.delete_student(id):
+@router.delete("/api/students/{student_id}", response_model=MessageResponse)
+def delete_student_endpoint(student_id: str):
+    """Delete a student (soft delete)."""
+    if not delete_student(student_id):
         raise HTTPException(status_code=404, detail="Student not found")
-    return {"message": "Student deleted successfully"}
+    return MessageResponse(message="Student deleted successfully")
 
 
-@router.get("/api/students/{id}/attendance")
-def get_student_attendance(
-    id: str,
+@router.get("/api/students/{student_id}/attendance", response_model=list[AttendanceRecord])
+def get_student_attendance_endpoint(
+    student_id: str,
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(50, ge=1, le=100)
 ):
-    student = core.get_student(id)
+    """Get attendance records for a specific student."""
+    student = get_student(student_id)
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
-    
-    records, total = core.get_attendance_records(
-        student_id=id,
-        date_from=date_from,
-        date_to=date_to,
-        page=page,
-        page_size=page_size
-    )
-    total_pages = (total + page_size - 1) // page_size
-    return {
-        "items": records,
-        "total": total,
-        "page": page,
-        "page_size": page_size,
-        "total_pages": total_pages
-    }
+    return get_attendance_records(student_id=student_id, date_from=date_from, date_to=date_to)
 
 
-# ============ CLASSES ============
+@router.get("/api/students/{student_id}/classes", response_model=list[ClassModel])
+def get_student_classes_endpoint(student_id: str):
+    """Get classes a student is enrolled in."""
+    student = get_student(student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return get_student_classes(student_id)
 
-@router.get("/api/classes", response_model=PaginatedResponse)
+
+# Class endpoints
+@router.get("/api/classes", response_model=list[ClassModel])
 def list_classes(
     teacher_id: Optional[str] = None,
     is_active: Optional[bool] = None,
     search: Optional[str] = None,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100)
 ):
-    classes, total = core.get_classes(
-        teacher_id=teacher_id,
-        is_active=is_active,
-        search=search,
-        page=page,
-        page_size=page_size
-    )
-    total_pages = (total + page_size - 1) // page_size
-    return {
-        "items": classes,
-        "total": total,
-        "page": page,
-        "page_size": page_size,
-        "total_pages": total_pages
-    }
+    """List all classes with optional filters."""
+    return get_classes(teacher_id=teacher_id, is_active=is_active, search=search)
 
 
-@router.post("/api/classes", response_model=Class, status_code=201)
-def create_class(data: ClassCreate):
-    # Check for duplicate class_code
-    existing = core.get_class_by_code(data.class_code)
-    if existing:
-        raise HTTPException(status_code=400, detail="Class code already exists")
-    
-    cls = core.create_class(
-        class_code=data.class_code,
-        name=data.name,
-        subject=data.subject,
-        description=data.description,
-        room=data.room,
-        teacher_id=data.teacher_id,
-        schedule=data.schedule.model_dump() if data.schedule else None,
-        max_students=data.max_students
-    )
-    return cls
+@router.post("/api/classes", response_model=ClassModel, status_code=201)
+def create_class_endpoint(class_data: ClassCreate):
+    """Create a new class."""
+    return create_class(class_data.model_dump())
 
 
-@router.get("/api/classes/{id}", response_model=Class)
-def get_class(id: str):
-    cls = core.get_class(id)
-    if not cls:
+@router.get("/api/classes/{class_id}", response_model=ClassModel)
+def get_class_endpoint(class_id: str):
+    """Get a class by ID."""
+    class_model = get_class(class_id)
+    if not class_model:
+        raise HTTPException(status_code=404, detail="Class not found")
+    return class_model
+
+
+@router.put("/api/classes/{class_id}", response_model=ClassModel)
+def update_class_endpoint(class_id: str, class_data: ClassUpdate):
+    """Update a class."""
+    class_model = update_class(class_id, class_data.model_dump(exclude_unset=True))
+    if not class_model:
+        raise HTTPException(status_code=404, detail="Class not found")
+    return class_model
+
+
+@router.delete("/api/classes/{class_id}", response_model=MessageResponse)
+def delete_class_endpoint(class_id: str):
+    """Delete a class (soft delete)."""
+    if not delete_class(class_id):
+        raise HTTPException(status_code=404, detail="Class not found")
+    return MessageResponse(message="Class deleted successfully")
+
+
+@router.get("/api/classes/{class_id}/students", response_model=list[Student])
+def get_class_students_endpoint(class_id: str):
+    """Get students enrolled in a class."""
+    class_model = get_class(class_id)
+    if not class_model:
+        raise HTTPException(status_code=404, detail="Class not found")
+    return get_class_students(class_id)
+
+
+@router.post("/api/classes/{class_id}/students", response_model=MessageResponse)
+def enroll_students_endpoint(class_id: str, student_ids: list[str]):
+    """Enroll students in a class."""
+    class_model = get_class(class_id)
+    if not class_model:
         raise HTTPException(status_code=404, detail="Class not found")
     
-    # Add teacher name and enrolled count
-    cls["enrolled_count"] = len(core.get_enrollments_by_class(id))
-    if cls["teacher_id"]:
-        teacher = core.get_user(cls["teacher_id"])
-        cls["teacher_name"] = f"{teacher['first_name']} {teacher['last_name']}" if teacher else None
-    else:
-        cls["teacher_name"] = None
+    enrolled = 0
+    for student_id in student_ids:
+        result = enroll_student(student_id, class_id)
+        if result:
+            enrolled += 1
     
-    return cls
+    return MessageResponse(message=f"Enrolled {enrolled} students")
 
 
-@router.put("/api/classes/{id}", response_model=Class)
-def update_class(id: str, data: ClassUpdate):
-    updates = data.model_dump(exclude_unset=True)
-    if "schedule" in updates and updates["schedule"]:
-        updates["schedule"] = updates["schedule"]
-    
-    cls = core.update_class(id, updates)
-    if not cls:
-        raise HTTPException(status_code=404, detail="Class not found")
-    return cls
-
-
-@router.delete("/api/classes/{id}")
-def delete_class(id: str):
-    if not core.delete_class(id):
-        raise HTTPException(status_code=404, detail="Class not found")
-    return {"message": "Class deleted successfully"}
-
-
-@router.get("/api/classes/{id}/students", response_model=List[EnrolledStudent])
-def get_class_students(id: str):
-    cls = core.get_class(id)
-    if not cls:
-        raise HTTPException(status_code=404, detail="Class not found")
-    
-    return core.get_enrollments_by_class(id)
-
-
-@router.post("/api/classes/{id}/students", status_code=201)
-def enroll_student(id: str, data: EnrollmentCreate):
-    cls = core.get_class(id)
-    if not cls:
-        raise HTTPException(status_code=404, detail="Class not found")
-    
-    student = core.get_student(data.student_id)
-    if not student:
-        raise HTTPException(status_code=404, detail="Student not found")
-    
-    enrollment = core.create_enrollment(data.student_id, id)
-    if not enrollment:
-        raise HTTPException(status_code=400, detail="Student already enrolled in this class")
-    
-    return enrollment
-
-
-@router.delete("/api/classes/{class_id}/students/{student_id}")
-def remove_student_from_class(class_id: str, student_id: str):
-    if not core.remove_enrollment(student_id, class_id):
+@router.delete("/api/classes/{class_id}/students/{student_id}", response_model=MessageResponse)
+def remove_student_from_class_endpoint(class_id: str, student_id: str):
+    """Remove a student from a class."""
+    if not remove_student_from_class(student_id, class_id):
         raise HTTPException(status_code=404, detail="Enrollment not found")
-    return {"message": "Student removed from class successfully"}
+    return MessageResponse(message="Student removed from class")
 
 
-@router.get("/api/classes/{id}/attendance")
-def get_class_attendance(
-    id: str,
-    date_val: Optional[date] = Query(None, alias="date"),
+@router.get("/api/classes/{class_id}/attendance", response_model=list[AttendanceRecord])
+def get_class_attendance_endpoint(
+    class_id: str,
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(50, ge=1, le=100)
 ):
-    cls = core.get_class(id)
-    if not cls:
+    """Get attendance records for a class."""
+    class_model = get_class(class_id)
+    if not class_model:
         raise HTTPException(status_code=404, detail="Class not found")
-    
-    # If specific date, use it for both from and to
-    if date_val:
-        date_from = date_val
-        date_to = date_val
-    
-    records, total = core.get_attendance_records(
-        class_id=id,
-        date_from=date_from,
-        date_to=date_to,
-        page=page,
-        page_size=page_size
-    )
-    total_pages = (total + page_size - 1) // page_size
-    return {
-        "items": records,
-        "total": total,
-        "page": page,
-        "page_size": page_size,
-        "total_pages": total_pages
-    }
+    return get_attendance_records(class_id=class_id, date_from=date_from, date_to=date_to)
 
 
-# ============ ATTENDANCE ============
-
-@router.get("/api/attendance", response_model=PaginatedResponse)
+# Attendance endpoints
+@router.get("/api/attendance", response_model=list[AttendanceRecord])
 def list_attendance(
-    class_id: Optional[str] = None,
     student_id: Optional[str] = None,
+    class_id: Optional[str] = None,
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
     status: Optional[AttendanceStatus] = None,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(50, ge=1, le=100)
 ):
-    records, total = core.get_attendance_records(
-        class_id=class_id,
+    """List attendance records with filters."""
+    return get_attendance_records(
         student_id=student_id,
+        class_id=class_id,
         date_from=date_from,
         date_to=date_to,
         status=status,
-        page=page,
-        page_size=page_size
     )
-    total_pages = (total + page_size - 1) // page_size
-    return {
-        "items": records,
-        "total": total,
-        "page": page,
-        "page_size": page_size,
-        "total_pages": total_pages
-    }
 
 
-@router.post("/api/attendance/bulk", response_model=BulkAttendanceResponse)
-def bulk_create_attendance(data: AttendanceCreate):
-    cls = core.get_class(data.class_id)
-    if not cls:
+@router.post("/api/attendance/bulk", response_model=AttendanceBulkResponse)
+def bulk_create_attendance(data: AttendanceBulkCreate):
+    """Bulk create/update attendance records for a class."""
+    class_model = get_class(data.class_id)
+    if not class_model:
         raise HTTPException(status_code=404, detail="Class not found")
     
-    # Default marked_by to the system user for now
-    # In production, this would come from the authenticated user
-    marked_by = "system"
+    # Check if attendance already exists for this class/date
+    existing = get_attendance_by_class_date(data.class_id, data.date)
+    existing_map = {r.student_id: r for r in existing}
     
-    # Find a teacher user to use as marked_by
-    users = core.get_users(role=UserRole.TEACHER)
-    if users:
-        marked_by = users[0]["id"]
+    records = []
+    for record_input in data.records:
+        student = get_student(record_input.student_id)
+        if not student:
+            continue
+        
+        if record_input.student_id in existing_map:
+            # Update existing record
+            existing_record = existing_map[record_input.student_id]
+            updated = update_attendance(
+                existing_record.id,
+                {
+                    "status": record_input.status,
+                    "arrival_time": record_input.arrival_time,
+                    "notes": record_input.notes,
+                },
+                DEFAULT_USER_ID,
+            )
+            if updated:
+                records.append(updated)
+        else:
+            # Create new record
+            record = create_attendance({
+                "student_id": record_input.student_id,
+                "class_id": data.class_id,
+                "date": data.date,
+                "status": record_input.status,
+                "arrival_time": record_input.arrival_time,
+                "notes": record_input.notes,
+                "marked_by": DEFAULT_USER_ID,
+            })
+            records.append(record)
     
-    records_data = [r.model_dump() for r in data.records]
-    result = core.bulk_create_attendance(
+    # Calculate summary
+    present = sum(1 for r in records if r.status == AttendanceStatus.PRESENT)
+    absent = sum(1 for r in records if r.status == AttendanceStatus.ABSENT)
+    late = sum(1 for r in records if r.status == AttendanceStatus.LATE)
+    excused = sum(1 for r in records if r.status == AttendanceStatus.EXCUSED)
+    total = len(records)
+    attended = present + late
+    attendance_rate = (attended / total * 100) if total > 0 else 0.0
+    
+    return AttendanceBulkResponse(
         class_id=data.class_id,
-        date_val=data.date,
-        records=records_data,
-        marked_by=marked_by
+        date=data.date,
+        total_students=total,
+        present=present,
+        absent=absent,
+        late=late,
+        excused=excused,
+        attendance_rate=round(attendance_rate, 2),
+        records=records,
     )
-    return result
 
 
-@router.get("/api/attendance/{id}", response_model=AttendanceRecord)
-def get_attendance(id: str):
-    record = core.get_attendance(id)
+@router.get("/api/attendance/{attendance_id}", response_model=AttendanceRecord)
+def get_attendance_endpoint(attendance_id: str):
+    """Get an attendance record by ID."""
+    record = get_attendance(attendance_id)
     if not record:
         raise HTTPException(status_code=404, detail="Attendance record not found")
     return record
 
 
-@router.put("/api/attendance/{id}", response_model=AttendanceRecord)
-def update_attendance(id: str, data: AttendanceUpdate):
-    # Default updated_by to system
-    updated_by = "system"
-    users = core.get_users(role=UserRole.TEACHER)
-    if users:
-        updated_by = users[0]["id"]
+@router.put("/api/attendance/{attendance_id}", response_model=AttendanceRecord)
+def update_attendance_endpoint(attendance_id: str, data: AttendanceUpdate):
+    """Update an attendance record."""
+    record = update_attendance(attendance_id, data.model_dump(exclude_unset=True), DEFAULT_USER_ID)
+    if not record:
+        raise HTTPException(status_code=404, detail="Attendance record not found")
+    return record
+
+
+@router.get("/api/attendance/summary/student/{student_id}", response_model=StudentAttendanceSummary)
+def get_student_attendance_summary(
+    student_id: str,
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
+):
+    """Get attendance summary for a student."""
+    student = get_student(student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
     
-    record = core.update_attendance(id, data.model_dump(exclude_unset=True), updated_by)
-    if not record:
-        raise HTTPException(status_code=404, detail="Attendance record not found")
-    return record
-
-
-@router.get("/api/attendance/summary")
-def get_attendance_summary(
-    student_id: Optional[str] = None,
-    class_id: Optional[str] = None,
-    date_from: Optional[date] = None,
-    date_to: Optional[date] = None
-):
-    return core.get_attendance_summary(
+    records = get_attendance_records(student_id=student_id, date_from=date_from, date_to=date_to)
+    summary = calculate_attendance_summary(records)
+    
+    return StudentAttendanceSummary(
         student_id=student_id,
-        class_id=class_id,
-        date_from=date_from,
-        date_to=date_to
+        student_name=f"{student.first_name} {student.last_name}",
+        summary=summary,
     )
 
 
-# ============ REPORTS ============
-
-@router.get("/api/reports/daily")
-def get_daily_report(report_date: Optional[date] = Query(None, alias="date")):
-    if not report_date:
-        report_date = date.today()
-    return core.get_daily_report(report_date)
-
-
-@router.get("/api/reports/student/{id}")
-def get_student_report(
-    id: str,
+@router.get("/api/attendance/summary/class/{class_id}", response_model=ClassAttendanceSummary)
+def get_class_attendance_summary(
+    class_id: str,
     date_from: Optional[date] = None,
-    date_to: Optional[date] = None
+    date_to: Optional[date] = None,
 ):
-    report = core.get_student_report(id, date_from, date_to)
-    if not report:
-        raise HTTPException(status_code=404, detail="Student not found")
-    return report
-
-
-@router.get("/api/reports/class/{id}")
-def get_class_report(
-    id: str,
-    date_from: Optional[date] = None,
-    date_to: Optional[date] = None
-):
-    report = core.get_class_report(id, date_from, date_to)
-    if not report:
+    """Get attendance summary for a class."""
+    class_model = get_class(class_id)
+    if not class_model:
         raise HTTPException(status_code=404, detail="Class not found")
-    return report
+    
+    records = get_attendance_records(class_id=class_id, date_from=date_from, date_to=date_to)
+    summary = calculate_attendance_summary(records)
+    
+    return ClassAttendanceSummary(
+        class_id=class_id,
+        class_name=class_model.name,
+        summary=summary,
+    )
 
 
-# ============ DASHBOARD ============
+# Reports endpoints
+@router.get("/api/reports/daily", response_model=list[DailyAttendanceReport])
+def get_daily_report(
+    report_date: date = Query(default_factory=date.today),
+):
+    """Get daily attendance report for all classes."""
+    classes = get_classes(is_active=True)
+    reports = []
+    
+    for class_model in classes:
+        records = get_attendance_by_class_date(class_model.id, report_date)
+        if records:
+            present = sum(1 for r in records if r.status == AttendanceStatus.PRESENT)
+            absent = sum(1 for r in records if r.status == AttendanceStatus.ABSENT)
+            late = sum(1 for r in records if r.status == AttendanceStatus.LATE)
+            excused = sum(1 for r in records if r.status == AttendanceStatus.EXCUSED)
+            total = len(records)
+            attended = present + late
+            rate = (attended / total * 100) if total > 0 else 0.0
+            
+            reports.append(DailyAttendanceReport(
+                date=report_date,
+                class_id=class_model.id,
+                class_name=class_model.name,
+                total_students=total,
+                present=present,
+                absent=absent,
+                late=late,
+                excused=excused,
+                attendance_rate=round(rate, 2),
+                records=records,
+            ))
+    
+    return reports
 
-@router.get("/api/dashboard/stats", response_model=DashboardStats)
-def get_dashboard_stats():
-    return core.get_dashboard_stats()
 
-
-@router.get("/api/dashboard/teacher/{id}")
-def get_teacher_dashboard(id: str):
-    dashboard = core.get_teacher_dashboard(id)
-    if not dashboard:
-        raise HTTPException(status_code=404, detail="Teacher not found")
-    return dashboard
-
-
-@router.get("/api/dashboard/student/{id}")
-def get_student_dashboard_data(id: str):
-    dashboard = core.get_student_dashboard(id)
-    if not dashboard:
+@router.get("/api/reports/student/{student_id}", response_model=StudentAttendanceReport)
+def get_student_report(
+    student_id: str,
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
+):
+    """Get detailed attendance report for a student."""
+    student = get_student(student_id)
+    if not student:
         raise HTTPException(status_code=404, detail="Student not found")
-    return dashboard
+    
+    if not date_from:
+        date_from = date.today() - timedelta(days=30)
+    if not date_to:
+        date_to = date.today()
+    
+    records = get_attendance_records(student_id=student_id, date_from=date_from, date_to=date_to)
+    summary = calculate_attendance_summary(records)
+    
+    return StudentAttendanceReport(
+        student=student,
+        start_date=date_from,
+        end_date=date_to,
+        summary=summary,
+        records=records,
+    )
 
 
-# ============ USERS (for teachers list) ============
+@router.get("/api/reports/class/{class_id}", response_model=ClassAttendanceReport)
+def get_class_report(
+    class_id: str,
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
+):
+    """Get detailed attendance report for a class."""
+    class_model = get_class(class_id)
+    if not class_model:
+        raise HTTPException(status_code=404, detail="Class not found")
+    
+    if not date_from:
+        date_from = date.today() - timedelta(days=30)
+    if not date_to:
+        date_to = date.today()
+    
+    records = get_attendance_records(class_id=class_id, date_from=date_from, date_to=date_to)
+    summary = calculate_attendance_summary(records)
+    
+    # Group records by date for daily reports
+    daily_reports = []
+    dates_seen = set()
+    for record in records:
+        record_date = record.date
+        if record_date not in dates_seen:
+            dates_seen.add(record_date)
+            day_records = [r for r in records if r.date == record_date]
+            present = sum(1 for r in day_records if r.status == AttendanceStatus.PRESENT)
+            absent = sum(1 for r in day_records if r.status == AttendanceStatus.ABSENT)
+            late = sum(1 for r in day_records if r.status == AttendanceStatus.LATE)
+            excused = sum(1 for r in day_records if r.status == AttendanceStatus.EXCUSED)
+            total = len(day_records)
+            attended = present + late
+            rate = (attended / total * 100) if total > 0 else 0.0
+            
+            daily_reports.append(DailyAttendanceReport(
+                date=record_date,
+                class_id=class_id,
+                class_name=class_model.name,
+                total_students=total,
+                present=present,
+                absent=absent,
+                late=late,
+                excused=excused,
+                attendance_rate=round(rate, 2),
+                records=day_records,
+            ))
+    
+    return ClassAttendanceReport(
+        class_info=class_model,
+        start_date=date_from,
+        end_date=date_to,
+        summary=summary,
+        daily_reports=sorted(daily_reports, key=lambda r: r.date, reverse=True),
+    )
 
-@router.get("/api/users")
-def list_users(role: Optional[UserRole] = None):
-    users = core.get_users(role=role)
-    # Remove password from response
-    return [
-        {k: v for k, v in u.items() if k != "password_hash"}
-        for u in users
-    ]
+
+# Dashboard endpoints
+@router.get("/api/dashboard/metrics", response_model=DashboardMetrics)
+def get_dashboard_metrics():
+    """Get dashboard metrics for admin view."""
+    students = get_students(status=StudentStatus.ACTIVE)
+    classes = get_classes(is_active=True)
+    teachers = get_users(role=UserRole.TEACHER)
+    
+    # Today's attendance
+    today = date.today()
+    today_records = get_attendance_records(date_from=today, date_to=today)
+    today_summary = calculate_attendance_summary(today_records)
+    
+    # Weekly attendance
+    week_ago = today - timedelta(days=7)
+    week_records = get_attendance_records(date_from=week_ago, date_to=today)
+    week_summary = calculate_attendance_summary(week_records)
+    
+    # Students below threshold
+    students_below = get_students_below_threshold(threshold=85.0)
+    
+    # Classes with sessions today (simplified - just count active classes for now)
+    classes_today = len(classes)
+    
+    return DashboardMetrics(
+        total_students=len(students),
+        total_classes=len(classes),
+        total_teachers=len(teachers),
+        todays_attendance_rate=today_summary.attendance_rate,
+        weekly_attendance_rate=week_summary.attendance_rate,
+        students_below_threshold=len(students_below),
+        classes_today=classes_today,
+    )
 
 
-@router.get("/api/users/{id}")
-def get_user(id: str):
-    user = core.get_user(id)
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    return {k: v for k, v in user.items() if k != "password_hash"}
-
-
-# ============ GRADES LIST ============
-
-@router.get("/api/grades")
-def list_grades():
-    """Get list of unique grades from students"""
-    students, _ = core.get_students(page_size=10000)
-    grades = sorted(set(s["grade"] for s in students if s["grade"]))
-    return grades
+@router.get("/api/dashboard/students-below-threshold")
+def get_students_below_threshold_endpoint(threshold: float = 85.0):
+    """Get students with attendance below threshold."""
+    return get_students_below_threshold(threshold=threshold)

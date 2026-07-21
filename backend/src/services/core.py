@@ -1,1018 +1,625 @@
+"""In-memory storage and CRUD operations for the Student Attendance Tracking System."""
+
 import uuid
-from datetime import datetime, date, timedelta
-from typing import Dict, List, Optional, Any
+from datetime import date, datetime, timedelta
+from typing import Optional
+
 from src.schemas import (
-    UserRole, AttendanceStatus, StudentStatus, EnrollmentStatus,
-    ClassSchedule, ScheduleSession
+    AttendanceRecord,
+    AttendanceStatus,
+    AttendanceSummary,
+    ClassModel,
+    ClassSchedule,
+    ClassEnrollment,
+    ScheduleSession,
+    Student,
+    StudentStatus,
+    User,
+    UserRole,
 )
 
-# In-memory data store
-_store: Dict[str, Dict[str, Any]] = {
+# In-memory storage
+_store: dict = {
     "users": {},
     "students": {},
     "classes": {},
     "enrollments": {},
     "attendance": {},
-    "audit_logs": {},
 }
 
 
+def _generate_id() -> str:
+    """Generate a unique ID."""
+    return str(uuid.uuid4())
+
+
 def _now() -> datetime:
+    """Get current datetime."""
     return datetime.utcnow()
 
 
-def _today() -> date:
-    return date.today()
-
-
-# ============ USER CRUD ============
-
-def create_user(
-    email: str,
-    password: str,
-    first_name: str,
-    last_name: str,
-    role: UserRole
-) -> dict:
-    user_id = str(uuid.uuid4())
+# User operations
+def create_user(data: dict) -> User:
+    """Create a new user."""
+    user_id = _generate_id()
     now = _now()
-    user = {
-        "id": user_id,
-        "email": email,
-        "password_hash": password,  # In production, hash this
-        "first_name": first_name,
-        "last_name": last_name,
-        "role": role,
-        "is_active": True,
-        "last_login": None,
-        "created_at": now,
-        "updated_at": now,
-    }
-    _store["users"][user_id] = user
+    user = User(
+        id=user_id,
+        email=data["email"],
+        first_name=data["first_name"],
+        last_name=data["last_name"],
+        role=data["role"],
+        is_active=True,
+        created_at=now,
+        updated_at=now,
+    )
+    _store["users"][user_id] = user.model_dump()
     return user
 
 
-def get_user(user_id: str) -> Optional[dict]:
-    return _store["users"].get(user_id)
+def get_user(user_id: str) -> Optional[User]:
+    """Get a user by ID."""
+    data = _store["users"].get(user_id)
+    return User(**data) if data else None
 
 
-def get_users(role: Optional[UserRole] = None) -> List[dict]:
-    users = list(_store["users"].values())
-    if role:
-        users = [u for u in users if u["role"] == role]
+def get_users(role: Optional[UserRole] = None) -> list[User]:
+    """Get all users, optionally filtered by role."""
+    users = []
+    for data in _store["users"].values():
+        if role is None or data["role"] == role:
+            users.append(User(**data))
     return users
 
 
-def get_user_by_email(email: str) -> Optional[dict]:
-    for user in _store["users"].values():
-        if user["email"] == email:
-            return user
-    return None
+def update_user(user_id: str, data: dict) -> Optional[User]:
+    """Update a user."""
+    if user_id not in _store["users"]:
+        return None
+    user_data = _store["users"][user_id]
+    for key, value in data.items():
+        if value is not None:
+            user_data[key] = value
+    user_data["updated_at"] = _now()
+    _store["users"][user_id] = user_data
+    return User(**user_data)
 
 
-# ============ STUDENT CRUD ============
+def delete_user(user_id: str) -> bool:
+    """Soft delete a user."""
+    if user_id not in _store["users"]:
+        return False
+    _store["users"][user_id]["is_active"] = False
+    return True
 
-def create_student(
-    student_id: str,
-    first_name: str,
-    last_name: str,
-    email: str,
-    phone: Optional[str] = None,
-    grade: Optional[str] = None,
-    date_of_birth: Optional[date] = None,
-    enrollment_date: Optional[date] = None
-) -> dict:
-    id = str(uuid.uuid4())
+
+# Student operations
+def create_student(data: dict) -> Student:
+    """Create a new student."""
+    student_id = _generate_id()
     now = _now()
-    student = {
-        "id": id,
-        "user_id": None,
-        "student_id": student_id,
-        "first_name": first_name,
-        "last_name": last_name,
-        "email": email,
-        "phone": phone,
-        "grade": grade,
-        "date_of_birth": date_of_birth,
-        "enrollment_date": enrollment_date or _today(),
-        "status": StudentStatus.ACTIVE,
-        "created_at": now,
-        "updated_at": now,
-    }
-    _store["students"][id] = student
+    student = Student(
+        id=student_id,
+        student_id=data["student_id"],
+        first_name=data["first_name"],
+        last_name=data["last_name"],
+        email=data["email"],
+        grade=data.get("grade"),
+        date_of_birth=data.get("date_of_birth"),
+        enrollment_date=data["enrollment_date"],
+        status=data.get("status", StudentStatus.ACTIVE),
+        user_id=data.get("user_id"),
+        created_at=now,
+        updated_at=now,
+    )
+    _store["students"][student_id] = student.model_dump()
     return student
 
 
-def get_student(id: str) -> Optional[dict]:
-    return _store["students"].get(id)
-
-
-def get_student_by_student_id(student_id: str) -> Optional[dict]:
-    for student in _store["students"].values():
-        if student["student_id"] == student_id:
-            return student
-    return None
+def get_student(student_id: str) -> Optional[Student]:
+    """Get a student by ID."""
+    data = _store["students"].get(student_id)
+    return Student(**data) if data else None
 
 
 def get_students(
     status: Optional[StudentStatus] = None,
     grade: Optional[str] = None,
     search: Optional[str] = None,
-    page: int = 1,
-    page_size: int = 20
-) -> tuple[List[dict], int]:
-    students = list(_store["students"].values())
-    
-    if status:
-        students = [s for s in students if s["status"] == status]
-    if grade:
-        students = [s for s in students if s["grade"] == grade]
-    if search:
-        search_lower = search.lower()
-        students = [
-            s for s in students
-            if search_lower in s["first_name"].lower()
-            or search_lower in s["last_name"].lower()
-            or search_lower in s["student_id"].lower()
-            or search_lower in s["email"].lower()
-        ]
-    
-    total = len(students)
-    start = (page - 1) * page_size
-    end = start + page_size
-    return students[start:end], total
+) -> list[Student]:
+    """Get all students with optional filters."""
+    students = []
+    for data in _store["students"].values():
+        if status and data["status"] != status:
+            continue
+        if grade and data.get("grade") != grade:
+            continue
+        if search:
+            search_lower = search.lower()
+            name = f"{data['first_name']} {data['last_name']}".lower()
+            if search_lower not in name and search_lower not in data["student_id"].lower():
+                continue
+        students.append(Student(**data))
+    return students
 
 
-def update_student(id: str, updates: dict) -> Optional[dict]:
-    student = _store["students"].get(id)
-    if not student:
+def update_student(student_id: str, data: dict) -> Optional[Student]:
+    """Update a student."""
+    if student_id not in _store["students"]:
         return None
-    
-    for key, value in updates.items():
-        if value is not None and key in student:
-            student[key] = value
-    student["updated_at"] = _now()
-    return student
+    student_data = _store["students"][student_id]
+    for key, value in data.items():
+        if value is not None:
+            student_data[key] = value
+    student_data["updated_at"] = _now()
+    _store["students"][student_id] = student_data
+    return Student(**student_data)
 
 
-def delete_student(id: str) -> bool:
-    if id in _store["students"]:
-        _store["students"][id]["status"] = StudentStatus.INACTIVE
-        _store["students"][id]["updated_at"] = _now()
-        return True
-    return False
+def delete_student(student_id: str) -> bool:
+    """Soft delete a student (set status to INACTIVE)."""
+    if student_id not in _store["students"]:
+        return False
+    _store["students"][student_id]["status"] = StudentStatus.INACTIVE
+    _store["students"][student_id]["updated_at"] = _now()
+    return True
 
 
-# ============ CLASS CRUD ============
-
-def create_class(
-    class_code: str,
-    name: str,
-    subject: Optional[str] = None,
-    description: Optional[str] = None,
-    room: Optional[str] = None,
-    teacher_id: Optional[str] = None,
-    schedule: Optional[dict] = None,
-    max_students: int = 30
-) -> dict:
-    id = str(uuid.uuid4())
+# Class operations
+def create_class(data: dict) -> ClassModel:
+    """Create a new class."""
+    class_id = _generate_id()
     now = _now()
-    cls = {
-        "id": id,
-        "class_code": class_code,
-        "name": name,
-        "subject": subject,
-        "description": description,
-        "room": room,
-        "teacher_id": teacher_id,
-        "schedule": schedule,
-        "max_students": max_students,
-        "is_active": True,
-        "created_at": now,
-        "updated_at": now,
-    }
-    _store["classes"][id] = cls
-    return cls
+    class_model = ClassModel(
+        id=class_id,
+        class_code=data["class_code"],
+        name=data["name"],
+        subject=data.get("subject"),
+        description=data.get("description"),
+        room=data.get("room"),
+        schedule=data.get("schedule"),
+        teacher_id=data.get("teacher_id"),
+        max_students=data.get("max_students", 30),
+        is_active=True,
+        created_at=now,
+        updated_at=now,
+    )
+    _store["classes"][class_id] = class_model.model_dump()
+    return class_model
 
 
-def get_class(id: str) -> Optional[dict]:
-    return _store["classes"].get(id)
-
-
-def get_class_by_code(class_code: str) -> Optional[dict]:
-    for cls in _store["classes"].values():
-        if cls["class_code"] == class_code:
-            return cls
-    return None
+def get_class(class_id: str) -> Optional[ClassModel]:
+    """Get a class by ID."""
+    data = _store["classes"].get(class_id)
+    return ClassModel(**data) if data else None
 
 
 def get_classes(
     teacher_id: Optional[str] = None,
     is_active: Optional[bool] = None,
     search: Optional[str] = None,
-    page: int = 1,
-    page_size: int = 20
-) -> tuple[List[dict], int]:
-    classes = list(_store["classes"].values())
-    
-    if teacher_id:
-        classes = [c for c in classes if c["teacher_id"] == teacher_id]
-    if is_active is not None:
-        classes = [c for c in classes if c["is_active"] == is_active]
-    if search:
-        search_lower = search.lower()
-        classes = [
-            c for c in classes
-            if search_lower in c["name"].lower()
-            or search_lower in c["class_code"].lower()
-            or (c["subject"] and search_lower in c["subject"].lower())
-        ]
-    
-    # Add enrolled count and teacher name to each class
-    for cls in classes:
-        cls["enrolled_count"] = len([
-            e for e in _store["enrollments"].values()
-            if e["class_id"] == cls["id"] and e["status"] == EnrollmentStatus.ACTIVE
-        ])
-        if cls["teacher_id"]:
-            teacher = get_user(cls["teacher_id"])
-            cls["teacher_name"] = f"{teacher['first_name']} {teacher['last_name']}" if teacher else None
-        else:
-            cls["teacher_name"] = None
-    
-    total = len(classes)
-    start = (page - 1) * page_size
-    end = start + page_size
-    return classes[start:end], total
+) -> list[ClassModel]:
+    """Get all classes with optional filters."""
+    classes = []
+    for data in _store["classes"].values():
+        if teacher_id and data.get("teacher_id") != teacher_id:
+            continue
+        if is_active is not None and data.get("is_active") != is_active:
+            continue
+        if search:
+            search_lower = search.lower()
+            if (
+                search_lower not in data["name"].lower()
+                and search_lower not in data["class_code"].lower()
+                and (not data.get("subject") or search_lower not in data["subject"].lower())
+            ):
+                continue
+        classes.append(ClassModel(**data))
+    return classes
 
 
-def update_class(id: str, updates: dict) -> Optional[dict]:
-    cls = _store["classes"].get(id)
-    if not cls:
+def update_class(class_id: str, data: dict) -> Optional[ClassModel]:
+    """Update a class."""
+    if class_id not in _store["classes"]:
+        return None
+    class_data = _store["classes"][class_id]
+    for key, value in data.items():
+        if value is not None:
+            class_data[key] = value
+    class_data["updated_at"] = _now()
+    _store["classes"][class_id] = class_data
+    return ClassModel(**class_data)
+
+
+def delete_class(class_id: str) -> bool:
+    """Soft delete a class."""
+    if class_id not in _store["classes"]:
+        return False
+    _store["classes"][class_id]["is_active"] = False
+    _store["classes"][class_id]["updated_at"] = _now()
+    return True
+
+
+# Enrollment operations
+def enroll_student(student_id: str, class_id: str) -> Optional[ClassEnrollment]:
+    """Enroll a student in a class."""
+    if student_id not in _store["students"]:
+        return None
+    if class_id not in _store["classes"]:
         return None
     
-    for key, value in updates.items():
-        if value is not None and key in cls:
-            cls[key] = value
-    cls["updated_at"] = _now()
-    return cls
-
-
-def delete_class(id: str) -> bool:
-    if id in _store["classes"]:
-        _store["classes"][id]["is_active"] = False
-        _store["classes"][id]["updated_at"] = _now()
-        return True
-    return False
-
-
-# ============ ENROLLMENT CRUD ============
-
-def create_enrollment(student_id: str, class_id: str) -> Optional[dict]:
-    # Check for duplicate
+    # Check if already enrolled
     for enrollment in _store["enrollments"].values():
-        if (enrollment["student_id"] == student_id 
-            and enrollment["class_id"] == class_id 
-            and enrollment["status"] == EnrollmentStatus.ACTIVE):
-            return None
+        if enrollment["student_id"] == student_id and enrollment["class_id"] == class_id:
+            if enrollment["status"] == "ACTIVE":
+                return ClassEnrollment(**enrollment)
     
-    id = str(uuid.uuid4())
-    now = _now()
-    enrollment = {
-        "id": id,
-        "student_id": student_id,
-        "class_id": class_id,
-        "enrolled_at": now,
-        "status": EnrollmentStatus.ACTIVE,
-    }
-    _store["enrollments"][id] = enrollment
+    enrollment_id = _generate_id()
+    enrollment = ClassEnrollment(
+        id=enrollment_id,
+        student_id=student_id,
+        class_id=class_id,
+        enrolled_at=_now(),
+        status="ACTIVE",
+    )
+    _store["enrollments"][enrollment_id] = enrollment.model_dump()
     return enrollment
 
 
-def get_enrollment(id: str) -> Optional[dict]:
-    return _store["enrollments"].get(id)
+def get_class_students(class_id: str) -> list[Student]:
+    """Get all students enrolled in a class."""
+    students = []
+    for enrollment in _store["enrollments"].values():
+        if enrollment["class_id"] == class_id and enrollment["status"] == "ACTIVE":
+            student = get_student(enrollment["student_id"])
+            if student:
+                students.append(student)
+    return students
 
 
-def get_enrollments_by_class(class_id: str) -> List[dict]:
-    enrollments = [
-        e for e in _store["enrollments"].values()
-        if e["class_id"] == class_id and e["status"] == EnrollmentStatus.ACTIVE
-    ]
-    
-    result = []
-    for enrollment in enrollments:
-        student = get_student(enrollment["student_id"])
-        if student:
-            result.append({
-                "enrollment_id": enrollment["id"],
-                "student_id": student["id"],
-                "student_code": student["student_id"],
-                "first_name": student["first_name"],
-                "last_name": student["last_name"],
-                "email": student["email"],
-                "grade": student["grade"],
-                "enrolled_at": enrollment["enrolled_at"],
-            })
-    return result
+def get_student_classes(student_id: str) -> list[ClassModel]:
+    """Get all classes a student is enrolled in."""
+    classes = []
+    for enrollment in _store["enrollments"].values():
+        if enrollment["student_id"] == student_id and enrollment["status"] == "ACTIVE":
+            class_model = get_class(enrollment["class_id"])
+            if class_model:
+                classes.append(class_model)
+    return classes
 
 
-def get_enrollments_by_student(student_id: str) -> List[dict]:
-    return [
-        e for e in _store["enrollments"].values()
-        if e["student_id"] == student_id and e["status"] == EnrollmentStatus.ACTIVE
-    ]
-
-
-def remove_enrollment(student_id: str, class_id: str) -> bool:
-    for eid, enrollment in _store["enrollments"].items():
-        if (enrollment["student_id"] == student_id 
-            and enrollment["class_id"] == class_id 
-            and enrollment["status"] == EnrollmentStatus.ACTIVE):
-            enrollment["status"] = EnrollmentStatus.DROPPED
+def remove_student_from_class(student_id: str, class_id: str) -> bool:
+    """Remove a student from a class."""
+    for enrollment_id, enrollment in _store["enrollments"].items():
+        if enrollment["student_id"] == student_id and enrollment["class_id"] == class_id:
+            _store["enrollments"][enrollment_id]["status"] = "REMOVED"
             return True
     return False
 
 
-# ============ ATTENDANCE CRUD ============
-
-def create_attendance_record(
-    student_id: str,
-    class_id: str,
-    date_val: date,
-    status: AttendanceStatus,
-    marked_by: str,
-    arrival_time: Optional[str] = None,
-    notes: Optional[str] = None
-) -> dict:
-    # Check for existing record
-    existing = get_attendance_by_student_class_date(student_id, class_id, date_val)
-    if existing:
-        return update_attendance(
-            existing["id"],
-            {"status": status, "arrival_time": arrival_time, "notes": notes},
-            marked_by
-        )
-    
-    id = str(uuid.uuid4())
+# Attendance operations
+def create_attendance(data: dict) -> AttendanceRecord:
+    """Create an attendance record."""
+    attendance_id = _generate_id()
     now = _now()
-    
-    student = get_student(student_id)
-    cls = get_class(class_id)
-    
-    record = {
-        "id": id,
-        "student_id": student_id,
-        "student_name": f"{student['first_name']} {student['last_name']}" if student else "Unknown",
-        "class_id": class_id,
-        "class_name": cls["name"] if cls else "Unknown",
-        "date": date_val,
-        "status": status,
-        "arrival_time": arrival_time,
-        "notes": notes,
-        "marked_by": marked_by,
-        "marked_at": now,
-        "updated_by": None,
-        "updated_at": None,
-    }
-    _store["attendance"][id] = record
+    record = AttendanceRecord(
+        id=attendance_id,
+        student_id=data["student_id"],
+        class_id=data["class_id"],
+        date=data["date"],
+        status=data["status"],
+        arrival_time=data.get("arrival_time"),
+        notes=data.get("notes"),
+        marked_by=data["marked_by"],
+        marked_at=now,
+    )
+    _store["attendance"][attendance_id] = record.model_dump()
     return record
 
 
-def get_attendance(id: str) -> Optional[dict]:
-    return _store["attendance"].get(id)
-
-
-def get_attendance_by_student_class_date(
-    student_id: str, 
-    class_id: str, 
-    date_val: date
-) -> Optional[dict]:
-    for record in _store["attendance"].values():
-        if (record["student_id"] == student_id 
-            and record["class_id"] == class_id 
-            and record["date"] == date_val):
-            return record
-    return None
+def get_attendance(attendance_id: str) -> Optional[AttendanceRecord]:
+    """Get an attendance record by ID."""
+    data = _store["attendance"].get(attendance_id)
+    return AttendanceRecord(**data) if data else None
 
 
 def get_attendance_records(
-    class_id: Optional[str] = None,
     student_id: Optional[str] = None,
+    class_id: Optional[str] = None,
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
     status: Optional[AttendanceStatus] = None,
-    page: int = 1,
-    page_size: int = 50
-) -> tuple[List[dict], int]:
-    records = list(_store["attendance"].values())
-    
-    if class_id:
-        records = [r for r in records if r["class_id"] == class_id]
-    if student_id:
-        records = [r for r in records if r["student_id"] == student_id]
-    if date_from:
-        records = [r for r in records if r["date"] >= date_from]
-    if date_to:
-        records = [r for r in records if r["date"] <= date_to]
-    if status:
-        records = [r for r in records if r["status"] == status]
-    
-    # Sort by date descending
-    records.sort(key=lambda x: x["date"], reverse=True)
-    
-    total = len(records)
-    start = (page - 1) * page_size
-    end = start + page_size
-    return records[start:end], total
-
-
-def update_attendance(id: str, updates: dict, updated_by: str) -> Optional[dict]:
-    record = _store["attendance"].get(id)
-    if not record:
-        return None
-    
-    # Create audit log
-    create_audit_log(
-        attendance_id=id,
-        previous_status=record["status"],
-        new_status=updates.get("status", record["status"]),
-        previous_notes=record["notes"],
-        new_notes=updates.get("notes"),
-        changed_by=updated_by
-    )
-    
-    for key, value in updates.items():
-        if key in record:
-            record[key] = value
-    record["updated_by"] = updated_by
-    record["updated_at"] = _now()
-    return record
-
-
-def bulk_create_attendance(
-    class_id: str,
-    date_val: date,
-    records: List[dict],
-    marked_by: str
-) -> dict:
-    cls = get_class(class_id)
-    created_records = []
-    
-    for rec in records:
-        record = create_attendance_record(
-            student_id=rec["student_id"],
-            class_id=class_id,
-            date_val=date_val,
-            status=rec["status"],
-            marked_by=marked_by,
-            arrival_time=rec.get("arrival_time"),
-            notes=rec.get("notes")
-        )
-        created_records.append(record)
-    
-    # Calculate summary
-    present = sum(1 for r in created_records if r["status"] == AttendanceStatus.PRESENT)
-    absent = sum(1 for r in created_records if r["status"] == AttendanceStatus.ABSENT)
-    late = sum(1 for r in created_records if r["status"] == AttendanceStatus.LATE)
-    excused = sum(1 for r in created_records if r["status"] == AttendanceStatus.EXCUSED)
-    total = len(created_records)
-    attendance_rate = ((present + late) / total * 100) if total > 0 else 0
-    
-    return {
-        "class_id": class_id,
-        "date": date_val,
-        "total_students": total,
-        "present": present,
-        "absent": absent,
-        "late": late,
-        "excused": excused,
-        "attendance_rate": round(attendance_rate, 1),
-        "records": created_records,
-    }
-
-
-# ============ AUDIT LOGS ============
-
-def create_audit_log(
-    attendance_id: str,
-    previous_status: Optional[AttendanceStatus],
-    new_status: AttendanceStatus,
-    previous_notes: Optional[str],
-    new_notes: Optional[str],
-    changed_by: str,
-    change_reason: Optional[str] = None
-) -> dict:
-    id = str(uuid.uuid4())
-    log = {
-        "id": id,
-        "attendance_id": attendance_id,
-        "previous_status": previous_status,
-        "new_status": new_status,
-        "previous_notes": previous_notes,
-        "new_notes": new_notes,
-        "changed_by": changed_by,
-        "changed_at": _now(),
-        "change_reason": change_reason,
-    }
-    _store["audit_logs"][id] = log
-    return log
-
-
-def get_audit_logs(attendance_id: str) -> List[dict]:
-    return [
-        log for log in _store["audit_logs"].values()
-        if log["attendance_id"] == attendance_id
-    ]
-
-
-# ============ REPORTING ============
-
-def get_attendance_summary(
-    student_id: Optional[str] = None,
-    class_id: Optional[str] = None,
-    date_from: Optional[date] = None,
-    date_to: Optional[date] = None
-) -> dict:
-    records, _ = get_attendance_records(
-        class_id=class_id,
-        student_id=student_id,
-        date_from=date_from,
-        date_to=date_to,
-        page_size=10000
-    )
-    
-    total = len(records)
-    present = sum(1 for r in records if r["status"] == AttendanceStatus.PRESENT)
-    absent = sum(1 for r in records if r["status"] == AttendanceStatus.ABSENT)
-    late = sum(1 for r in records if r["status"] == AttendanceStatus.LATE)
-    excused = sum(1 for r in records if r["status"] == AttendanceStatus.EXCUSED)
-    
-    attendance_rate = ((present + late) / total * 100) if total > 0 else 0
-    
-    return {
-        "total_records": total,
-        "present_count": present,
-        "absent_count": absent,
-        "late_count": late,
-        "excused_count": excused,
-        "attendance_rate": round(attendance_rate, 1),
-    }
-
-
-def get_daily_report(report_date: date) -> dict:
-    records, _ = get_attendance_records(
-        date_from=report_date,
-        date_to=report_date,
-        page_size=10000
-    )
-    
-    # Group by class
-    class_breakdown = {}
-    for r in records:
-        if r["class_id"] not in class_breakdown:
-            cls = get_class(r["class_id"])
-            class_breakdown[r["class_id"]] = {
-                "class_id": r["class_id"],
-                "class_name": cls["name"] if cls else "Unknown",
-                "present": 0,
-                "absent": 0,
-                "late": 0,
-                "excused": 0,
-                "total": 0,
-            }
-        class_breakdown[r["class_id"]]["total"] += 1
-        if r["status"] == AttendanceStatus.PRESENT:
-            class_breakdown[r["class_id"]]["present"] += 1
-        elif r["status"] == AttendanceStatus.ABSENT:
-            class_breakdown[r["class_id"]]["absent"] += 1
-        elif r["status"] == AttendanceStatus.LATE:
-            class_breakdown[r["class_id"]]["late"] += 1
-        elif r["status"] == AttendanceStatus.EXCUSED:
-            class_breakdown[r["class_id"]]["excused"] += 1
-    
-    total = len(records)
-    present = sum(1 for r in records if r["status"] == AttendanceStatus.PRESENT)
-    absent = sum(1 for r in records if r["status"] == AttendanceStatus.ABSENT)
-    late = sum(1 for r in records if r["status"] == AttendanceStatus.LATE)
-    excused = sum(1 for r in records if r["status"] == AttendanceStatus.EXCUSED)
-    
-    # Get unique students
-    unique_students = set(r["student_id"] for r in records)
-    
-    attendance_rate = ((present + late) / total * 100) if total > 0 else 0
-    
-    return {
-        "date": report_date,
-        "total_classes": len(class_breakdown),
-        "total_students": len(unique_students),
-        "present": present,
-        "absent": absent,
-        "late": late,
-        "excused": excused,
-        "attendance_rate": round(attendance_rate, 1),
-        "class_breakdown": list(class_breakdown.values()),
-    }
-
-
-def get_student_report(student_id: str, date_from: Optional[date] = None, date_to: Optional[date] = None) -> dict:
-    student = get_student(student_id)
-    if not student:
-        return None
-    
-    summary = get_attendance_summary(student_id=student_id, date_from=date_from, date_to=date_to)
-    records, _ = get_attendance_records(student_id=student_id, date_from=date_from, date_to=date_to, page_size=1000)
-    
-    return {
-        "student": student,
-        "summary": summary,
-        "records": records,
-    }
-
-
-def get_class_report(class_id: str, date_from: Optional[date] = None, date_to: Optional[date] = None) -> dict:
-    cls = get_class(class_id)
-    if not cls:
-        return None
-    
-    summary = get_attendance_summary(class_id=class_id, date_from=date_from, date_to=date_to)
-    records, _ = get_attendance_records(class_id=class_id, date_from=date_from, date_to=date_to, page_size=10000)
-    
-    # Daily breakdown
-    daily_breakdown = {}
-    for r in records:
-        date_key = r["date"].isoformat() if isinstance(r["date"], date) else str(r["date"])
-        if date_key not in daily_breakdown:
-            daily_breakdown[date_key] = {
-                "date": r["date"],
-                "present": 0,
-                "absent": 0,
-                "late": 0,
-                "excused": 0,
-                "total": 0,
-            }
-        daily_breakdown[date_key]["total"] += 1
-        if r["status"] == AttendanceStatus.PRESENT:
-            daily_breakdown[date_key]["present"] += 1
-        elif r["status"] == AttendanceStatus.ABSENT:
-            daily_breakdown[date_key]["absent"] += 1
-        elif r["status"] == AttendanceStatus.LATE:
-            daily_breakdown[date_key]["late"] += 1
-        elif r["status"] == AttendanceStatus.EXCUSED:
-            daily_breakdown[date_key]["excused"] += 1
-    
-    # Student breakdown
-    student_breakdown = {}
-    for r in records:
-        if r["student_id"] not in student_breakdown:
-            student = get_student(r["student_id"])
-            student_breakdown[r["student_id"]] = {
-                "student_id": r["student_id"],
-                "student_name": f"{student['first_name']} {student['last_name']}" if student else "Unknown",
-                "present": 0,
-                "absent": 0,
-                "late": 0,
-                "excused": 0,
-                "total": 0,
-            }
-        student_breakdown[r["student_id"]]["total"] += 1
-        if r["status"] == AttendanceStatus.PRESENT:
-            student_breakdown[r["student_id"]]["present"] += 1
-        elif r["status"] == AttendanceStatus.ABSENT:
-            student_breakdown[r["student_id"]]["absent"] += 1
-        elif r["status"] == AttendanceStatus.LATE:
-            student_breakdown[r["student_id"]]["late"] += 1
-        elif r["status"] == AttendanceStatus.EXCUSED:
-            student_breakdown[r["student_id"]]["excused"] += 1
-    
-    # Add teacher name to class
-    if cls["teacher_id"]:
-        teacher = get_user(cls["teacher_id"])
-        cls["teacher_name"] = f"{teacher['first_name']} {teacher['last_name']}" if teacher else None
-    
-    return {
-        "class_info": cls,
-        "summary": summary,
-        "daily_breakdown": list(daily_breakdown.values()),
-        "student_breakdown": list(student_breakdown.values()),
-    }
-
-
-# ============ DASHBOARD ============
-
-def get_dashboard_stats() -> dict:
-    today = _today()
-    week_ago = today - timedelta(days=7)
-    month_ago = today - timedelta(days=30)
-    
-    total_students = len([s for s in _store["students"].values() if s["status"] == StudentStatus.ACTIVE])
-    total_classes = len([c for c in _store["classes"].values() if c["is_active"]])
-    total_teachers = len([u for u in _store["users"].values() if u["role"] == UserRole.TEACHER])
-    
-    today_summary = get_attendance_summary(date_from=today, date_to=today)
-    week_summary = get_attendance_summary(date_from=week_ago, date_to=today)
-    month_summary = get_attendance_summary(date_from=month_ago, date_to=today)
-    
-    # Count classes with attendance today
-    today_records, _ = get_attendance_records(date_from=today, date_to=today, page_size=10000)
-    classes_with_attendance = len(set(r["class_id"] for r in today_records))
-    
-    # Get students below threshold (85%)
-    students_below = 0
-    for student in _store["students"].values():
-        if student["status"] != StudentStatus.ACTIVE:
-            continue
-        summary = get_attendance_summary(student_id=student["id"])
-        if summary["total_records"] > 0 and summary["attendance_rate"] < 85:
-            students_below += 1
-    
-    return {
-        "total_students": total_students,
-        "total_classes": total_classes,
-        "total_teachers": total_teachers,
-        "today_attendance_rate": today_summary["attendance_rate"],
-        "week_attendance_rate": week_summary["attendance_rate"],
-        "month_attendance_rate": month_summary["attendance_rate"],
-        "classes_with_attendance_today": classes_with_attendance,
-        "total_classes_today": total_classes,
-        "students_below_threshold": students_below,
-        "threshold_percentage": 85.0,
-    }
-
-
-def get_teacher_dashboard(teacher_id: str) -> dict:
-    teacher = get_user(teacher_id)
-    if not teacher:
-        return None
-    
-    today = _today()
-    
-    # Get teacher's classes
-    teacher_classes, _ = get_classes(teacher_id=teacher_id, is_active=True, page_size=100)
-    
-    # Determine pending attendance (classes without attendance today)
-    pending = []
-    today_classes = []
-    for cls in teacher_classes:
-        today_classes.append({
-            "class_id": cls["id"],
-            "class_name": cls["name"],
-            "subject": cls["subject"],
-            "room": cls["room"],
-            "enrolled_count": cls["enrolled_count"],
-        })
+) -> list[AttendanceRecord]:
+    """Get attendance records with optional filters."""
+    records = []
+    for data in _store["attendance"].values():
+        record_date = data["date"]
+        if isinstance(record_date, str):
+            record_date = date.fromisoformat(record_date)
         
-        # Check if attendance marked today
-        records, count = get_attendance_records(class_id=cls["id"], date_from=today, date_to=today, page_size=1)
-        if count == 0:
-            pending.append({
-                "class_id": cls["id"],
-                "class_name": cls["name"],
-                "subject": cls["subject"],
-                "enrolled_count": cls["enrolled_count"],
-            })
-    
-    # Recent attendance marked by this teacher
-    recent_records, _ = get_attendance_records(page_size=10)
-    recent = [r for r in recent_records if r["marked_by"] == teacher_id][:5]
-    
-    return {
-        "teacher_id": teacher_id,
-        "teacher_name": f"{teacher['first_name']} {teacher['last_name']}",
-        "today_classes": today_classes,
-        "pending_attendance": pending,
-        "recent_attendance": recent,
-    }
+        if student_id and data["student_id"] != student_id:
+            continue
+        if class_id and data["class_id"] != class_id:
+            continue
+        if date_from and record_date < date_from:
+            continue
+        if date_to and record_date > date_to:
+            continue
+        if status and data["status"] != status:
+            continue
+        records.append(AttendanceRecord(**data))
+    return sorted(records, key=lambda r: r.date, reverse=True)
 
 
-def get_student_dashboard(student_id: str) -> dict:
-    student = get_student(student_id)
-    if not student:
+def get_attendance_by_class_date(class_id: str, attendance_date: date) -> list[AttendanceRecord]:
+    """Get attendance records for a specific class and date."""
+    records = []
+    for data in _store["attendance"].values():
+        record_date = data["date"]
+        if isinstance(record_date, str):
+            record_date = date.fromisoformat(record_date)
+        
+        if data["class_id"] == class_id and record_date == attendance_date:
+            records.append(AttendanceRecord(**data))
+    return records
+
+
+def update_attendance(attendance_id: str, data: dict, updated_by: str) -> Optional[AttendanceRecord]:
+    """Update an attendance record."""
+    if attendance_id not in _store["attendance"]:
         return None
-    
-    summary = get_attendance_summary(student_id=student_id)
-    records, _ = get_attendance_records(student_id=student_id, page_size=10)
-    
-    # Get enrolled classes
-    enrollments = get_enrollments_by_student(student_id)
-    classes = []
-    for e in enrollments:
-        cls = get_class(e["class_id"])
-        if cls:
-            classes.append({
-                "class_id": cls["id"],
-                "class_name": cls["name"],
-                "subject": cls["subject"],
-                "teacher_name": cls.get("teacher_name"),
-            })
-    
-    return {
-        "student_id": student_id,
-        "student_name": f"{student['first_name']} {student['last_name']}",
-        "attendance_summary": summary,
-        "recent_records": records,
-        "classes": classes,
-    }
+    attendance_data = _store["attendance"][attendance_id]
+    for key, value in data.items():
+        if value is not None:
+            attendance_data[key] = value
+    attendance_data["updated_by"] = updated_by
+    attendance_data["updated_at"] = _now()
+    _store["attendance"][attendance_id] = attendance_data
+    return AttendanceRecord(**attendance_data)
 
 
-# ============ SEED DATA ============
+def calculate_attendance_summary(records: list[AttendanceRecord]) -> AttendanceSummary:
+    """Calculate attendance summary from records."""
+    total = len(records)
+    if total == 0:
+        return AttendanceSummary(
+            total_classes=0,
+            present=0,
+            absent=0,
+            late=0,
+            excused=0,
+            attendance_rate=0.0,
+        )
+    
+    present = sum(1 for r in records if r.status == AttendanceStatus.PRESENT)
+    absent = sum(1 for r in records if r.status == AttendanceStatus.ABSENT)
+    late = sum(1 for r in records if r.status == AttendanceStatus.LATE)
+    excused = sum(1 for r in records if r.status == AttendanceStatus.EXCUSED)
+    
+    # Attendance rate: Present + Late count as "attended"
+    attended = present + late
+    attendance_rate = (attended / total) * 100 if total > 0 else 0.0
+    
+    return AttendanceSummary(
+        total_classes=total,
+        present=present,
+        absent=absent,
+        late=late,
+        excused=excused,
+        attendance_rate=round(attendance_rate, 2),
+    )
 
-def _seed():
-    """Seed initial data for development/testing."""
+
+def get_students_below_threshold(threshold: float = 85.0) -> list[dict]:
+    """Get students with attendance rate below threshold."""
+    students_below = []
+    for student_id, student_data in _store["students"].items():
+        if student_data.get("status") != StudentStatus.ACTIVE:
+            continue
+        records = get_attendance_records(student_id=student_id)
+        if len(records) > 0:
+            summary = calculate_attendance_summary(records)
+            if summary.attendance_rate < threshold:
+                students_below.append({
+                    "student": Student(**student_data),
+                    "attendance_rate": summary.attendance_rate,
+                    "total_records": summary.total_classes,
+                })
+    return students_below
+
+
+# Seed data
+def _seed() -> None:
+    """Seed the database with initial data."""
     if _store["users"]:
         return  # Already seeded
     
     # Create admin user
-    admin = create_user(
-        email="admin@school.edu",
-        password="admin123",
-        first_name="Admin",
-        last_name="User",
-        role=UserRole.ADMIN
-    )
+    admin = create_user({
+        "email": "admin@school.edu",
+        "first_name": "System",
+        "last_name": "Administrator",
+        "role": UserRole.ADMIN,
+    })
     
     # Create teachers
-    teacher1 = create_user(
-        email="john.smith@school.edu",
-        password="teacher123",
-        first_name="John",
-        last_name="Smith",
-        role=UserRole.TEACHER
-    )
+    teacher1 = create_user({
+        "email": "johnson@school.edu",
+        "first_name": "Sarah",
+        "last_name": "Johnson",
+        "role": UserRole.TEACHER,
+    })
     
-    teacher2 = create_user(
-        email="sarah.johnson@school.edu",
-        password="teacher123",
-        first_name="Sarah",
-        last_name="Johnson",
-        role=UserRole.TEACHER
-    )
+    teacher2 = create_user({
+        "email": "smith@school.edu",
+        "first_name": "Michael",
+        "last_name": "Smith",
+        "role": UserRole.TEACHER,
+    })
     
-    teacher3 = create_user(
-        email="michael.brown@school.edu",
-        password="teacher123",
-        first_name="Michael",
-        last_name="Brown",
-        role=UserRole.TEACHER
-    )
-    
-    # Create classes
-    math101 = create_class(
-        class_code="MATH101",
-        name="Mathematics 101",
-        subject="Mathematics",
-        description="Introduction to Algebra and Geometry",
-        room="Room 201",
-        teacher_id=teacher1["id"],
-        schedule={
-            "timezone": "America/New_York",
-            "sessions": [
-                {"day_of_week": 1, "start_time": "09:00", "end_time": "10:30"},
-                {"day_of_week": 3, "start_time": "09:00", "end_time": "10:30"},
-                {"day_of_week": 5, "start_time": "09:00", "end_time": "10:30"},
-            ]
-        }
-    )
-    
-    eng102 = create_class(
-        class_code="ENG102",
-        name="English Literature",
-        subject="English",
-        description="Survey of English Literature",
-        room="Room 305",
-        teacher_id=teacher2["id"],
-        schedule={
-            "timezone": "America/New_York",
-            "sessions": [
-                {"day_of_week": 2, "start_time": "11:00", "end_time": "12:30"},
-                {"day_of_week": 4, "start_time": "11:00", "end_time": "12:30"},
-            ]
-        }
-    )
-    
-    sci103 = create_class(
-        class_code="SCI103",
-        name="General Science",
-        subject="Science",
-        description="Introduction to Physics, Chemistry, and Biology",
-        room="Lab 102",
-        teacher_id=teacher3["id"],
-        schedule={
-            "timezone": "America/New_York",
-            "sessions": [
-                {"day_of_week": 1, "start_time": "14:00", "end_time": "15:30"},
-                {"day_of_week": 3, "start_time": "14:00", "end_time": "15:30"},
-            ]
-        }
-    )
-    
-    hist104 = create_class(
-        class_code="HIST104",
-        name="World History",
-        subject="History",
-        description="Survey of World History from Ancient to Modern",
-        room="Room 410",
-        teacher_id=teacher1["id"],
-        schedule={
-            "timezone": "America/New_York",
-            "sessions": [
-                {"day_of_week": 2, "start_time": "09:00", "end_time": "10:30"},
-                {"day_of_week": 4, "start_time": "09:00", "end_time": "10:30"},
-            ]
-        }
-    )
+    teacher3 = create_user({
+        "email": "davis@school.edu",
+        "first_name": "Emily",
+        "last_name": "Davis",
+        "role": UserRole.TEACHER,
+    })
     
     # Create students
     students_data = [
-        ("STU001", "Emma", "Wilson", "emma.wilson@student.edu", "10th Grade"),
-        ("STU002", "James", "Anderson", "james.anderson@student.edu", "10th Grade"),
-        ("STU003", "Olivia", "Taylor", "olivia.taylor@student.edu", "10th Grade"),
-        ("STU004", "William", "Thomas", "william.thomas@student.edu", "10th Grade"),
-        ("STU005", "Sophia", "Martinez", "sophia.martinez@student.edu", "10th Grade"),
-        ("STU006", "Benjamin", "Garcia", "benjamin.garcia@student.edu", "11th Grade"),
-        ("STU007", "Isabella", "Rodriguez", "isabella.rodriguez@student.edu", "11th Grade"),
-        ("STU008", "Lucas", "Lee", "lucas.lee@student.edu", "11th Grade"),
-        ("STU009", "Mia", "Walker", "mia.walker@student.edu", "11th Grade"),
-        ("STU010", "Henry", "Hall", "henry.hall@student.edu", "11th Grade"),
-        ("STU011", "Charlotte", "Allen", "charlotte.allen@student.edu", "9th Grade"),
-        ("STU012", "Alexander", "Young", "alexander.young@student.edu", "9th Grade"),
-        ("STU013", "Amelia", "King", "amelia.king@student.edu", "9th Grade"),
-        ("STU014", "Daniel", "Wright", "daniel.wright@student.edu", "9th Grade"),
-        ("STU015", "Harper", "Scott", "harper.scott@student.edu", "9th Grade"),
-        ("STU016", "Sebastian", "Green", "sebastian.green@student.edu", "12th Grade"),
-        ("STU017", "Evelyn", "Baker", "evelyn.baker@student.edu", "12th Grade"),
-        ("STU018", "Jack", "Adams", "jack.adams@student.edu", "12th Grade"),
-        ("STU019", "Aria", "Nelson", "aria.nelson@student.edu", "12th Grade"),
-        ("STU020", "Owen", "Hill", "owen.hill@student.edu", "12th Grade"),
+        {"student_id": "STU001", "first_name": "John", "last_name": "Doe", "email": "john.doe@student.school.edu", "grade": "10"},
+        {"student_id": "STU002", "first_name": "Jane", "last_name": "Smith", "email": "jane.smith@student.school.edu", "grade": "10"},
+        {"student_id": "STU003", "first_name": "Michael", "last_name": "Brown", "email": "michael.brown@student.school.edu", "grade": "10"},
+        {"student_id": "STU004", "first_name": "Emily", "last_name": "Wilson", "email": "emily.wilson@student.school.edu", "grade": "10"},
+        {"student_id": "STU005", "first_name": "David", "last_name": "Taylor", "email": "david.taylor@student.school.edu", "grade": "11"},
+        {"student_id": "STU006", "first_name": "Sarah", "last_name": "Anderson", "email": "sarah.anderson@student.school.edu", "grade": "11"},
+        {"student_id": "STU007", "first_name": "James", "last_name": "Thomas", "email": "james.thomas@student.school.edu", "grade": "11"},
+        {"student_id": "STU008", "first_name": "Emma", "last_name": "Jackson", "email": "emma.jackson@student.school.edu", "grade": "11"},
+        {"student_id": "STU009", "first_name": "Daniel", "last_name": "White", "email": "daniel.white@student.school.edu", "grade": "12"},
+        {"student_id": "STU010", "first_name": "Olivia", "last_name": "Harris", "email": "olivia.harris@student.school.edu", "grade": "12"},
+        {"student_id": "STU011", "first_name": "William", "last_name": "Martin", "email": "william.martin@student.school.edu", "grade": "12"},
+        {"student_id": "STU012", "first_name": "Sophia", "last_name": "Garcia", "email": "sophia.garcia@student.school.edu", "grade": "12"},
     ]
     
-    created_students = []
-    for sid, fname, lname, email, grade in students_data:
-        student = create_student(
-            student_id=sid,
-            first_name=fname,
-            last_name=lname,
-            email=email,
-            phone="555-0100",
-            grade=grade,
-            enrollment_date=date(2023, 9, 1)
-        )
-        created_students.append(student)
+    students = []
+    for sdata in students_data:
+        student = create_student({
+            **sdata,
+            "enrollment_date": date.today() - timedelta(days=180),
+            "status": StudentStatus.ACTIVE,
+        })
+        students.append(student)
+    
+    # Create classes
+    class1 = create_class({
+        "class_code": "MATH101",
+        "name": "Mathematics 101",
+        "subject": "Mathematics",
+        "description": "Introduction to Algebra and Geometry",
+        "room": "Room 201",
+        "teacher_id": teacher1.id,
+        "schedule": ClassSchedule(
+            timezone="America/New_York",
+            sessions=[
+                ScheduleSession(day_of_week=1, start_time="09:00", end_time="10:30"),
+                ScheduleSession(day_of_week=3, start_time="09:00", end_time="10:30"),
+                ScheduleSession(day_of_week=5, start_time="09:00", end_time="10:30"),
+            ],
+        ),
+        "max_students": 30,
+    })
+    
+    class2 = create_class({
+        "class_code": "ENG101",
+        "name": "English Literature",
+        "subject": "English",
+        "description": "Introduction to English Literature",
+        "room": "Room 105",
+        "teacher_id": teacher2.id,
+        "schedule": ClassSchedule(
+            timezone="America/New_York",
+            sessions=[
+                ScheduleSession(day_of_week=2, start_time="10:00", end_time="11:30"),
+                ScheduleSession(day_of_week=4, start_time="10:00", end_time="11:30"),
+            ],
+        ),
+        "max_students": 25,
+    })
+    
+    class3 = create_class({
+        "class_code": "SCI101",
+        "name": "Biology 101",
+        "subject": "Science",
+        "description": "Introduction to Biology",
+        "room": "Lab 301",
+        "teacher_id": teacher3.id,
+        "schedule": ClassSchedule(
+            timezone="America/New_York",
+            sessions=[
+                ScheduleSession(day_of_week=1, start_time="14:00", end_time="15:30"),
+                ScheduleSession(day_of_week=3, start_time="14:00", end_time="15:30"),
+            ],
+        ),
+        "max_students": 20,
+    })
+    
+    class4 = create_class({
+        "class_code": "HIST101",
+        "name": "World History",
+        "subject": "History",
+        "description": "Survey of World History",
+        "room": "Room 110",
+        "teacher_id": teacher1.id,
+        "schedule": ClassSchedule(
+            timezone="America/New_York",
+            sessions=[
+                ScheduleSession(day_of_week=2, start_time="13:00", end_time="14:30"),
+                ScheduleSession(day_of_week=4, start_time="13:00", end_time="14:30"),
+            ],
+        ),
+        "max_students": 30,
+    })
     
     # Enroll students in classes
-    # All 10th graders in Math101 and Eng102
-    for student in created_students[:5]:
-        create_enrollment(student["id"], math101["id"])
-        create_enrollment(student["id"], eng102["id"])
+    # Grade 10 students in Math and English
+    for student in students[:4]:
+        enroll_student(student.id, class1.id)
+        enroll_student(student.id, class2.id)
     
-    # All 11th graders in Sci103 and Hist104
-    for student in created_students[5:10]:
-        create_enrollment(student["id"], sci103["id"])
-        create_enrollment(student["id"], hist104["id"])
+    # Grade 11 students in Math and Science
+    for student in students[4:8]:
+        enroll_student(student.id, class1.id)
+        enroll_student(student.id, class3.id)
     
-    # 9th graders in Math101 and Sci103
-    for student in created_students[10:15]:
-        create_enrollment(student["id"], math101["id"])
-        create_enrollment(student["id"], sci103["id"])
+    # Grade 12 students in History and Science
+    for student in students[8:]:
+        enroll_student(student.id, class4.id)
+        enroll_student(student.id, class3.id)
     
-    # 12th graders in Eng102 and Hist104
-    for student in created_students[15:20]:
-        create_enrollment(student["id"], eng102["id"])
-        create_enrollment(student["id"], hist104["id"])
-    
-    # Create some historical attendance records
-    today = _today()
+    # Create some attendance records for the past week
+    today = date.today()
     statuses = [AttendanceStatus.PRESENT, AttendanceStatus.PRESENT, AttendanceStatus.PRESENT, 
-                AttendanceStatus.PRESENT, AttendanceStatus.LATE, AttendanceStatus.ABSENT]
+                AttendanceStatus.LATE, AttendanceStatus.ABSENT, AttendanceStatus.EXCUSED]
     
-    # Create attendance for past 5 days for Math101
-    math_students = get_enrollments_by_class(math101["id"])
-    for i in range(5):
-        record_date = today - timedelta(days=i+1)
-        for j, student in enumerate(math_students):
-            status = statuses[j % len(statuses)]
-            create_attendance_record(
-                student_id=student["student_id"],
-                class_id=math101["id"],
-                date_val=record_date,
-                status=status,
-                marked_by=teacher1["id"],
-                arrival_time="09:15" if status == AttendanceStatus.LATE else None,
-                notes="Bus delay" if status == AttendanceStatus.LATE else None
-            )
+    # Attendance for Math class
+    for i in range(7):
+        attendance_date = today - timedelta(days=i)
+        if attendance_date.weekday() in [5, 6]:  # Skip weekends
+            continue
+        
+        class_students = get_class_students(class1.id)
+        for idx, student in enumerate(class_students):
+            status = statuses[(idx + i) % len(statuses)]
+            arrival_time = "09:15" if status == AttendanceStatus.LATE else None
+            notes = "Traffic delay" if status == AttendanceStatus.LATE else None
+            if status == AttendanceStatus.EXCUSED:
+                notes = "Medical appointment"
+            
+            create_attendance({
+                "student_id": student.id,
+                "class_id": class1.id,
+                "date": attendance_date,
+                "status": status,
+                "arrival_time": arrival_time,
+                "notes": notes,
+                "marked_by": teacher1.id,
+            })
     
-    # Create attendance for past 3 days for Eng102
-    eng_students = get_enrollments_by_class(eng102["id"])
-    for i in range(3):
-        record_date = today - timedelta(days=i+1)
-        for j, student in enumerate(eng_students):
-            status = statuses[(j+1) % len(statuses)]
-            create_attendance_record(
-                student_id=student["student_id"],
-                class_id=eng102["id"],
-                date_val=record_date,
-                status=status,
-                marked_by=teacher2["id"]
-            )
+    # Attendance for English class
+    for i in range(7):
+        attendance_date = today - timedelta(days=i)
+        if attendance_date.weekday() in [5, 6]:  # Skip weekends
+            continue
+        
+        class_students = get_class_students(class2.id)
+        for idx, student in enumerate(class_students):
+            status = statuses[(idx + i + 1) % len(statuses)]
+            create_attendance({
+                "student_id": student.id,
+                "class_id": class2.id,
+                "date": attendance_date,
+                "status": status,
+                "marked_by": teacher2.id,
+            })
 
 
 # Run seed on module load
