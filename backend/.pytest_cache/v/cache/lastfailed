@@ -1,0 +1,15 @@
+{
+  "tests/test_api.py::test_health_check[trio]": true,
+  "tests/test_api.py::test_list_projects[trio]": true,
+  "tests/test_api.py::test_get_project_stats[trio]": true,
+  "tests/test_api.py::test_create_project[trio]": true,
+  "tests/test_api.py::test_get_project_not_found[trio]": true,
+  "tests/test_api.py::test_list_users[trio]": true,
+  "tests/test_api.py::test_get_user_stats[trio]": true,
+  "tests/test_api.py::test_create_user[trio]": true,
+  "tests/test_api.py::test_get_user_not_found[trio]": true,
+  "tests/test_api.py::test_update_project[trio]": true,
+  "tests/test_api.py::test_search_projects[trio]": true,
+  "tests/test_api.py::test_search_users[trio]": true,
+  "tests/test_api.py::test_list_tasks[trio]": true
+}
