@@ -1,0 +1,25 @@
+{
+  "build_id": "build-http-47bf0beb",
+  "agent_id": "47bf0beb-2480-48c1-bbf9-23780015f476",
+  "agent_name": "ty",
+  "display_name": "ty",
+  "description": "Canvas agent: ty",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 54295,
+  "created_at": "2026-07-21T08:18:21.164253+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
