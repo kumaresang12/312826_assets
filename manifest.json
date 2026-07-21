@@ -1,0 +1,25 @@
+{
+  "build_id": "build-http-5c668c1a",
+  "agent_id": "5c668c1a-f875-4a23-b9a7-3ab17a188c3f",
+  "agent_name": "Assist 101",
+  "display_name": "Assist 101",
+  "description": "Canvas agent: Assist 101",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 56496,
+  "created_at": "2026-07-21T10:45:50.483354+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
