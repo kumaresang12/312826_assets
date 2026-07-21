@@ -1,0 +1,19 @@
+[
+  "tests/test_api.py::test_assignable_projects",
+  "tests/test_api.py::test_create_project",
+  "tests/test_api.py::test_create_user",
+  "tests/test_api.py::test_create_user_duplicate_email",
+  "tests/test_api.py::test_get_project_not_found",
+  "tests/test_api.py::test_get_user_not_found",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_invitations",
+  "tests/test_api.py::test_invite_user",
+  "tests/test_api.py::test_list_projects",
+  "tests/test_api.py::test_list_users",
+  "tests/test_api.py::test_project_stats",
+  "tests/test_api.py::test_search_projects",
+  "tests/test_api.py::test_search_users",
+  "tests/test_api.py::test_tasks_list",
+  "tests/test_api.py::test_update_project",
+  "tests/test_api.py::test_user_stats"
+]
