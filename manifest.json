@@ -1,0 +1,17 @@
+{
+  "agent_id": "461cf79c-5ec4-4819-81f0-960a489ef25f",
+  "agent_name": "Agile Delivery & QA Coordinator",
+  "protocol": "a2a",
+  "build_id": "a2a-461cf79c",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
