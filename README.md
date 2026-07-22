@@ -1,28 +1,116 @@
-# 312826_riai-assets
+# Expense Tracking API
 
-This repository is part of the ReInvention.AI platform.
+Multi-user expense tracking application with group expense splitting and settlement features.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **User Management**: User registration, authentication, and profile management
+- **Expense Tracking**: Create, read, update, and delete personal expenses
+- **Categories**: Organize expenses with predefined and custom categories
+- **Group Expenses**: Share expenses with groups and track splits
+- **Settlements**: Handle money settlements between group members
+- **Advanced Filtering**: Filter expenses by date range, amount, category, and more
+- **Search**: Full-text search across expense descriptions, merchants, and tags
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. **Build the image**:
+   ```bash
+   docker build -t expense-tracker-api .
+   ```
 
-## Continuous Integration (CI) Pipeline
+2. **Run the container**:
+   ```bash
+   docker run -p 8000:8000 expense-tracker-api
+   ```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. **Access the application**:
+   - API: http://localhost:8000
+   - Interactive API docs: http://localhost:8000/docs
+   - Health check: http://localhost:8000/api/v1/health
+
+### Local Development
+
+1. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Run the application**:
+   ```bash
+   python app.py
+   ```
+
+## API Endpoints
+
+### Users
+- `POST /api/v1/users` - Create a new user
+- `GET /api/v1/users/{id}` - Get user by ID
+- `PUT /api/v1/users/{id}` - Update user profile
+
+### Expenses
+- `GET /api/v1/expenses` - List expenses with filtering and pagination
+- `POST /api/v1/expenses` - Create a new expense
+- `GET /api/v1/expenses/{id}` - Get expense by ID
+- `PUT /api/v1/expenses/{id}` - Update expense
+- `DELETE /api/v1/expenses/{id}` - Delete expense
+
+### Categories
+- `GET /api/v1/categories` - List all categories
+- `POST /api/v1/categories` - Create a custom category
+- `PUT /api/v1/categories/{id}` - Update category
+- `DELETE /api/v1/categories/{id}` - Delete category
+
+### Groups
+- `GET /api/v1/groups` - List user groups
+- `POST /api/v1/groups` - Create a new group
+- `GET /api/v1/groups/{id}` - Get group by ID
+- `PUT /api/v1/groups/{id}` - Update group
+- `POST /api/v1/groups/{id}/members` - Add member to group
+
+### Settlements
+- `GET /api/v1/settlements` - List settlements
+- `POST /api/v1/settlements` - Create a new settlement
+- `POST /api/v1/settlements/{id}/approve` - Approve settlement
+
+## Sample Data
+
+The application comes pre-seeded with:
+- 3 sample users (john@example.com, jane@example.com, bob@example.com)
+- 5 expense categories (Food & Dining, Transportation, Entertainment, Shopping, Bills & Utilities)
+- 3 sample groups (Weekend Trip, Office Lunch Group, Roommates)
+- 4 sample expenses with realistic data
+
+## Architecture
+
+- **FastAPI**: Modern Python web framework for building APIs
+- **Pydantic**: Data validation using Python type annotations
+- **In-Memory Storage**: Simple dict-based storage for development/testing
+- **Modular Design**: Clean separation of routes, services, and data models
+
+## Development
+
+The application uses an in-memory data store that resets on restart. This is suitable for development and testing but not for production use.
+
+For production deployment, you would typically:
+1. Replace the in-memory store with a proper database (PostgreSQL, MySQL, etc.)
+2. Add authentication and authorization
+3. Implement proper error handling and logging
+4. Add rate limiting and security middleware
+5. Set up proper CORS policies
+
+## Health Check
+
+The application provides a health check endpoint at `/api/v1/health` that returns:
+
+```json
+{
+  "status": "healthy"
+}
+```
+
+## CORS Configuration
+
+CORS is configured to allow all origins for development. In production, update the `CORS_ORIGINS` environment variable to specify allowed origins.
