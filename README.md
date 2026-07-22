@@ -1,28 +1,100 @@
-# 312826_riai-assets
+# Expense Tracker API
 
-This repository is part of the ReInvention.AI platform.
+Personal expense tracking application with categories and user management.
 
----
+## Features
 
-### Principles for each of these repositories:
+- User registration and authentication
+- Expense tracking with categories
+- Custom category creation
+- Dashboard with spending summaries
+- Date range filtering and search
+- Pagination and sorting
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Build and run
+docker build -t expense-tracker .
+docker run -p 8000:8000 expense-tracker
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the server
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Default Demo User
+
+The application seeds with a demo user:
+- Email: `demo@example.com`
+- Password: `Demo123!`
+
+## Default Categories
+
+The system includes default categories:
+- Food 🍽️ (#FF6B6B)
+- Transportation 🚗 (#4ECDC4)  
+- Utilities ⚡ (#45B7D1)
+- Entertainment 🎬 (#96CEB4)
+- Healthcare 🏥 (#FFEAA7)
+- Shopping 🛍️ (#DDA0DD)
+- Other 📝 (#95A5A6)
+
+## API Endpoints
+
+### Authentication
+- `POST /api/v1/auth/register` - Register new user
+- `POST /api/v1/auth/login` - Login user
+- `POST /api/v1/auth/logout` - Logout user  
+- `GET /api/v1/auth/me` - Get current user
+
+### Categories
+- `GET /api/v1/categories` - List categories
+- `POST /api/v1/categories` - Create custom category
+- `PATCH /api/v1/categories/{id}` - Update category
+- `DELETE /api/v1/categories/{id}` - Delete category
+
+### Expenses
+- `GET /api/v1/expenses` - List expenses (with filters)
+- `POST /api/v1/expenses` - Create expense
+- `GET /api/v1/expenses/{id}` - Get expense
+- `PATCH /api/v1/expenses/{id}` - Update expense
+- `DELETE /api/v1/expenses/{id}` - Delete expense
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get spending summary
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path for API routes (optional)
+
+## Data Storage
+
+This implementation uses in-memory storage. Data is reset when the server restarts. In production, you would integrate with a database like PostgreSQL.
+
+## Security Features
+
+- Password validation (8+ chars, uppercase, number, special char)
+- Password hashing with bcrypt
+- Input validation with Pydantic
+- CORS middleware configured
+
+## Deployment
+
+The application is containerized and ready for deployment to any Docker-compatible platform (AWS ECS, Google Cloud Run, etc.).
