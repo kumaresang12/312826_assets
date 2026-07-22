@@ -1,0 +1,17 @@
+{
+  "agent_id": "a8e5fef9-cab8-4719-9cff-60cb73ea5b72",
+  "agent_name": "UAT test 1",
+  "protocol": "a2a",
+  "build_id": "a2a-a8e5fef9",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
