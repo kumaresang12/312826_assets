@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-31e0adc1",
+  "agent_id": "31e0adc1-4414-4937-8cb7-28dc7a92a2d8",
+  "agent_name": "Client",
+  "display_name": "Client",
+  "description": "I am looking for my client to make a proactive pitch focused on reinventing the client\u2019s application portfolio. The client has over 200 applications built and deployed over the last decade. While the data is rich, it remains siloed. The applications are owned by different functions and developed using multiple languages and heterogeneous technology stacks.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 60123,
+  "created_at": "2026-07-23T08:42:38.454259+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
