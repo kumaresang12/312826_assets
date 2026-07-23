@@ -1,0 +1,20 @@
+[
+  "tests/test_api.py::test_admin_get_all_classes",
+  "tests/test_api.py::test_admin_get_all_students",
+  "tests/test_api.py::test_admin_get_attendance_report",
+  "tests/test_api.py::test_admin_get_notifications",
+  "tests/test_api.py::test_admin_get_statistics",
+  "tests/test_api.py::test_admin_get_submission_status",
+  "tests/test_api.py::test_get_absence_reasons",
+  "tests/test_api.py::test_get_class_attendance",
+  "tests/test_api.py::test_get_class_not_found",
+  "tests/test_api.py::test_get_class_students",
+  "tests/test_api.py::test_get_grade_levels",
+  "tests/test_api.py::test_get_teacher_classes",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_login_invalid_credentials",
+  "tests/test_api.py::test_login_success",
+  "tests/test_api.py::test_logout",
+  "tests/test_api.py::test_submit_attendance",
+  "tests/test_api.py::test_unauthorized_access"
+]
