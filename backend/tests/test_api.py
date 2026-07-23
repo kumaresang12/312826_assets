@@ -1,34 +1,51 @@
-"""API tests for Student Attendance Tracking System."""
+"""API tests for the Student Attendance Tracking System."""
 
 import pytest
 from httpx import AsyncClient, ASGITransport
 from src.main import app
-from src.services.core import DB, _seed
+from src.store import DB, _seed
 
 
 @pytest.fixture(autouse=True)
 def reset_db():
     """Reset database before each test."""
-    # Clear all collections
-    for key in DB:
-        if isinstance(DB[key], dict):
-            DB[key].clear()
-        elif isinstance(DB[key], list):
-            DB[key].clear()
-    # Re-seed
+    DB.clear()
+    DB.update({
+        "users": {},
+        "students": {},
+        "teachers": {},
+        "classes": {},
+        "subjects": {},
+        "attendance": {},
+        "attendance_drafts": {},
+        "attendance_audit": [],
+        "timetables": {},
+        "holidays": {},
+        "leaves": {},
+        "notifications": {},
+        "settings": {},
+        "sessions": {},
+        "password_reset_tokens": {},
+    })
     _seed()
+    yield
 
 
 @pytest.fixture
-async def client():
+def transport():
+    """Create ASGI transport."""
+    return ASGITransport(app=app)
+
+
+@pytest.fixture
+async def client(transport):
     """Create async HTTP client."""
-    transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
 
 
 @pytest.fixture
-async def admin_token(client: AsyncClient):
+async def admin_token(client):
     """Get admin auth token."""
     response = await client.post("/api/auth/login", json={
         "email": "admin@school.com",
@@ -39,7 +56,7 @@ async def admin_token(client: AsyncClient):
 
 
 @pytest.fixture
-async def teacher_token(client: AsyncClient):
+async def teacher_token(client):
     """Get teacher auth token."""
     response = await client.post("/api/auth/login", json={
         "email": "teacher@school.com",
@@ -50,7 +67,7 @@ async def teacher_token(client: AsyncClient):
 
 
 @pytest.fixture
-async def student_token(client: AsyncClient):
+async def student_token(client):
     """Get student auth token."""
     response = await client.post("/api/auth/login", json={
         "email": "student@school.com",
@@ -61,9 +78,9 @@ async def student_token(client: AsyncClient):
 
 
 # Health Check Tests
-@pytest.mark.anyio
-async def test_health_check(client: AsyncClient):
-    """Test health check endpoint."""
+@pytest.mark.asyncio
+async def test_health_check(client):
+    """Test health endpoint."""
     response = await client.get("/api/health")
     assert response.status_code == 200
     data = response.json()
@@ -71,8 +88,8 @@ async def test_health_check(client: AsyncClient):
 
 
 # Auth Tests
-@pytest.mark.anyio
-async def test_login_success(client: AsyncClient):
+@pytest.mark.asyncio
+async def test_login_success(client):
     """Test successful login."""
     response = await client.post("/api/auth/login", json={
         "email": "admin@school.com",
@@ -85,8 +102,8 @@ async def test_login_success(client: AsyncClient):
     assert data["role"] == "admin"
 
 
-@pytest.mark.anyio
-async def test_login_invalid_credentials(client: AsyncClient):
+@pytest.mark.asyncio
+async def test_login_invalid_credentials(client):
     """Test login with invalid credentials."""
     response = await client.post("/api/auth/login", json={
         "email": "admin@school.com",
@@ -95,8 +112,8 @@ async def test_login_invalid_credentials(client: AsyncClient):
     assert response.status_code == 401
 
 
-@pytest.mark.anyio
-async def test_logout(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_logout(client, admin_token):
     """Test logout."""
     response = await client.post(
         "/api/auth/logout",
@@ -106,8 +123,8 @@ async def test_logout(client: AsyncClient, admin_token: str):
 
 
 # User Tests
-@pytest.mark.anyio
-async def test_get_current_user(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_get_current_user(client, admin_token):
     """Test get current user profile."""
     response = await client.get(
         "/api/users/me",
@@ -118,8 +135,8 @@ async def test_get_current_user(client: AsyncClient, admin_token: str):
     assert data["email"] == "admin@school.com"
 
 
-@pytest.mark.anyio
-async def test_list_users_admin(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_list_users_admin(client, admin_token):
     """Test list users as admin."""
     response = await client.get(
         "/api/users",
@@ -131,9 +148,19 @@ async def test_list_users_admin(client: AsyncClient, admin_token: str):
     assert len(data) > 0
 
 
+@pytest.mark.asyncio
+async def test_list_users_unauthorized(client, teacher_token):
+    """Test list users as non-admin."""
+    response = await client.get(
+        "/api/users",
+        headers={"Authorization": f"Bearer {teacher_token}"}
+    )
+    assert response.status_code == 403
+
+
 # Student Tests
-@pytest.mark.anyio
-async def test_list_students(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_list_students(client, admin_token):
     """Test list students."""
     response = await client.get(
         "/api/students",
@@ -141,12 +168,12 @@ async def test_list_students(client: AsyncClient, admin_token: str):
     )
     assert response.status_code == 200
     data = response.json()
-    assert "items" in data
-    assert "total" in data
+    assert isinstance(data, list)
+    assert len(data) > 0
 
 
-@pytest.mark.anyio
-async def test_create_student(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_create_student(client, admin_token):
     """Test create student."""
     # Get a class ID first
     classes_response = await client.get(
@@ -160,35 +187,53 @@ async def test_create_student(client: AsyncClient, admin_token: str):
         headers={"Authorization": f"Bearer {admin_token}"},
         json={
             "name": "New Student",
-            "admission_number": "STU999",
+            "admission_number": "STU2024999",
             "class_id": class_id,
             "section": "A",
-            "date_of_birth": "2008-01-15",
+            "date_of_birth": "2008-01-01",
             "gender": "male",
-            "parent_name": "Parent Name",
-            "parent_email": "parent999@email.com",
-            "parent_phone": "555-9999"
+            "parent_name": "Test Parent",
+            "parent_email": "testparent@example.com",
+            "parent_phone": "+1-555-0999",
+            "address": "123 Test Street"
         }
     )
     assert response.status_code == 201
     data = response.json()
     assert data["name"] == "New Student"
-    assert data["admission_number"] == "STU999"
+    assert data["admission_number"] == "STU2024999"
 
 
-@pytest.mark.anyio
-async def test_get_student_not_found(client: AsyncClient, admin_token: str):
-    """Test get student with invalid ID."""
+@pytest.mark.asyncio
+async def test_get_student(client, admin_token):
+    """Test get single student."""
+    # Get students list
+    list_response = await client.get(
+        "/api/students",
+        headers={"Authorization": f"Bearer {admin_token}"}
+    )
+    student_id = list_response.json()[0]["id"]
+    
     response = await client.get(
-        "/api/students/invalid-id",
+        f"/api/students/{student_id}",
+        headers={"Authorization": f"Bearer {admin_token}"}
+    )
+    assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_get_student_not_found(client, admin_token):
+    """Test get non-existent student."""
+    response = await client.get(
+        "/api/students/nonexistent-id",
         headers={"Authorization": f"Bearer {admin_token}"}
     )
     assert response.status_code == 404
 
 
 # Teacher Tests
-@pytest.mark.anyio
-async def test_list_teachers(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_list_teachers(client, admin_token):
     """Test list teachers."""
     response = await client.get(
         "/api/teachers",
@@ -196,11 +241,12 @@ async def test_list_teachers(client: AsyncClient, admin_token: str):
     )
     assert response.status_code == 200
     data = response.json()
-    assert "items" in data
+    assert isinstance(data, list)
+    assert len(data) > 0
 
 
-@pytest.mark.anyio
-async def test_create_teacher(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_create_teacher(client, admin_token):
     """Test create teacher."""
     response = await client.post(
         "/api/teachers",
@@ -208,7 +254,7 @@ async def test_create_teacher(client: AsyncClient, admin_token: str):
         json={
             "name": "New Teacher",
             "email": "newteacher@school.com",
-            "phone": "555-8888",
+            "phone": "+1-555-0555",
             "department": "Science",
             "assigned_classes": [],
             "assigned_subjects": []
@@ -219,9 +265,19 @@ async def test_create_teacher(client: AsyncClient, admin_token: str):
     assert data["name"] == "New Teacher"
 
 
+@pytest.mark.asyncio
+async def test_get_teacher_not_found(client, admin_token):
+    """Test get non-existent teacher."""
+    response = await client.get(
+        "/api/teachers/nonexistent-id",
+        headers={"Authorization": f"Bearer {admin_token}"}
+    )
+    assert response.status_code == 404
+
+
 # Class Tests
-@pytest.mark.anyio
-async def test_list_classes(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_list_classes(client, admin_token):
     """Test list classes."""
     response = await client.get(
         "/api/classes",
@@ -233,8 +289,8 @@ async def test_list_classes(client: AsyncClient, admin_token: str):
     assert len(data) > 0
 
 
-@pytest.mark.anyio
-async def test_create_class(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_create_class(client, admin_token):
     """Test create class."""
     response = await client.post(
         "/api/classes",
@@ -251,8 +307,8 @@ async def test_create_class(client: AsyncClient, admin_token: str):
 
 
 # Subject Tests
-@pytest.mark.anyio
-async def test_list_subjects(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_list_subjects(client, admin_token):
     """Test list subjects."""
     response = await client.get(
         "/api/subjects",
@@ -261,42 +317,53 @@ async def test_list_subjects(client: AsyncClient, admin_token: str):
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
+    assert len(data) > 0
 
 
-@pytest.mark.anyio
-async def test_create_subject(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_create_subject(client, admin_token):
     """Test create subject."""
     response = await client.post(
         "/api/subjects",
         headers={"Authorization": f"Bearer {admin_token}"},
         json={
-            "name": "Physics",
-            "code": "PHY101",
+            "name": "Geography",
+            "code": "GEO101",
             "assigned_classes": [],
-            "weekly_periods": 5
+            "weekly_periods": 4
         }
     )
     assert response.status_code == 201
     data = response.json()
-    assert data["name"] == "Physics"
+    assert data["name"] == "Geography"
 
 
 # Attendance Tests
-@pytest.mark.anyio
-async def test_list_attendance(client: AsyncClient, teacher_token: str):
+@pytest.mark.asyncio
+async def test_list_attendance(client, admin_token):
     """Test list attendance records."""
     response = await client.get(
         "/api/attendance",
-        headers={"Authorization": f"Bearer {teacher_token}"}
+        headers={"Authorization": f"Bearer {admin_token}"}
     )
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
 
 
+@pytest.mark.asyncio
+async def test_get_attendance_history(client, admin_token):
+    """Test get attendance history."""
+    response = await client.get(
+        "/api/attendance/history",
+        headers={"Authorization": f"Bearer {admin_token}"}
+    )
+    assert response.status_code == 200
+
+
 # Holiday Tests
-@pytest.mark.anyio
-async def test_list_holidays(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_list_holidays(client, admin_token):
     """Test list holidays."""
     response = await client.get(
         "/api/holidays",
@@ -307,28 +374,28 @@ async def test_list_holidays(client: AsyncClient, admin_token: str):
     assert isinstance(data, list)
 
 
-@pytest.mark.anyio
-async def test_create_holiday(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_create_holiday(client, admin_token):
     """Test create holiday."""
     response = await client.post(
         "/api/holidays",
         headers={"Authorization": f"Bearer {admin_token}"},
         json={
-            "name": "New Holiday",
-            "type": "national",
-            "start_date": "2025-05-01",
-            "end_date": "2025-05-01"
+            "name": "Test Holiday",
+            "type": "school",
+            "start_date": "2025-06-01",
+            "end_date": "2025-06-01"
         }
     )
     assert response.status_code == 201
     data = response.json()
-    assert data["name"] == "New Holiday"
+    assert data["name"] == "Test Holiday"
 
 
 # Leave Tests
-@pytest.mark.anyio
-async def test_list_leaves(client: AsyncClient, admin_token: str):
-    """Test list leaves."""
+@pytest.mark.asyncio
+async def test_list_leaves(client, admin_token):
+    """Test list leave applications."""
     response = await client.get(
         "/api/leaves",
         headers={"Authorization": f"Bearer {admin_token}"}
@@ -339,8 +406,8 @@ async def test_list_leaves(client: AsyncClient, admin_token: str):
 
 
 # Notification Tests
-@pytest.mark.anyio
-async def test_list_notifications(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_list_notifications(client, admin_token):
     """Test list notifications."""
     response = await client.get(
         "/api/notifications",
@@ -352,8 +419,8 @@ async def test_list_notifications(client: AsyncClient, admin_token: str):
 
 
 # Settings Tests
-@pytest.mark.anyio
-async def test_get_settings(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_get_settings(client, admin_token):
     """Test get settings."""
     response = await client.get(
         "/api/settings",
@@ -364,8 +431,8 @@ async def test_get_settings(client: AsyncClient, admin_token: str):
     assert "school_name" in data
 
 
-@pytest.mark.anyio
-async def test_update_settings(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_update_settings(client, admin_token):
     """Test update settings."""
     response = await client.put(
         "/api/settings",
@@ -380,8 +447,8 @@ async def test_update_settings(client: AsyncClient, admin_token: str):
 
 
 # Timetable Tests
-@pytest.mark.anyio
-async def test_list_timetables(client: AsyncClient, admin_token: str):
+@pytest.mark.asyncio
+async def test_list_timetables(client, admin_token):
     """Test list timetables."""
     response = await client.get(
         "/api/timetables",
@@ -393,11 +460,11 @@ async def test_list_timetables(client: AsyncClient, admin_token: str):
 
 
 # Report Tests
-@pytest.mark.anyio
-async def test_consecutive_absences_report(client: AsyncClient, admin_token: str):
-    """Test consecutive absences report."""
+@pytest.mark.asyncio
+async def test_teacher_submission_report(client, admin_token):
+    """Test teacher submission report."""
     response = await client.get(
-        "/api/reports/consecutive-absences",
+        "/api/reports/teacher-submission",
         headers={"Authorization": f"Bearer {admin_token}"}
     )
     assert response.status_code == 200
@@ -405,11 +472,11 @@ async def test_consecutive_absences_report(client: AsyncClient, admin_token: str
     assert isinstance(data, list)
 
 
-@pytest.mark.anyio
-async def test_teacher_submission_report(client: AsyncClient, admin_token: str):
-    """Test teacher submission report."""
+@pytest.mark.asyncio
+async def test_consecutive_absence_report(client, admin_token):
+    """Test consecutive absence report."""
     response = await client.get(
-        "/api/reports/teacher-submission",
+        "/api/reports/consecutive-absences",
         headers={"Authorization": f"Bearer {admin_token}"}
     )
     assert response.status_code == 200

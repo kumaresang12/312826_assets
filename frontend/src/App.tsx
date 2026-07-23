@@ -1,109 +1,415 @@
+import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
-import AppLayout from './components/AppLayout';
-import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
-import StudentListPage from './pages/StudentListPage';
-import StudentFormPage from './pages/StudentFormPage';
-import StudentProfilePage from './pages/StudentProfilePage';
-import TeacherListPage from './pages/TeacherListPage';
-import TeacherFormPage from './pages/TeacherFormPage';
-import ClassListPage from './pages/ClassListPage';
-import ClassFormPage from './pages/ClassFormPage';
-import SubjectListPage from './pages/SubjectListPage';
-import SubjectFormPage from './pages/SubjectFormPage';
-import TakeAttendancePage from './pages/TakeAttendancePage';
-import AttendanceListPage from './pages/AttendanceListPage';
-import HolidayListPage from './pages/HolidayListPage';
-import HolidayFormPage from './pages/HolidayFormPage';
-import LeaveListPage from './pages/LeaveListPage';
-import LeaveApplyPage from './pages/LeaveApplyPage';
-import TimetablePage from './pages/TimetablePage';
-import MyAttendancePage from './pages/MyAttendancePage';
-import ReportsPage from './pages/ReportsPage';
-import NotificationsPage from './pages/NotificationsPage';
-import SettingsPage from './pages/SettingsPage';
-import ProfilePage from './pages/ProfilePage';
+import { AppLayout } from './components/AppLayout';
 import './App.css';
+
+// Auth pages
+import { LoginPage } from './pages/auth/LoginPage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+
+// Dashboard
+import { DashboardPage } from './pages/dashboard/DashboardPage';
+
+// Student pages
+import { StudentListPage } from './pages/students/StudentListPage';
+import { StudentFormPage } from './pages/students/StudentFormPage';
+import { StudentProfilePage } from './pages/students/StudentProfilePage';
+import { StudentImportPage } from './pages/students/StudentImportPage';
+
+// Teacher pages
+import { TeacherListPage } from './pages/teachers/TeacherListPage';
+import { TeacherFormPage } from './pages/teachers/TeacherFormPage';
+import { TeacherProfilePage } from './pages/teachers/TeacherProfilePage';
+
+// Class pages
+import { ClassListPage } from './pages/classes/ClassListPage';
+import { ClassFormPage } from './pages/classes/ClassFormPage';
+
+// Subject pages
+import { SubjectListPage } from './pages/subjects/SubjectListPage';
+import { SubjectFormPage } from './pages/subjects/SubjectFormPage';
+
+// Attendance pages
+import { TakeAttendancePage } from './pages/attendance/TakeAttendancePage';
+import { AttendanceHistoryPage } from './pages/attendance/AttendanceHistoryPage';
+import { AttendanceDetailPage } from './pages/attendance/AttendanceDetailPage';
+
+// Timetable pages
+import { TimetablePage } from './pages/timetable/TimetablePage';
+
+// Holiday pages
+import { HolidayListPage } from './pages/holidays/HolidayListPage';
+import { HolidayFormPage } from './pages/holidays/HolidayFormPage';
+
+// Leave pages
+import { LeaveListPage } from './pages/leaves/LeaveListPage';
+import { LeaveApplyPage } from './pages/leaves/LeaveApplyPage';
+import { LeaveDetailPage } from './pages/leaves/LeaveDetailPage';
+
+// Report pages
+import { ReportsPage } from './pages/reports/ReportsPage';
+
+// Notification pages
+import { NotificationsPage } from './pages/notifications/NotificationsPage';
+
+// Settings pages
+import { SettingsPage } from './pages/settings/SettingsPage';
+
+// Profile pages
+import { ProfilePage } from './pages/profile/ProfilePage';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-export default function App() {
+interface ProtectedRouteProps {
+  children: React.ReactNode;
+  allowedRoles?: string[];
+}
+
+function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+  const { isAuthenticated, user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="loading-container">
+        <div className="spinner spinner-lg" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <AppLayout>{children}</AppLayout>;
+}
+
+function PublicRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="loading-container">
+        <div className="spinner spinner-lg" />
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      {/* Public routes */}
+      <Route
+        path="/login"
+        element={
+          <PublicRoute>
+            <LoginPage />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <PublicRoute>
+            <ForgotPasswordPage />
+          </PublicRoute>
+        }
+      />
+
+      {/* Dashboard */}
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Students */}
+      <Route
+        path="/students"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'teacher']}>
+            <StudentListPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/students/new"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <StudentFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/students/import"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <StudentImportPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/students/:id"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'teacher']}>
+            <StudentProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/students/:id/edit"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <StudentFormPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Teachers */}
+      <Route
+        path="/teachers"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <TeacherListPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/teachers/new"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <TeacherFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/teachers/:id"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <TeacherProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/teachers/:id/edit"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <TeacherFormPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Classes */}
+      <Route
+        path="/classes"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ClassListPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/classes/new"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ClassFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/classes/:id/edit"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ClassFormPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Subjects */}
+      <Route
+        path="/subjects"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <SubjectListPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/subjects/new"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <SubjectFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/subjects/:id/edit"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <SubjectFormPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Attendance */}
+      <Route
+        path="/attendance/take"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'teacher']}>
+            <TakeAttendancePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/attendance/history"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'teacher']}>
+            <AttendanceHistoryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/attendance/:id"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'teacher']}>
+            <AttendanceDetailPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Timetable */}
+      <Route
+        path="/timetable"
+        element={
+          <ProtectedRoute>
+            <TimetablePage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Holidays */}
+      <Route
+        path="/holidays"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <HolidayListPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/holidays/new"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <HolidayFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/holidays/:id/edit"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <HolidayFormPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Leaves */}
+      <Route
+        path="/leaves"
+        element={
+          <ProtectedRoute>
+            <LeaveListPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/leaves/apply"
+        element={
+          <ProtectedRoute allowedRoles={['student', 'parent']}>
+            <LeaveApplyPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/leaves/:id"
+        element={
+          <ProtectedRoute>
+            <LeaveDetailPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Reports */}
+      <Route
+        path="/reports"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'teacher']}>
+            <ReportsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Notifications */}
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedRoute>
+            <NotificationsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Settings */}
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <SettingsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Profile */}
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+function App() {
   return (
     <BrowserRouter basename={BASE}>
       <AuthProvider>
         <NotificationProvider>
-          <Routes>
-            {/* Public Routes */}
-            <Route path="/login" element={<LoginPage />} />
-
-            {/* Protected Routes */}
-            <Route path="/" element={<AppLayout />}>
-              <Route index element={<DashboardPage />} />
-
-              {/* Students */}
-              <Route path="students" element={<StudentListPage />} />
-              <Route path="students/new" element={<StudentFormPage />} />
-              <Route path="students/:id" element={<StudentProfilePage />} />
-              <Route path="students/:id/edit" element={<StudentFormPage />} />
-
-              {/* Teachers */}
-              <Route path="teachers" element={<TeacherListPage />} />
-              <Route path="teachers/new" element={<TeacherFormPage />} />
-              <Route path="teachers/:id" element={<TeacherFormPage />} />
-              <Route path="teachers/:id/edit" element={<TeacherFormPage />} />
-
-              {/* Classes */}
-              <Route path="classes" element={<ClassListPage />} />
-              <Route path="classes/new" element={<ClassFormPage />} />
-              <Route path="classes/:id" element={<ClassListPage />} />
-              <Route path="classes/:id/edit" element={<ClassFormPage />} />
-
-              {/* Subjects */}
-              <Route path="subjects" element={<SubjectListPage />} />
-              <Route path="subjects/new" element={<SubjectFormPage />} />
-              <Route path="subjects/:id/edit" element={<SubjectFormPage />} />
-
-              {/* Attendance */}
-              <Route path="attendance" element={<AttendanceListPage />} />
-              <Route path="attendance/take" element={<TakeAttendancePage />} />
-              <Route path="attendance/:id" element={<AttendanceListPage />} />
-              <Route path="my-attendance" element={<MyAttendancePage />} />
-
-              {/* Timetable */}
-              <Route path="timetable" element={<TimetablePage />} />
-
-              {/* Holidays */}
-              <Route path="holidays" element={<HolidayListPage />} />
-              <Route path="holidays/new" element={<HolidayFormPage />} />
-              <Route path="holidays/:id/edit" element={<HolidayFormPage />} />
-
-              {/* Leaves */}
-              <Route path="leaves" element={<LeaveListPage />} />
-              <Route path="leaves/apply" element={<LeaveApplyPage />} />
-
-              {/* Reports */}
-              <Route path="reports" element={<ReportsPage />} />
-              <Route path="reports/student/:id" element={<ReportsPage />} />
-              <Route path="reports/class/:id" element={<ReportsPage />} />
-              <Route path="reports/consecutive-absences" element={<ReportsPage />} />
-
-              {/* Notifications */}
-              <Route path="notifications" element={<NotificationsPage />} />
-
-              {/* Settings */}
-              <Route path="settings" element={<SettingsPage />} />
-
-              {/* Profile */}
-              <Route path="profile" element={<ProfilePage />} />
-            </Route>
-
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <AppRoutes />
         </NotificationProvider>
       </AuthProvider>
     </BrowserRouter>
   );
 }
+
+export default App;

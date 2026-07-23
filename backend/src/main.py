@@ -19,7 +19,7 @@ BASE_PATH = os.getenv("APP_BASE_PATH", "").rstrip("/")
 
 app = FastAPI(title="Student Attendance Tracking System")
 
-# CORS middleware for development
+# CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -30,8 +30,8 @@ app.add_middleware(
 
 # Routes in api.py already carry the /api/... prefix.
 # Including with prefix=BASE_PATH makes every route live at
-# {BASE_PATH}/api/... — matching the ALB-level routing and the
-# frontend BASE constant.
+# {BASE_PATH}/api/... — matching the ALB-level routing and
+# the frontend BASE constant.
 app.include_router(router, prefix=BASE_PATH)
 
 # Static files are placed at backend/static/ by the build pipeline

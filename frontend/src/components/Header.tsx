@@ -1,27 +1,52 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Bell, User, LogOut, Settings, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Bell, ChevronDown, LogOut, User, Settings } from 'lucide-react';
-import { getNotifications } from '../api-client';
+import { logout as apiLogout, getNotifications } from '../api-client';
 import { Notification } from '../types';
 
-export default function Header() {
+export function Header() {
   const { user, logout } = useAuth();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const navigate = useNavigate();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    async function loadNotifications() {
+      try {
+        const data = await getNotifications();
+        setNotifications(data);
+      } catch {
+        // Ignore errors
+      }
+    }
     loadNotifications();
   }, []);
 
-  const loadNotifications = async () => {
-    try {
-      const data = await getNotifications();
-      setNotifications(data);
-    } catch (error) {
-      console.error('Failed to load notifications:', error);
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+        setShowNotifications(false);
+      }
     }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await apiLogout();
+    } catch {
+      // Ignore errors
+    }
+    logout();
+    navigate('/login');
   };
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
@@ -35,104 +60,94 @@ export default function Header() {
       .slice(0, 2);
   };
 
-  const getRoleLabel = (role: string) => {
-    const labels: Record<string, string> = {
-      admin: 'Administrator',
-      teacher: 'Teacher',
-      student: 'Student',
-      parent: 'Parent',
-    };
-    return labels[role] || role;
-  };
-
-  const handleLogout = () => {
-    logout();
-    setShowUserMenu(false);
+  const formatRole = (role: string) => {
+    return role.charAt(0).toUpperCase() + role.slice(1);
   };
 
   return (
     <header className="header">
       <div className="header-left">
-        <h2 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 'var(--font-weight-semibold)' }}>
-          Welcome back, {user?.name?.split(' ')[0]}!
-        </h2>
+        {/* Breadcrumb or page title can go here */}
       </div>
 
       <div className="header-right">
         {/* Notifications */}
-        <div className="dropdown">
+        <div className="notification-badge" ref={notifRef}>
           <button
-            className="notification-btn"
+            className="btn btn-ghost btn-icon"
             onClick={() => setShowNotifications(!showNotifications)}
           >
             <Bell size={20} />
-            {unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
+            {unreadCount > 0 && (
+              <span className="notification-count">{unreadCount > 9 ? '9+' : unreadCount}</span>
+            )}
           </button>
 
           {showNotifications && (
-            <div className="dropdown-menu" style={{ minWidth: '320px', right: 0 }}>
-              <div style={{ padding: 'var(--space-3)', borderBottom: '1px solid var(--color-border)' }}>
-                <strong>Notifications</strong>
+            <div
+              className="user-dropdown"
+              style={{ right: 0, minWidth: 320 }}
+            >
+              <div
+                style={{
+                  padding: 'var(--space-3) var(--space-4)',
+                  borderBottom: '1px solid var(--color-border-light)',
+                  fontWeight: 'var(--font-weight-semibold)',
+                }}
+              >
+                Notifications
               </div>
               {notifications.length === 0 ? (
                 <div style={{ padding: 'var(--space-4)', textAlign: 'center', color: 'var(--color-text-muted)' }}>
                   No notifications
                 </div>
               ) : (
-                <div style={{ maxHeight: '300px', overflow: 'auto' }}>
-                  {notifications.slice(0, 5).map((notification) => (
+                <>
+                  {notifications.slice(0, 5).map((notif) => (
                     <div
-                      key={notification.id}
-                      className="dropdown-item"
-                      style={{
-                        flexDirection: 'column',
-                        alignItems: 'flex-start',
-                        backgroundColor: notification.is_read ? 'transparent' : 'var(--color-primary-50)',
-                      }}
+                      key={notif.id}
+                      className={`notification-item ${!notif.is_read ? 'unread' : ''}`}
                     >
-                      <div style={{ fontWeight: 'var(--font-weight-medium)' }}>
-                        {notification.title}
-                      </div>
-                      <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
-                        {notification.message}
+                      <div className="notification-title">{notif.title}</div>
+                      <div className="notification-message">{notif.message}</div>
+                      <div className="notification-time">
+                        {new Date(notif.created_at).toLocaleDateString()}
                       </div>
                     </div>
                   ))}
-                </div>
+                  <Link
+                    to="/notifications"
+                    className="user-dropdown-item"
+                    style={{ justifyContent: 'center', color: 'var(--color-primary-600)' }}
+                    onClick={() => setShowNotifications(false)}
+                  >
+                    View all notifications
+                  </Link>
+                </>
               )}
-              <div style={{ padding: 'var(--space-2)', borderTop: '1px solid var(--color-border)' }}>
-                <Link
-                  to="/notifications"
-                  className="dropdown-item"
-                  style={{ justifyContent: 'center', color: 'var(--color-primary-600)' }}
-                  onClick={() => setShowNotifications(false)}
-                >
-                  View all notifications
-                </Link>
-              </div>
             </div>
           )}
         </div>
 
         {/* User Menu */}
-        <div className="dropdown">
+        <div className="user-menu" ref={userMenuRef}>
           <div
-            className="user-menu"
+            className="user-menu-trigger"
             onClick={() => setShowUserMenu(!showUserMenu)}
           >
+            <div className="user-avatar">{user ? getInitials(user.name) : 'U'}</div>
             <div className="user-info">
-              <div className="user-name">{user?.name}</div>
-              <div className="user-role">{getRoleLabel(user?.role || '')}</div>
+              <div className="user-name">{user?.name || 'User'}</div>
+              <div className="user-role">{user ? formatRole(user.role) : ''}</div>
             </div>
-            <div className="user-avatar">{getInitials(user?.name || '')}</div>
-            <ChevronDown size={16} style={{ color: 'var(--color-text-muted)' }} />
+            <ChevronDown size={16} />
           </div>
 
           {showUserMenu && (
-            <div className="dropdown-menu">
+            <div className="user-dropdown">
               <Link
                 to="/profile"
-                className="dropdown-item"
+                className="user-dropdown-item"
                 onClick={() => setShowUserMenu(false)}
               >
                 <User size={16} />
@@ -141,15 +156,15 @@ export default function Header() {
               {user?.role === 'admin' && (
                 <Link
                   to="/settings"
-                  className="dropdown-item"
+                  className="user-dropdown-item"
                   onClick={() => setShowUserMenu(false)}
                 >
                   <Settings size={16} />
                   <span>Settings</span>
                 </Link>
               )}
-              <div className="dropdown-divider" />
-              <button className="dropdown-item dropdown-item-danger" onClick={handleLogout}>
+              <div className="user-dropdown-divider" />
+              <button className="user-dropdown-item" onClick={handleLogout}>
                 <LogOut size={16} />
                 <span>Logout</span>
               </button>

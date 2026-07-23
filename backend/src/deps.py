@@ -1,87 +1,107 @@
-"""Dependencies for authentication and role-based access control."""
+"""Dependencies for FastAPI endpoints (auth, role checks)."""
 
 from typing import Literal
-from fastapi import Depends, HTTPException, Header, status
+from fastapi import Header, HTTPException, status
 
-from src.services.core import DB
+from src.store import DB
 
 
-async def get_token(authorization: str | None = Header(None)) -> str:
-    """Extract bearer token from Authorization header."""
+RoleType = Literal["admin", "teacher", "student", "parent"]
+
+
+def get_current_user(authorization: str = Header(default="")):
+    """Extract and validate the current user from the Authorization header."""
     if not authorization:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing authorization header"
+            detail="Not authenticated",
         )
-    
-    parts = authorization.split()
+
+    # Extract token from "Bearer <token>" format
+    parts = authorization.split(" ")
     if len(parts) != 2 or parts[0].lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authorization header format"
+            detail="Invalid authorization header format",
         )
-    
-    return parts[1]
 
+    token = parts[1]
 
-async def get_current_user(token: str = Depends(get_token)) -> dict:
-    """Get current user from session token."""
+    # Look up session
     user_id = DB["sessions"].get(token)
     if not user_id:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token"
+            detail="Invalid or expired token",
         )
-    
+
+    # Get user
     user = DB["users"].get(user_id)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found"
+            detail="User not found",
         )
-    
+
     if user.get("status") != "active":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="User account is inactive"
+            detail="Account is inactive",
         )
-    
+
     return user
 
 
-async def get_optional_user(authorization: str | None = Header(None)) -> dict | None:
-    """Get current user if authenticated, otherwise return None."""
+def get_optional_user(authorization: str = Header(default="")):
+    """Get current user if authenticated, or None if not."""
     if not authorization:
         return None
-    
-    parts = authorization.split()
-    if len(parts) != 2 or parts[0].lower() != "bearer":
+
+    try:
+        return get_current_user(authorization)
+    except HTTPException:
         return None
-    
-    token = parts[1]
-    user_id = DB["sessions"].get(token)
-    if not user_id:
-        return None
-    
-    return DB["users"].get(user_id)
 
 
-def require_roles(*roles: Literal["admin", "teacher", "student", "parent"]):
-    """Dependency factory to require specific roles."""
-    async def check_role(user: dict = Depends(get_current_user)) -> dict:
-        if user.get("role") not in roles:
+def require_roles(*allowed_roles: RoleType):
+    """Factory function to create a dependency that checks user role."""
+    def checker(authorization: str = Header(default="")):
+        user = get_current_user(authorization)
+        if user["role"] not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Access denied. Required roles: {', '.join(roles)}"
+                detail=f"Access denied. Required roles: {', '.join(allowed_roles)}",
             )
         return user
-    return check_role
+
+    return checker
 
 
-# Convenience dependencies for common role requirements
-require_admin = require_roles("admin")
-require_teacher = require_roles("teacher")
-require_admin_or_teacher = require_roles("admin", "teacher")
-require_student = require_roles("student")
-require_parent = require_roles("parent")
-require_student_or_parent = require_roles("student", "parent")
+def require_admin(authorization: str = Header(default="")):
+    """Require admin role."""
+    return require_roles("admin")(authorization)
+
+
+def require_teacher(authorization: str = Header(default="")):
+    """Require teacher role."""
+    return require_roles("teacher")(authorization)
+
+
+def require_admin_or_teacher(authorization: str = Header(default="")):
+    """Require admin or teacher role."""
+    return require_roles("admin", "teacher")(authorization)
+
+
+def require_student(authorization: str = Header(default="")):
+    """Require student role."""
+    return require_roles("student")(authorization)
+
+
+def require_parent(authorization: str = Header(default="")):
+    """Require parent role."""
+    return require_roles("parent")(authorization)
+
+
+def require_student_or_parent(authorization: str = Header(default="")):
+    """Require student or parent role."""
+    return require_roles("student", "parent")(authorization)

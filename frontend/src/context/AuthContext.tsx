@@ -1,6 +1,6 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, UserRole } from '../types';
-import { getCurrentUser, setAuthToken, getStoredToken } from '../api-client';
+import { getCurrentUser, setAuthToken, getAuthToken } from '../api-client';
 
 interface AuthContextType {
   user: User | null;
@@ -8,41 +8,53 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (token: string, user: User) => void;
   logout: () => void;
+  updateUser: (user: User) => void;
+  hasRole: (...roles: UserRole[]) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const initAuth = async () => {
-      const token = getStoredToken();
+    async function loadUser() {
+      const token = getAuthToken();
       if (token) {
-        setAuthToken(token);
         try {
-          const currentUser = await getCurrentUser();
-          setUser(currentUser);
+          const userData = await getCurrentUser();
+          setUser(userData);
         } catch {
           setAuthToken(null);
         }
       }
       setIsLoading(false);
-    };
-
-    initAuth();
+    }
+    loadUser();
   }, []);
 
-  const login = (token: string, userData: User) => {
+  const login = useCallback((token: string, userData: User) => {
     setAuthToken(token);
     setUser(userData);
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setAuthToken(null);
     setUser(null);
-  };
+  }, []);
+
+  const updateUser = useCallback((userData: User) => {
+    setUser(userData);
+  }, []);
+
+  const hasRole = useCallback(
+    (...roles: UserRole[]) => {
+      if (!user) return false;
+      return roles.includes(user.role);
+    },
+    [user]
+  );
 
   return (
     <AuthContext.Provider
@@ -52,6 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!user,
         login,
         logout,
+        updateUser,
+        hasRole,
       }}
     >
       {children}
@@ -65,14 +79,4 @@ export function useAuth() {
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
-}
-
-export function useRole(): UserRole | null {
-  const { user } = useAuth();
-  return user?.role || null;
-}
-
-export function hasRole(allowedRoles: UserRole[]): boolean {
-  const role = useRole();
-  return role ? allowedRoles.includes(role) : false;
 }

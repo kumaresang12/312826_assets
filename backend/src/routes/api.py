@@ -1,4 +1,4 @@
-"""Main API router aggregating all resource routers."""
+"""Main API router that includes all sub-routers."""
 
 from fastapi import APIRouter
 
@@ -18,12 +18,14 @@ from src.routes.settings import router as settings_router
 
 router = APIRouter()
 
-# Health check
+
 @router.get("/api/health")
 async def health_check():
+    """Health check endpoint."""
     return {"status": "healthy", "service": "student-attendance-system"}
 
-# Mount all resource routers
+
+# Include all sub-routers under /api prefix
 router.include_router(auth_router, prefix="/api/auth", tags=["auth"])
 router.include_router(users_router, prefix="/api/users", tags=["users"])
 router.include_router(students_router, prefix="/api/students", tags=["students"])

@@ -1,39 +1,46 @@
 """Student routes."""
 
 from uuid import uuid4
-from datetime import date
+from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 
-from src.schemas.student import StudentCreate, StudentUpdate, StudentOut, StudentTransfer
-from src.schemas.common import PaginatedResponse
-from src.services.core import DB
+from src.store import DB
 from src.deps import get_current_user, require_admin, require_admin_or_teacher
+from src.schemas.student import (
+    StudentCreate,
+    StudentUpdate,
+    StudentOut,
+    StudentTransfer,
+    StudentBulkImport,
+    StudentBulkImportResult,
+)
 
 router = APIRouter()
+
+
+def get_class_name(class_id: str) -> str:
+    """Get class name by ID."""
+    cls = DB["classes"].get(class_id)
+    return cls["name"] if cls else "Unknown"
 
 
 def calculate_attendance_percentage(student_id: str) -> float:
     """Calculate attendance percentage for a student."""
     present_count = 0
     total_count = 0
-    
+
     for attendance in DB["attendance"].values():
+        if attendance.get("is_draft"):
+            continue
         for entry in attendance.get("entries", []):
             if entry["student_id"] == student_id:
                 total_count += 1
-                if entry["status"] in ["present", "late"]:
+                if entry["status"] in ["present", "late", "half_day"]:
                     present_count += 1
-    
+
     if total_count == 0:
         return 100.0
-    
     return round((present_count / total_count) * 100, 1)
-
-
-def get_class_name(class_id: str) -> str:
-    """Get class name from class ID."""
-    cls = DB["classes"].get(class_id)
-    return cls["name"] if cls else "Unknown"
 
 
 def student_to_out(student: dict) -> StudentOut:
@@ -50,106 +57,111 @@ def student_to_out(student: dict) -> StudentOut:
         attendance_percentage=calculate_attendance_percentage(student["id"]),
         parent_name=student["parent_name"],
         parent_email=student["parent_email"],
-        date_of_birth=student["date_of_birth"],
-        parent_phone=student["parent_phone"],
-        address=student.get("address")
+        date_of_birth=student.get("date_of_birth"),
+        parent_phone=student.get("parent_phone"),
+        address=student.get("address"),
     )
 
 
-@router.get("", response_model=PaginatedResponse[StudentOut])
+@router.get("", response_model=list[StudentOut])
 async def list_students(
     class_id: str | None = Query(None),
     section: str | None = Query(None),
+    status: str | None = Query(None),
     search: str | None = Query(None),
-    status_filter: str | None = Query(None, alias="status"),
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    user: dict = Depends(require_admin_or_teacher)
+    page_size: int = Query(50, ge=1, le=100),
+    current_user: dict = Depends(get_current_user),
 ):
-    """List students with optional filtering."""
+    """List all students with optional filters."""
     students = list(DB["students"].values())
-    
+
     # Filter by class
     if class_id:
         students = [s for s in students if s["class_id"] == class_id]
-    
+
     # Filter by section
     if section:
         students = [s for s in students if s["section"] == section]
-    
+
     # Filter by status
-    if status_filter:
-        students = [s for s in students if s["status"] == status_filter]
-    
+    if status:
+        students = [s for s in students if s["status"] == status]
+
     # Search by name or admission number
     if search:
         search_lower = search.lower()
         students = [
-            s for s in students 
-            if search_lower in s["name"].lower() or search_lower in s["admission_number"].lower()
+            s
+            for s in students
+            if search_lower in s["name"].lower()
+            or search_lower in s["admission_number"].lower()
         ]
-    
+
+    # Role-based filtering
+    if current_user["role"] == "parent":
+        # Parents can only see their children
+        children_ids = current_user.get("children_ids", [])
+        students = [s for s in students if s["id"] in children_ids]
+    elif current_user["role"] == "student":
+        # Students can only see themselves
+        student_profile_id = current_user.get("student_profile_id")
+        students = [s for s in students if s["id"] == student_profile_id]
+
     # Sort by name
     students.sort(key=lambda s: s["name"])
-    
-    # Pagination
-    total = len(students)
-    total_pages = (total + page_size - 1) // page_size
+
+    # Paginate
     start = (page - 1) * page_size
     end = start + page_size
-    paginated_students = students[start:end]
-    
-    return PaginatedResponse(
-        items=[student_to_out(s) for s in paginated_students],
-        total=total,
-        page=page,
-        page_size=page_size,
-        total_pages=total_pages
-    )
+    paginated = students[start:end]
+
+    return [student_to_out(s) for s in paginated]
 
 
 @router.post("", response_model=StudentOut, status_code=status.HTTP_201_CREATED)
 async def create_student(
     data: StudentCreate,
-    user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_admin),
 ):
     """Create a new student."""
-    # Validate class exists
-    cls = DB["classes"].get(data.class_id)
-    if not cls:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Class not found"
-        )
-    
-    # Validate section
-    if data.section not in cls["sections"]:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid section. Available sections: {', '.join(cls['sections'])}"
-        )
-    
-    # Check admission number uniqueness
+    # Check for duplicate admission number
     for s in DB["students"].values():
         if s["admission_number"] == data.admission_number:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Admission number already exists"
+                detail="Admission number already exists",
             )
-    
+
+    # Validate class exists
+    if data.class_id not in DB["classes"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Class not found",
+        )
+
+    # Validate section exists in class
+    cls = DB["classes"][data.class_id]
+    if data.section not in cls["sections"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Section {data.section} not found in class {cls['name']}",
+        )
+
     student_id = str(uuid4())
-    
-    # Create student user account
+
+    # Create user account for student
     DB["users"][student_id] = {
         "id": student_id,
-        "email": f"{data.admission_number.lower()}@school.com",
+        "email": f"student_{data.admission_number}@school.com",
         "password": "student123",
         "name": data.name,
         "role": "student",
         "status": "active",
         "student_profile_id": student_id,
+        "created_at": datetime.now().isoformat(),
     }
-    
+
     # Create student record
     student = {
         "id": student_id,
@@ -158,7 +170,7 @@ async def create_student(
         "admission_number": data.admission_number,
         "class_id": data.class_id,
         "section": data.section,
-        "date_of_birth": data.date_of_birth,
+        "date_of_birth": data.date_of_birth.isoformat(),
         "gender": data.gender,
         "parent_name": data.parent_name,
         "parent_email": data.parent_email,
@@ -166,33 +178,42 @@ async def create_student(
         "parent_id": None,
         "address": data.address,
         "status": "active",
+        "enrollment_date": datetime.now().isoformat()[:10],
     }
-    
     DB["students"][student_id] = student
-    
+
     return student_to_out(student)
 
 
 @router.get("/{student_id}", response_model=StudentOut)
 async def get_student(
     student_id: str,
-    user: dict = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user),
 ):
-    """Get a specific student by ID."""
+    """Get a specific student."""
     student = DB["students"].get(student_id)
     if not student:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Student not found"
+            detail="Student not found",
         )
-    
-    # Check access: admin/teacher can view any, student/parent can view own
-    if user["role"] not in ["admin", "teacher"]:
-        if user["role"] == "student" and user.get("student_profile_id") != student_id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-        if user["role"] == "parent" and student_id not in user.get("children_ids", []):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-    
+
+    # Role-based access control
+    if current_user["role"] == "parent":
+        children_ids = current_user.get("children_ids", [])
+        if student_id not in children_ids:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied",
+            )
+    elif current_user["role"] == "student":
+        student_profile_id = current_user.get("student_profile_id")
+        if student_id != student_profile_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied",
+            )
+
     return student_to_out(student)
 
 
@@ -200,165 +221,199 @@ async def get_student(
 async def update_student(
     student_id: str,
     data: StudentUpdate,
-    user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_admin),
 ):
     """Update a student."""
     student = DB["students"].get(student_id)
     if not student:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Student not found"
+            detail="Student not found",
         )
-    
+
+    # Update fields
     if data.name is not None:
         student["name"] = data.name
-        # Update user name
-        user_record = DB["users"].get(student["user_id"])
-        if user_record:
-            user_record["name"] = data.name
-    
+        # Also update user name
+        if student["user_id"] in DB["users"]:
+            DB["users"][student["user_id"]]["name"] = data.name
+
     if data.class_id is not None:
-        cls = DB["classes"].get(data.class_id)
-        if not cls:
+        if data.class_id not in DB["classes"]:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Class not found"
+                detail="Class not found",
             )
         student["class_id"] = data.class_id
-    
+
     if data.section is not None:
         cls = DB["classes"].get(student["class_id"])
         if cls and data.section not in cls["sections"]:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid section. Available sections: {', '.join(cls['sections'])}"
+                detail=f"Section {data.section} not found in class",
             )
         student["section"] = data.section
-    
+
     if data.parent_phone is not None:
         student["parent_phone"] = data.parent_phone
-    
+
+    if data.parent_name is not None:
+        student["parent_name"] = data.parent_name
+
+    if data.parent_email is not None:
+        student["parent_email"] = data.parent_email
+
     if data.address is not None:
         student["address"] = data.address
-    
+
     if data.status is not None:
         student["status"] = data.status
-        # Update user status
-        user_record = DB["users"].get(student["user_id"])
-        if user_record:
-            user_record["status"] = data.status
-    
+        # Also update user status
+        if student["user_id"] in DB["users"]:
+            DB["users"][student["user_id"]]["status"] = data.status
+
     return student_to_out(student)
 
 
-@router.delete("/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{student_id}")
 async def delete_student(
     student_id: str,
-    user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_admin),
 ):
-    """Delete a student."""
+    """Delete (archive) a student."""
     student = DB["students"].get(student_id)
     if not student:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Student not found"
+            detail="Student not found",
         )
-    
-    # Delete student and associated user
-    del DB["students"][student_id]
-    if student.get("user_id") in DB["users"]:
-        del DB["users"][student["user_id"]]
+
+    # Soft delete - set status to inactive
+    student["status"] = "inactive"
+    if student["user_id"] in DB["users"]:
+        DB["users"][student["user_id"]]["status"] = "inactive"
+
+    return {"message": "Student archived successfully"}
+
+
+@router.post("/bulk-import", response_model=StudentBulkImportResult)
+async def bulk_import_students(
+    data: StudentBulkImport,
+    current_user: dict = Depends(require_admin),
+):
+    """Bulk import students."""
+    success_count = 0
+    error_count = 0
+    errors = []
+
+    for idx, student_data in enumerate(data.students):
+        try:
+            # Check for duplicate admission number
+            duplicate = False
+            for s in DB["students"].values():
+                if s["admission_number"] == student_data.admission_number:
+                    duplicate = True
+                    break
+
+            if duplicate:
+                errors.append({
+                    "row": idx + 1,
+                    "admission_number": student_data.admission_number,
+                    "error": "Admission number already exists",
+                })
+                error_count += 1
+                continue
+
+            # Validate class
+            if student_data.class_id not in DB["classes"]:
+                errors.append({
+                    "row": idx + 1,
+                    "admission_number": student_data.admission_number,
+                    "error": "Class not found",
+                })
+                error_count += 1
+                continue
+
+            student_id = str(uuid4())
+
+            # Create user account
+            DB["users"][student_id] = {
+                "id": student_id,
+                "email": f"student_{student_data.admission_number}@school.com",
+                "password": "student123",
+                "name": student_data.name,
+                "role": "student",
+                "status": "active",
+                "student_profile_id": student_id,
+                "created_at": datetime.now().isoformat(),
+            }
+
+            # Create student record
+            DB["students"][student_id] = {
+                "id": student_id,
+                "user_id": student_id,
+                "name": student_data.name,
+                "admission_number": student_data.admission_number,
+                "class_id": student_data.class_id,
+                "section": student_data.section,
+                "date_of_birth": student_data.date_of_birth.isoformat(),
+                "gender": student_data.gender,
+                "parent_name": student_data.parent_name,
+                "parent_email": student_data.parent_email,
+                "parent_phone": student_data.parent_phone,
+                "parent_id": None,
+                "address": student_data.address,
+                "status": "active",
+                "enrollment_date": datetime.now().isoformat()[:10],
+            }
+            success_count += 1
+
+        except Exception as e:
+            errors.append({
+                "row": idx + 1,
+                "admission_number": student_data.admission_number,
+                "error": str(e),
+            })
+            error_count += 1
+
+    return StudentBulkImportResult(
+        success_count=success_count,
+        error_count=error_count,
+        errors=errors,
+    )
 
 
 @router.post("/{student_id}/transfer", response_model=StudentOut)
 async def transfer_student(
     student_id: str,
     data: StudentTransfer,
-    user: dict = Depends(require_admin)
+    current_user: dict = Depends(require_admin),
 ):
-    """Transfer a student to another class/section."""
+    """Transfer a student to a different class/section."""
     student = DB["students"].get(student_id)
     if not student:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Student not found"
+            detail="Student not found",
         )
-    
+
     # Validate target class
-    target_class = DB["classes"].get(data.target_class_id)
-    if not target_class:
+    if data.target_class_id not in DB["classes"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Target class not found"
+            detail="Target class not found",
         )
-    
-    # Validate target section
+
+    target_class = DB["classes"][data.target_class_id]
     if data.target_section not in target_class["sections"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid section. Available sections: {', '.join(target_class['sections'])}"
+            detail=f"Section {data.target_section} not found in target class",
         )
-    
+
+    # Update student
     student["class_id"] = data.target_class_id
     student["section"] = data.target_section
-    
+
     return student_to_out(student)
-
-
-@router.post("/bulk-import", response_model=list[StudentOut])
-async def bulk_import_students(
-    students: list[StudentCreate],
-    user: dict = Depends(require_admin)
-):
-    """Bulk import students."""
-    created_students = []
-    
-    for data in students:
-        # Validate class exists
-        cls = DB["classes"].get(data.class_id)
-        if not cls:
-            continue
-        
-        # Validate section
-        if data.section not in cls["sections"]:
-            continue
-        
-        # Check admission number uniqueness
-        if any(s["admission_number"] == data.admission_number for s in DB["students"].values()):
-            continue
-        
-        student_id = str(uuid4())
-        
-        # Create student user account
-        DB["users"][student_id] = {
-            "id": student_id,
-            "email": f"{data.admission_number.lower()}@school.com",
-            "password": "student123",
-            "name": data.name,
-            "role": "student",
-            "status": "active",
-            "student_profile_id": student_id,
-        }
-        
-        # Create student record
-        student = {
-            "id": student_id,
-            "user_id": student_id,
-            "name": data.name,
-            "admission_number": data.admission_number,
-            "class_id": data.class_id,
-            "section": data.section,
-            "date_of_birth": data.date_of_birth,
-            "gender": data.gender,
-            "parent_name": data.parent_name,
-            "parent_email": data.parent_email,
-            "parent_phone": data.parent_phone,
-            "parent_id": None,
-            "address": data.address,
-            "status": "active",
-        }
-        
-        DB["students"][student_id] = student
-        created_students.append(student_to_out(student))
-    
-    return created_students
