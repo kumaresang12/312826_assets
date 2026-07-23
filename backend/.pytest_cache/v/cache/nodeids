@@ -1,0 +1,20 @@
+[
+  "tests/test_api.py::test_class_attendance_report",
+  "tests/test_api.py::test_create_class",
+  "tests/test_api.py::test_create_student",
+  "tests/test_api.py::test_delete_student",
+  "tests/test_api.py::test_get_class_details",
+  "tests/test_api.py::test_get_class_not_found",
+  "tests/test_api.py::test_get_daily_attendance",
+  "tests/test_api.py::test_get_student_attendance_history",
+  "tests/test_api.py::test_get_student_not_found",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_list_classes",
+  "tests/test_api.py::test_list_students",
+  "tests/test_api.py::test_list_teachers",
+  "tests/test_api.py::test_login_failure",
+  "tests/test_api.py::test_login_success",
+  "tests/test_api.py::test_submit_attendance",
+  "tests/test_api.py::test_submit_attendance_future_date",
+  "tests/test_api.py::test_update_class"
+]
