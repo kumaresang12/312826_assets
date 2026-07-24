@@ -1,0 +1,190 @@
+.reports-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Date Filter */
+.date-filter-card {
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.date-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.filter-icon {
+  color: var(--color-neutral-500);
+}
+
+.date-filter input[type="date"] {
+  width: auto;
+}
+
+.date-filter span {
+  color: var(--color-neutral-500);
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 1024px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background-color: var(--color-white);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-neutral-200);
+}
+
+.kpi-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--border-radius-md);
+}
+
+.kpi-card-primary .kpi-icon {
+  background-color: rgba(59, 108, 244, 0.1);
+  color: var(--color-brand-primary);
+}
+
+.kpi-card-info .kpi-icon {
+  background-color: rgba(6, 182, 212, 0.1);
+  color: var(--color-info);
+}
+
+.kpi-card-success .kpi-icon {
+  background-color: rgba(34, 197, 94, 0.1);
+  color: var(--color-success);
+}
+
+.kpi-card-warning .kpi-icon {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: var(--color-warning);
+}
+
+.kpi-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.kpi-value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+  line-height: 1.2;
+}
+
+.kpi-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-500);
+}
+
+/* Charts Grid */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 1024px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chart-full-width {
+  grid-column: 1 / -1;
+}
+
+.chart-card .card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chart-card .card-header h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.chart-container {
+  min-height: 300px;
+}
+
+.chart-error,
+.chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: var(--color-neutral-500);
+}
+
+/* Agent Performance Table */
+.agent-name {
+  font-weight: var(--font-weight-medium);
+}
+
+.rate-badge {
+  display: inline-flex;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--border-radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.rate-badge.good {
+  background-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.rate-badge.low {
+  background-color: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.breach-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: var(--border-radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.breach-count.has-breaches {
+  background-color: var(--color-danger-light);
+  color: var(--color-danger);
+}
