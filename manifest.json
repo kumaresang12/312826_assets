@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-b85e0b0e",
+  "agent_id": "b85e0b0e-c5c2-43d7-9278-4c30f1e02851",
+  "agent_name": "Image creation agent",
+  "display_name": "Image creation agent",
+  "description": "Creates images based on textual prompt",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 58465,
+  "created_at": "2026-07-24T09:39:31.940566+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
