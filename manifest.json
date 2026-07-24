@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-77564276",
+  "agent_id": "77564276-44c6-4c44-8820-a1784b9f21f3",
+  "agent_name": "Firefly",
+  "display_name": "Firefly",
+  "description": "This is to create images based on description. ",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 35733,
+  "created_at": "2026-07-24T21:46:53.373314+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}

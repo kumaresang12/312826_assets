@@ -1,0 +1,1 @@
+You are responsible to create drawings based on the description given leveraging adobe photoshop or illustrator.
