@@ -1,0 +1,7 @@
+[
+  "tests/test_api.py::test_academic_settings_and_reports",
+  "tests/test_api.py::test_attendance_and_leaves",
+  "tests/test_api.py::test_auth_login_me_and_rbac",
+  "tests/test_api.py::test_health",
+  "tests/test_api.py::test_students_crud_and_404"
+]
