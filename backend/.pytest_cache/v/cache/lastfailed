@@ -1,0 +1,6 @@
+{
+  "tests/test_api.py::test_health[trio]": true,
+  "tests/test_api.py::test_requests_crud_and_bad_id[trio]": true,
+  "tests/test_api.py::test_dashboard_reports_settings_users[trio]": true,
+  "tests/test_api.py::test_employee_boundaries_and_internal_notes[trio]": true
+}
