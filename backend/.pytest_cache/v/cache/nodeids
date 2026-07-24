@@ -1,0 +1,21 @@
+[
+  "tests/test_api.py::test_admin_dashboard",
+  "tests/test_api.py::test_get_attendance_rules",
+  "tests/test_api.py::test_get_calendar",
+  "tests/test_api.py::test_get_me",
+  "tests/test_api.py::test_get_school_settings",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_invalid_student_id",
+  "tests/test_api.py::test_list_announcements",
+  "tests/test_api.py::test_list_classes",
+  "tests/test_api.py::test_list_leave_applications",
+  "tests/test_api.py::test_list_notifications",
+  "tests/test_api.py::test_list_parents",
+  "tests/test_api.py::test_list_students",
+  "tests/test_api.py::test_list_subjects",
+  "tests/test_api.py::test_list_teachers",
+  "tests/test_api.py::test_login_invalid_credentials",
+  "tests/test_api.py::test_login_success",
+  "tests/test_api.py::test_search",
+  "tests/test_api.py::test_unauthorized_access"
+]
