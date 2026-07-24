@@ -1,0 +1,17 @@
+{
+  "agent_id": "d1477790-30b2-41ee-a5d7-100b126729fa",
+  "agent_name": "FIrefly A2A Agent",
+  "protocol": "a2a",
+  "build_id": "a2a-d1477790",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}

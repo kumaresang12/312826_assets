@@ -1,0 +1,1 @@
+This is a proxy for image generation
