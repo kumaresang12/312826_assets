@@ -1,14 +1,14 @@
 {
   "build_id": "build-http-16fea549",
   "agent_id": "16fea549-db5c-4840-934e-2f8c54f10923",
-  "agent_name": "research ",
-  "display_name": "research ",
+  "agent_name": "research",
+  "display_name": "research",
   "description": "NA",
   "protocol": "http",
   "sdk_provider": null,
   "model": "bedrock-claude-sonnet-4-5",
-  "port": 43821,
-  "created_at": "2026-07-27T04:52:22.777054+00:00",
+  "port": 44185,
+  "created_at": "2026-07-27T05:03:56.332455+00:00",
   "status": "built",
   "files": [
     "instructions.md",
