@@ -1,0 +1,26 @@
+{
+  "build_id": "build-http-47ba2f5e",
+  "agent_id": "47ba2f5e-2b16-4ddc-8f56-9a6fb725f7a3",
+  "agent_name": "agent-audit-log-test-v2",
+  "display_name": "agent-audit-log-test-v2",
+  "description": "research agent",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 49353,
+  "created_at": "2026-07-27T15:49:12.558523+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "audit_setup.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
