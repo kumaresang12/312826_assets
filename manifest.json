@@ -1,0 +1,26 @@
+{
+  "build_id": "build-http-6c82b0eb",
+  "agent_id": "6c82b0eb-5f3e-45d6-af65-cb270e873980",
+  "agent_name": "audit-log-integration-research-v2",
+  "display_name": "audit-log-integration-research-v2",
+  "description": "business research",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 44287,
+  "created_at": "2026-07-27T13:10:58.093616+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "audit_setup.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
