@@ -1,0 +1,22 @@
+[
+  "tests/test_api.py::test_course_report",
+  "tests/test_api.py::test_department_report",
+  "tests/test_api.py::test_get_analytics_summary",
+  "tests/test_api.py::test_get_analytics_trend",
+  "tests/test_api.py::test_get_attendance",
+  "tests/test_api.py::test_get_current_user",
+  "tests/test_api.py::test_get_daily_report",
+  "tests/test_api.py::test_get_department_comparison",
+  "tests/test_api.py::test_get_low_attendance_report",
+  "tests/test_api.py::test_get_section_students",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_list_courses",
+  "tests/test_api.py::test_list_departments",
+  "tests/test_api.py::test_list_sections",
+  "tests/test_api.py::test_list_students",
+  "tests/test_api.py::test_list_users",
+  "tests/test_api.py::test_section_not_found",
+  "tests/test_api.py::test_student_not_found",
+  "tests/test_api.py::test_student_report",
+  "tests/test_api.py::test_submit_attendance"
+]
