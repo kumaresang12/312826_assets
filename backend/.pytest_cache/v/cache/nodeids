@@ -1,0 +1,12 @@
+[
+  "tests/test_api.py::test_create_feedback_invalid_email",
+  "tests/test_api.py::test_create_feedback_invalid_rating",
+  "tests/test_api.py::test_create_feedback_short_comment",
+  "tests/test_api.py::test_create_feedback_short_name",
+  "tests/test_api.py::test_create_feedback_success",
+  "tests/test_api.py::test_email_masking_in_list",
+  "tests/test_api.py::test_get_feedback_by_id_not_found",
+  "tests/test_api.py::test_get_feedback_list",
+  "tests/test_api.py::test_get_feedback_list_with_pagination",
+  "tests/test_api.py::test_health_check"
+]
