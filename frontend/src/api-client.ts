@@ -1,97 +1,82 @@
 import type {
-  WorklistResponse,
-  WorklistListParams,
-  UserProfileResponse,
-  ChatsListResponse,
-  ChatsListParams,
-  FilterOptionsResponse,
-  TaskStatusUpdateRequest,
-  TaskResponse,
-  UserPreferencesUpdateRequest,
-  UserPreferencesResponse,
+  Client,
+  FlatWorklistResponse,
   HealthResponse,
-  WorklistFlatResponse,
-  WorklistFlatParams
-} from './types';
+  Step,
+  Task,
+  TaskCreate,
+  TaskStatusUpdate,
+  User,
+  WorklistFilterRequest,
+  WorklistResponse,
+} from "./types";
 
-export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-const API_BASE = BASE;
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-export async function health_check(): Promise<HealthResponse> {
-  const res = await fetch(`${API_BASE}/health`);
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
-}
-
-export async function get_worklist(params: WorklistListParams = {}): Promise<WorklistResponse> {
-  const q = new URLSearchParams();
-  Object.entries(params).forEach(([k, v]) => {
-    if (v === undefined || v === '' || v === null) return;
-    if (Array.isArray(v)) {
-      v.forEach(item => q.append(k, String(item)));
-    } else {
-      q.set(k, String(v));
-    }
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${BASE}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers ?? {}),
+    },
+    ...init,
   });
-  const res = await fetch(`${API_BASE}/api/v1/worklist?${q}`);
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
+
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(message || `Request failed: ${response.status}`);
+  }
+
+  return (await response.json()) as T;
 }
 
-export async function get_worklist_flat(params: WorklistFlatParams = {}): Promise<WorklistFlatResponse> {
-  const q = new URLSearchParams();
-  Object.entries(params).forEach(([k, v]) => {
-    if (v === undefined || v === '' || v === null) return;
-    if (Array.isArray(v)) {
-      v.forEach(item => q.append(k, String(item)));
-    } else {
-      q.set(k, String(v));
-    }
+export async function getHealth(): Promise<HealthResponse> {
+  return request<HealthResponse>("/api/health");
+}
+
+export async function getUserProfile(): Promise<User> {
+  return request<User>("/api/v1/user/profile");
+}
+
+export async function getClients(): Promise<Client[]> {
+  return request<Client[]>("/api/v1/clients");
+}
+
+export async function getSteps(): Promise<Step[]> {
+  return request<Step[]>("/api/v1/steps");
+}
+
+export async function getWorklist(search?: string): Promise<WorklistResponse> {
+  const params = search ? `?search=${encodeURIComponent(search)}` : "";
+  return request<WorklistResponse>(`/api/v1/worklist${params}`);
+}
+
+export async function searchWorklist(q: string, page = 1, pageSize = 10): Promise<FlatWorklistResponse> {
+  const params = new URLSearchParams({ q, page: String(page), page_size: String(pageSize) });
+  return request<FlatWorklistResponse>(`/api/v1/worklist/search?${params.toString()}`);
+}
+
+export async function filterWorklist(payload: WorklistFilterRequest): Promise<FlatWorklistResponse> {
+  return request<FlatWorklistResponse>("/api/v1/worklist/filter", {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
-  const res = await fetch(`${API_BASE}/api/v1/worklist/flat?${q}`);
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
 }
 
-export async function get_user_profile(): Promise<UserProfileResponse> {
-  const res = await fetch(`${API_BASE}/api/v1/user/profile`);
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
-}
-
-export async function get_chats(params: ChatsListParams = {}): Promise<ChatsListResponse> {
-  const q = new URLSearchParams();
-  Object.entries(params).forEach(([k, v]) => {
-    if (v === undefined || v === '' || v === null) return;
-    q.set(k, String(v));
+export async function createTask(payload: TaskCreate): Promise<Task> {
+  return request<Task>("/api/v1/tasks", {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
-  const res = await fetch(`${API_BASE}/api/v1/chats?${q}`);
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
 }
 
-export async function get_filter_options(): Promise<FilterOptionsResponse> {
-  const res = await fetch(`${API_BASE}/api/v1/filter-options`);
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
+export async function getTask(taskId: string): Promise<Task> {
+  return request<Task>(`/api/v1/tasks/${taskId}`);
 }
 
-export async function update_task_status(task_id: string, data: TaskStatusUpdateRequest): Promise<TaskResponse> {
-  const res = await fetch(`${API_BASE}/api/v1/tasks/${task_id}/status`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
+export async function updateTaskStatus(taskId: string, payload: TaskStatusUpdate): Promise<Task> {
+  return request<Task>(`/api/v1/tasks/${taskId}/status`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
-}
-
-export async function update_user_preferences(data: UserPreferencesUpdateRequest): Promise<UserPreferencesResponse> {
-  const res = await fetch(`${API_BASE}/api/v1/user/preferences`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
 }
