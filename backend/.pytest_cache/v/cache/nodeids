@@ -1,0 +1,17 @@
+[
+  "tests/test_api.py::test_create_chat_and_prompt_validation",
+  "tests/test_api.py::test_create_chat_and_prompt_validation[asyncio]",
+  "tests/test_api.py::test_create_chat_and_prompt_validation[trio]",
+  "tests/test_api.py::test_grouped_tasks",
+  "tests/test_api.py::test_grouped_tasks[asyncio]",
+  "tests/test_api.py::test_grouped_tasks[trio]",
+  "tests/test_api.py::test_health_user_clients_and_chats",
+  "tests/test_api.py::test_health_user_clients_and_chats[asyncio]",
+  "tests/test_api.py::test_health_user_clients_and_chats[trio]",
+  "tests/test_api.py::test_tasks_search_pagination_and_completion",
+  "tests/test_api.py::test_tasks_search_pagination_and_completion[asyncio]",
+  "tests/test_api.py::test_tasks_search_pagination_and_completion[trio]",
+  "tests/test_api.py::test_unknown_api_route_returns_404",
+  "tests/test_api.py::test_unknown_api_route_returns_404[asyncio]",
+  "tests/test_api.py::test_unknown_api_route_returns_404[trio]"
+]

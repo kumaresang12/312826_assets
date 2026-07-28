@@ -1,0 +1,7 @@
+{
+  "tests/test_api.py::test_health_user_clients_and_chats[trio]": true,
+  "tests/test_api.py::test_tasks_search_pagination_and_completion[trio]": true,
+  "tests/test_api.py::test_grouped_tasks[trio]": true,
+  "tests/test_api.py::test_create_chat_and_prompt_validation[trio]": true,
+  "tests/test_api.py::test_unknown_api_route_returns_404[trio]": true
+}
