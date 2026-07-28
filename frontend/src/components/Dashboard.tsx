@@ -1,360 +1,415 @@
-import { useState, useEffect } from 'react';
-import { AlertTriangle } from 'lucide-react';
-import { getDashboard } from '../api-client';
-import type { DashboardData } from '../types';
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { AlertTriangle, Monitor, Wifi, Laptop, Printer } from "lucide-react";
+import { getDashboard } from "../api-client";
+import type { DashboardData, Category, Priority } from "../types";
 
-function Dashboard() {
+const AVATAR_COLORS: Record<string, string> = {
+  JD: "var(--avatar-purple)",
+  KP: "var(--avatar-teal)",
+  SP: "var(--avatar-pink)",
+  RT: "var(--color-high)",
+};
+
+function getInitials(name: string): string {
+  const parts = name.split(" ");
+  if (parts.length >= 2) {
+    return parts[0][0] + parts[parts.length - 1][0];
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+function getAvatarColor(initials: string): string {
+  return AVATAR_COLORS[initials] || "var(--avatar-purple)";
+}
+
+function formatDateTime(dateString: string): string {
+  const date = new Date(dateString);
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }) + " · " + date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function getCategoryIcon(category: Category): React.ReactNode {
+  const iconMap: Partial<Record<Category, React.ReactNode>> = {
+    Infrastructure: <Monitor size={16} />,
+    Network: <Wifi size={16} />,
+    Software: <Laptop size={16} />,
+    Hardware: <Printer size={16} />,
+  };
+  return iconMap[category] || <Monitor size={16} />;
+}
+
+function getAvailabilityLabel(availability: string): string {
+  const availMap: Record<string, string> = {
+    available: "Active",
+    busy: "Busy",
+    on_leave: "On leave",
+    unavailable: "Unavailable",
+  };
+  return availMap[availability] || availability;
+}
+
+export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadDashboard();
+    getDashboard()
+      .then(setData)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
-
-  const loadDashboard = async () => {
-    try {
-      const dashboardData = await getDashboard();
-      setData(dashboardData);
-    } catch (error) {
-      console.error('Failed to load dashboard:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getAvatarColor = (name: string): string => {
-    const colors = ['avatar-purple', 'avatar-green', 'avatar-pink', 'avatar-blue'];
-    const index = name.charCodeAt(0) % colors.length;
-    return colors[index];
-  };
-
-  const formatLastUpdated = (dateStr: string): string => {
-    const date = new Date(dateStr);
-    return `Last updated: ${date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    })} · ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
-  };
 
   if (loading) {
     return (
       <>
-        <header className="main-header">
-          <h1 className="main-header-title">Job Dashboard</h1>
+        <header className="page-header">
+          <h1 className="page-title">Job Dashboard</h1>
         </header>
-        <div style={{ padding: 'var(--spacing-2xl)', color: 'var(--color-text-muted)' }}>
-          Loading...
-        </div>
+        <div className="loading">Loading dashboard...</div>
       </>
     );
   }
 
-  if (!data) {
+  if (error || !data) {
     return (
       <>
-        <header className="main-header">
-          <h1 className="main-header-title">Job Dashboard</h1>
+        <header className="page-header">
+          <h1 className="page-title">Job Dashboard</h1>
         </header>
-        <div style={{ padding: 'var(--spacing-2xl)', color: 'var(--color-text-muted)' }}>
-          Failed to load dashboard data
-        </div>
+        <div className="error">{error || "Failed to load dashboard"}</div>
       </>
     );
   }
 
-  const maxPriority = Math.max(
-    data.tickets_by_priority.critical,
-    data.tickets_by_priority.high,
-    data.tickets_by_priority.medium,
-    data.tickets_by_priority.low
-  ) || 1;
+  const { summary, sla_health, breached_tickets, employee_workload, tickets_by_category, tickets_by_priority } = data;
+
+  // Calculate priority counts from data
+  const priorityMap: Record<Priority, number> = {
+    critical: 0,
+    high: 0,
+    medium: 0,
+    low: 0,
+  };
+  tickets_by_priority.forEach((item) => {
+    priorityMap[item.priority] = item.count;
+  });
 
   return (
     <>
-      <header className="main-header">
-        <h1 className="main-header-title">Job Dashboard</h1>
-        <span className="dashboard-timestamp">{formatLastUpdated(data.summary.last_updated)}</span>
+      <header className="page-header">
+        <h1 className="page-title">Job Dashboard</h1>
+        <span className="dashboard-updated">
+          Last updated: {formatDateTime(summary.last_updated)}
+        </span>
       </header>
 
-      <div className="dashboard-grid">
-        {/* KPI Cards */}
-        <div className="kpi-cards">
-          <div className="kpi-card">
-            <div className="kpi-card-label">Total tickets</div>
-            <div className="kpi-card-value">{data.summary.total_tickets}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">Open</div>
-            <div className="kpi-card-value primary">{data.summary.open_tickets}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">In Progress</div>
-            <div className="kpi-card-value warning">{data.summary.in_progress_tickets}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">Resolved today</div>
-            <div className="kpi-card-value success">{data.summary.resolved_today}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">SLA breached</div>
-            <div className="kpi-card-value danger">{data.summary.sla_breached}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">Avg resolve time</div>
-            <div className="kpi-card-value">{data.summary.avg_resolve_time_hours}h</div>
-          </div>
-        </div>
-
-        <div className="dashboard-row">
-          {/* Tickets by status */}
-          <div className="dashboard-card">
-            <div className="dashboard-card-title">Tickets by status</div>
-
-            {/* Status tabs */}
-            <div style={{ display: 'flex', gap: 'var(--spacing-sm)', marginBottom: 'var(--spacing-lg)' }}>
-              <div
-                style={{
-                  background: 'var(--color-primary-bg)',
-                  padding: 'var(--spacing-sm) var(--spacing-lg)',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: 'var(--font-size-md)',
-                  color: 'var(--color-primary)',
-                }}
-              >
-                Open · {data.tickets_by_status.open}
-              </div>
-              <div
-                style={{
-                  background: 'var(--color-medium-bg)',
-                  padding: 'var(--spacing-sm) var(--spacing-lg)',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: 'var(--font-size-md)',
-                  color: 'var(--color-medium-text)',
-                }}
-              >
-                In Progress · {data.tickets_by_status.in_progress}
-              </div>
-              <div
-                style={{
-                  background: 'var(--color-open-bg)',
-                  padding: 'var(--spacing-sm) var(--spacing-lg)',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: 'var(--font-size-md)',
-                  color: 'var(--color-open-text)',
-                }}
-              >
-                Resolved · {data.tickets_by_status.resolved}
-              </div>
+      <div className="page-body" style={{ overflow: "auto" }}>
+        <div className="dashboard-content">
+          {/* KPI Cards */}
+          <div className="kpi-cards">
+            <div className="kpi-card">
+              <div className="kpi-label">Total tickets</div>
+              <div className="kpi-value">{summary.total_tickets}</div>
             </div>
-
-            {/* Priority bars */}
-            <div style={{ marginTop: 'var(--spacing-xl)' }}>
-              <div className="ticket-section-title">Tickets by priority</div>
-              <div className="priority-bars">
-                <div className="priority-bar-row">
-                  <span className="priority-bar-label">Critical</span>
-                  <div className="priority-bar">
-                    <div
-                      className="priority-bar-fill critical"
-                      style={{ width: `${(data.tickets_by_priority.critical / maxPriority) * 100}%` }}
-                    />
-                  </div>
-                  <span className="priority-bar-count" style={{ color: 'var(--color-critical)' }}>
-                    {data.tickets_by_priority.critical}
-                  </span>
-                </div>
-                <div className="priority-bar-row">
-                  <span className="priority-bar-label">High</span>
-                  <div className="priority-bar">
-                    <div
-                      className="priority-bar-fill high"
-                      style={{ width: `${(data.tickets_by_priority.high / maxPriority) * 100}%` }}
-                    />
-                  </div>
-                  <span className="priority-bar-count" style={{ color: 'var(--color-high)' }}>
-                    {data.tickets_by_priority.high}
-                  </span>
-                </div>
-                <div className="priority-bar-row">
-                  <span className="priority-bar-label">Medium</span>
-                  <div className="priority-bar">
-                    <div
-                      className="priority-bar-fill medium"
-                      style={{ width: `${(data.tickets_by_priority.medium / maxPriority) * 100}%` }}
-                    />
-                  </div>
-                  <span className="priority-bar-count" style={{ color: 'var(--color-medium)' }}>
-                    {data.tickets_by_priority.medium}
-                  </span>
-                </div>
-                <div className="priority-bar-row">
-                  <span className="priority-bar-label">Low</span>
-                  <div className="priority-bar">
-                    <div
-                      className="priority-bar-fill low"
-                      style={{ width: `${(data.tickets_by_priority.low / maxPriority) * 100}%` }}
-                    />
-                  </div>
-                  <span className="priority-bar-count" style={{ color: 'var(--color-text-muted)' }}>
-                    {data.tickets_by_priority.low}
-                  </span>
-                </div>
-              </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Open</div>
+              <div className="kpi-value primary">{summary.open_tickets}</div>
             </div>
-
-            {/* Top categories */}
-            <div style={{ marginTop: 'var(--spacing-xl)' }}>
-              <div className="ticket-section-title">Top categories</div>
-              <div className="category-list">
-                {data.top_categories.map((cat, idx) => (
-                  <div
-                    key={cat.category}
-                    className="category-item"
-                    style={{
-                      background: idx === 0 ? 'var(--color-primary-bg)' :
-                        idx === 1 ? 'var(--color-medium-bg)' :
-                          idx === 2 ? 'var(--color-open-bg)' : '#FFF7ED',
-                    }}
-                  >
-                    <span className="category-icon">
-                      {idx === 0 ? '🖥' : idx === 1 ? '🌐' : idx === 2 ? '💻' : '🖨'}
-                    </span>
-                    <span className="category-text">{cat.label} · {cat.count}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="kpi-card">
+              <div className="kpi-label">In Progress</div>
+              <div className="kpi-value warning">{summary.in_progress_tickets}</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Resolved today</div>
+              <div className="kpi-value success">{summary.resolved_today}</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">SLA breached</div>
+              <div className="kpi-value error">{summary.sla_breached}</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Avg resolve time</div>
+              <div className="kpi-value">{summary.avg_resolve_time_hours}h</div>
             </div>
           </div>
 
-          {/* Employee workload */}
-          <div className="dashboard-card">
-            <div className="dashboard-card-title">Employee workload</div>
-            <table className="workload-table">
-              <thead>
-                <tr>
-                  <th>EMPLOYEE</th>
-                  <th>OPEN</th>
-                  <th>IN PROG</th>
-                  <th>RESOLVED</th>
-                  <th>STATUS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.employee_workload.map((emp) => (
-                  <tr
-                    key={emp.id}
-                    style={{
-                      background: emp.status === 'on_leave' ? 'var(--color-bg)' : 'transparent',
-                    }}
-                  >
-                    <td>
-                      <div className="employee-cell">
-                        <div className={`avatar ${getAvatarColor(emp.name)}`}>
-                          {emp.initials}
-                        </div>
-                        <span style={{ color: emp.status === 'on_leave' ? 'var(--color-text-light)' : 'var(--color-text)' }}>
-                          {emp.name}
-                        </span>
-                      </div>
-                    </td>
-                    <td style={{ color: emp.status === 'on_leave' ? 'var(--color-border)' : 'inherit' }}>
-                      {emp.status === 'on_leave' ? '—' : emp.open_tickets}
-                    </td>
-                    <td style={{ color: emp.status === 'on_leave' ? 'var(--color-border)' : 'inherit' }}>
-                      {emp.status === 'on_leave' ? '—' : emp.in_progress_tickets}
-                    </td>
-                    <td style={{ color: emp.status === 'on_leave' ? 'var(--color-border)' : 'var(--color-open)' }}>
-                      {emp.status === 'on_leave' ? '—' : emp.resolved_tickets}
-                    </td>
-                    <td>
-                      <span
-                        className={`status-badge ${emp.status === 'available' ? 'available' :
-                            emp.status === 'busy' ? 'busy' : 'on-leave'
-                          }`}
-                      >
-                        {emp.status === 'available' ? 'Active' :
-                          emp.status === 'busy' ? 'Busy' : 'On leave'}
+          {/* Charts Row */}
+          <div className="dashboard-grid">
+            {/* Tickets by Status */}
+            <div className="dashboard-card">
+              <h3 className="dashboard-card-title">Tickets by status</h3>
+              <div style={{ display: "flex", gap: "var(--space-3)", marginBottom: "var(--space-4)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                  <div style={{ width: "12px", height: "12px", borderRadius: "var(--radius-full)", background: "var(--color-primary)" }} />
+                  <span style={{ fontSize: "var(--font-size-md)", color: "var(--color-text-secondary)" }}>
+                    Open · {summary.open_tickets}
+                  </span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                  <div style={{ width: "12px", height: "12px", borderRadius: "var(--radius-full)", background: "var(--color-warning)" }} />
+                  <span style={{ fontSize: "var(--font-size-md)", color: "var(--color-text-secondary)" }}>
+                    In Progress · {summary.in_progress_tickets}
+                  </span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                  <div style={{ width: "12px", height: "12px", borderRadius: "var(--radius-full)", background: "var(--color-success)" }} />
+                  <span style={{ fontSize: "var(--font-size-md)", color: "var(--color-text-secondary)" }}>
+                    Resolved · {summary.resolved_today}
+                  </span>
+                </div>
+              </div>
+
+              {/* Mini ticket cards grid */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "var(--space-2)" }}>
+                {/* Open column */}
+                <div>
+                  {[1041, 1039, 1038].map((num, idx) => (
+                    <div
+                      key={`open-${num}`}
+                      style={{
+                        padding: "var(--space-2)",
+                        background: "var(--color-bg-page)",
+                        borderRadius: "var(--radius-sm)",
+                        marginBottom: "var(--space-2)",
+                        borderLeft: `3px solid ${idx === 0 ? "var(--color-high)" : idx === 1 ? "var(--color-medium)" : "var(--color-low)"}`,
+                      }}
+                    >
+                      <div style={{ fontSize: "var(--font-size-base)", color: "var(--color-primary)" }}>#INC-{num}</div>
+                      <span className={`badge badge-${idx === 0 ? "high" : idx === 1 ? "medium" : "low"}`} style={{ fontSize: "9px", padding: "1px 4px" }}>
+                        {idx === 0 ? "High" : idx === 1 ? "Medium" : "Low"}
                       </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* SLA Health */}
-        <div className="dashboard-card" style={{ maxWidth: '600px' }}>
-          <div className="dashboard-card-title">SLA health</div>
-
-          <div className="sla-health-bars">
-            <div className="sla-health-row">
-              <span className="sla-health-label">Within SLA</span>
-              <div className="priority-bar" style={{ flex: 1 }}>
-                <div
-                  className="priority-bar-fill"
-                  style={{
-                    width: `${data.sla_health.within_sla_percent}%`,
-                    background: 'var(--color-open)',
-                  }}
-                />
-              </div>
-              <span className="sla-health-value success">{data.sla_health.within_sla_percent}%</span>
-            </div>
-            <div className="sla-health-row">
-              <span className="sla-health-label">At risk</span>
-              <div className="priority-bar" style={{ flex: 1 }}>
-                <div
-                  className="priority-bar-fill"
-                  style={{
-                    width: `${data.sla_health.at_risk_percent}%`,
-                    background: 'var(--color-medium)',
-                  }}
-                />
-              </div>
-              <span className="sla-health-value warning">{data.sla_health.at_risk_percent}%</span>
-            </div>
-            <div className="sla-health-row">
-              <span className="sla-health-label">Breached</span>
-              <div className="priority-bar" style={{ flex: 1 }}>
-                <div
-                  className="priority-bar-fill"
-                  style={{
-                    width: `${data.sla_health.breached_percent}%`,
-                    background: 'var(--color-critical)',
-                  }}
-                />
-              </div>
-              <span className="sla-health-value danger">{data.sla_health.breached_percent}%</span>
-            </div>
-          </div>
-
-          {/* Breached tickets */}
-          {data.breached_tickets.length > 0 && (
-            <div
-              style={{
-                marginTop: 'var(--spacing-lg)',
-                background: '#FFF1F2',
-                border: '1px solid #FCA5A5',
-                borderRadius: 'var(--radius-md)',
-                padding: 'var(--spacing-md)',
-              }}
-            >
-              <div className="breached-title">
-                <AlertTriangle className="icon-sm" /> Breached tickets
-              </div>
-              {data.breached_tickets.map((ticket) => (
-                <div key={ticket.id} className="breached-item">
-                  {ticket.ticket_id} — {ticket.title} · {ticket.assignee_name || 'Unassigned'} · {ticket.overdue_hours}h overdue
+                    </div>
+                  ))}
                 </div>
-              ))}
+                {/* In Progress column */}
+                <div>
+                  {[1042, 1040, 1037].map((num, idx) => (
+                    <div
+                      key={`prog-${num}`}
+                      style={{
+                        padding: "var(--space-2)",
+                        background: "var(--color-bg-page)",
+                        borderRadius: "var(--radius-sm)",
+                        marginBottom: "var(--space-2)",
+                        borderLeft: `3px solid ${idx === 0 ? "var(--color-critical)" : idx === 1 ? "var(--color-medium)" : "var(--color-high)"}`,
+                      }}
+                    >
+                      <div style={{ fontSize: "var(--font-size-base)", color: "var(--color-primary)" }}>#INC-{num}</div>
+                      <span className={`badge badge-${idx === 0 ? "critical" : idx === 1 ? "medium" : "high"}`} style={{ fontSize: "9px", padding: "1px 4px" }}>
+                        {idx === 0 ? "Critical" : idx === 1 ? "Medium" : "High"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {/* Resolved column */}
+                <div>
+                  {[1036, 1035].map((num, idx) => (
+                    <div
+                      key={`res-${num}`}
+                      style={{
+                        padding: "var(--space-2)",
+                        background: "var(--color-bg-page)",
+                        borderRadius: "var(--radius-sm)",
+                        marginBottom: "var(--space-2)",
+                        borderLeft: `3px solid ${idx === 0 ? "var(--color-low)" : "var(--color-medium)"}`,
+                      }}
+                    >
+                      <div style={{ fontSize: "var(--font-size-base)", color: "var(--color-primary)" }}>#INC-{num}</div>
+                      <span className={`badge badge-${idx === 0 ? "low" : "medium"}`} style={{ fontSize: "9px", padding: "1px 4px" }}>
+                        {idx === 0 ? "Low" : "Medium"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          )}
+
+            {/* Tickets by Priority */}
+            <div className="dashboard-card">
+              <h3 className="dashboard-card-title">Tickets by priority</h3>
+              <div className="priority-stats">
+                <div className="priority-stat-item critical">
+                  <div className="priority-stat-value">{priorityMap.critical || 0}</div>
+                  <div className="priority-stat-label">Critical</div>
+                </div>
+                <div className="priority-stat-item high">
+                  <div className="priority-stat-value">{priorityMap.high || 0}</div>
+                  <div className="priority-stat-label">High</div>
+                </div>
+                <div className="priority-stat-item medium">
+                  <div className="priority-stat-value">{priorityMap.medium || 0}</div>
+                  <div className="priority-stat-label">Medium</div>
+                </div>
+                <div className="priority-stat-item low">
+                  <div className="priority-stat-value">{priorityMap.low || 0}</div>
+                  <div className="priority-stat-label">Low</div>
+                </div>
+              </div>
+
+              <div style={{ marginTop: "var(--space-4)" }}>
+                <h4 style={{ fontSize: "var(--font-size-lg)", fontWeight: "var(--font-weight-medium)", marginBottom: "var(--space-3)" }}>
+                  Top categories
+                </h4>
+                <div className="category-stats">
+                  {tickets_by_category.slice(0, 4).map((item) => (
+                    <div key={item.category} className="category-stat-item">
+                      <div className="category-icon">
+                        {getCategoryIcon(item.category)}
+                      </div>
+                      <div className="category-info">
+                        <div className="category-name">{item.category.split("/")[0].trim()}</div>
+                        <div className="category-count">{item.count} tickets</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Row */}
+          <div className="dashboard-grid">
+            {/* Employee Workload */}
+            <div className="dashboard-card">
+              <h3 className="dashboard-card-title">Employee workload</h3>
+              <table className="workload-table">
+                <thead>
+                  <tr>
+                    <th>EMPLOYEE</th>
+                    <th>OPEN</th>
+                    <th>IN PROG</th>
+                    <th>RESOLVED</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {employee_workload.map((emp) => {
+                    const initials = getInitials(emp.employee_name);
+                    const isOnLeave = emp.availability === "on_leave";
+                    
+                    return (
+                      <tr key={emp.employee_id}>
+                        <td>
+                          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                            <div
+                              className="assignee-avatar"
+                              style={{ backgroundColor: getAvatarColor(initials) }}
+                            >
+                              {initials}
+                            </div>
+                            <span>{emp.employee_name}</span>
+                          </div>
+                        </td>
+                        <td>{isOnLeave ? "—" : emp.open_tickets}</td>
+                        <td>{isOnLeave ? "—" : emp.in_progress_tickets}</td>
+                        <td>{isOnLeave ? "—" : emp.resolved_tickets}</td>
+                        <td>
+                          <span className={`availability-badge ${emp.availability}`}>
+                            {getAvailabilityLabel(emp.availability)}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* SLA Health */}
+            <div className="dashboard-card">
+              <h3 className="dashboard-card-title">SLA health</h3>
+              
+              <div className="sla-health-bar">
+                {sla_health.within_sla_percent > 0 && (
+                  <div
+                    className="sla-health-segment within"
+                    style={{ width: `${sla_health.within_sla_percent}%` }}
+                  >
+                    {Math.round(sla_health.within_sla_percent)}%
+                  </div>
+                )}
+                {sla_health.at_risk_percent > 0 && (
+                  <div
+                    className="sla-health-segment at-risk"
+                    style={{ width: `${sla_health.at_risk_percent}%` }}
+                  >
+                    {Math.round(sla_health.at_risk_percent)}%
+                  </div>
+                )}
+                {sla_health.breached_percent > 0 && (
+                  <div
+                    className="sla-health-segment breached"
+                    style={{ width: `${sla_health.breached_percent}%` }}
+                  >
+                    {Math.round(sla_health.breached_percent)}%
+                  </div>
+                )}
+              </div>
+
+              <div className="sla-health-legend">
+                <div className="sla-legend-item">
+                  <div className="sla-legend-dot within" />
+                  <span>Within SLA · {sla_health.within_sla_count}</span>
+                </div>
+                <div className="sla-legend-item">
+                  <div className="sla-legend-dot at-risk" />
+                  <span>At risk · {sla_health.at_risk_count}</span>
+                </div>
+                <div className="sla-legend-item">
+                  <div className="sla-legend-dot breached" />
+                  <span>Breached · {sla_health.breached_count}</span>
+                </div>
+              </div>
+
+              {/* Breached Tickets */}
+              {breached_tickets.length > 0 && (
+                <div style={{ marginTop: "var(--space-4)" }}>
+                  <h4 style={{ 
+                    fontSize: "var(--font-size-lg)", 
+                    fontWeight: "var(--font-weight-medium)", 
+                    marginBottom: "var(--space-3)",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "var(--space-2)",
+                    color: "var(--color-error)"
+                  }}>
+                    <AlertTriangle size={16} />
+                    Breached tickets
+                  </h4>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                    {breached_tickets.map((ticket) => (
+                      <Link
+                        key={ticket.id}
+                        to={`/requests/${ticket.id}`}
+                        style={{
+                          display: "block",
+                          padding: "var(--space-2) var(--space-3)",
+                          background: "var(--color-critical-bg)",
+                          borderRadius: "var(--radius-sm)",
+                          fontSize: "var(--font-size-md)",
+                          color: "var(--color-critical-text)",
+                          textDecoration: "none",
+                        }}
+                      >
+                        {ticket.ticket_id} — {ticket.title.slice(0, 20)}... · {ticket.assignee_name || "Unassigned"} · {Math.round(ticket.overdue_hours)}h overdue
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </>
   );
 }
-
-export default Dashboard;

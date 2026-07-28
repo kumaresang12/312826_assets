@@ -1,20 +1,36 @@
-/**
- * TypeScript types for ServiceDesk API
- */
+/* TypeScript types for ServiceDesk API */
 
-// Enums as string literal unions
-export type Priority = 'critical' | 'high' | 'medium' | 'low';
-export type Status = 'open' | 'in_progress' | 'resolved' | 'closed';
-export type Category = 'infrastructure' | 'email_comms' | 'network' | 'hardware' | 'onboarding' | 'software' | 'facilities';
-export type Availability = 'available' | 'busy' | 'on_leave' | 'unavailable';
-export type EmployeeRole = 'junior_engineer' | 'mid_engineer' | 'senior_engineer' | 'admin';
-export type ActionType = 'created' | 'assigned' | 'status_changed' | 'comment_added' | 'note_added' | 'reassigned' | 'resolved' | 'closed';
+export type Priority = "critical" | "high" | "medium" | "low";
+export type Status = "open" | "in_progress" | "resolved" | "closed";
+export type Category =
+  | "Infrastructure"
+  | "Email / Comms"
+  | "Network"
+  | "Hardware"
+  | "Onboarding"
+  | "Software"
+  | "Facilities";
+export type Availability = "available" | "busy" | "on_leave" | "unavailable";
+export type EmployeeRole =
+  | "junior_engineer"
+  | "mid_engineer"
+  | "senior_engineer"
+  | "admin";
+export type ActionType =
+  | "created"
+  | "assigned"
+  | "status_changed"
+  | "comment_added"
+  | "note_added"
+  | "priority_changed"
+  | "resolved"
+  | "closed"
+  | "reopened";
 
-// Employee types
 export interface Employee {
   id: string;
-  name: string;
   email: string;
+  name: string;
   role: EmployeeRole;
   specialization: string;
   skills: string[];
@@ -31,37 +47,68 @@ export interface EmployeeWithMetrics extends Employee {
   critical_tickets: number;
   resolved_this_month: number;
   avg_resolve_time_hours: number;
-  sla_percentage: number;
+  sla_compliance_percent: number;
 }
 
-export interface EmployeeCreate {
-  name: string;
-  email: string;
-  role: EmployeeRole;
-  specialization: string;
-  skills: string[];
-  availability?: Availability;
-  leave_start?: string | null;
-  leave_end?: string | null;
-  join_date: string;
+export interface Request {
+  id: string;
+  ticket_id: string;
+  title: string;
+  description: string;
+  category: Category;
+  priority: Priority;
+  reporter_id: string;
+  reporter_name: string;
+  assignee_id: string | null;
+  assignee_name: string | null;
+  status: Status;
+  affected_service: string | null;
+  location: string | null;
+  contact_email: string | null;
+  sla_deadline: string;
+  sla_response_deadline: string;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
 }
 
-export interface EmployeeUpdate {
-  name?: string;
-  email?: string;
-  role?: EmployeeRole;
-  specialization?: string;
-  skills?: string[];
-  availability?: Availability;
-  leave_start?: string | null;
-  leave_end?: string | null;
+export interface RequestCreate {
+  title: string;
+  description: string;
+  category: Category;
+  priority: Priority;
+  reporter_id: string;
+  affected_service?: string | null;
+  location?: string | null;
+  contact_email?: string | null;
 }
 
-// Activity Log
+export interface RequestUpdate {
+  title?: string;
+  description?: string;
+  category?: Category;
+  priority?: Priority;
+  status?: Status;
+  affected_service?: string | null;
+  location?: string | null;
+  contact_email?: string | null;
+}
+
+export interface RequestListResponse {
+  items: Request[];
+  total: number;
+  open_count: number;
+  in_progress_count: number;
+  resolved_count: number;
+  closed_count: number;
+  sla_breached_count: number;
+  critical_count: number;
+}
+
 export interface ActivityLog {
   id: string;
   request_id: string;
-  actor_id: string | null;
+  actor_id: string;
   actor_name: string;
   action_type: ActionType;
   description: string;
@@ -69,7 +116,6 @@ export interface ActivityLog {
   created_at: string;
 }
 
-// Internal Note
 export interface InternalNote {
   id: string;
   request_id: string;
@@ -83,65 +129,15 @@ export interface InternalNoteCreate {
   content: string;
 }
 
-// Request types
-export interface Request {
-  id: string;
-  ticket_id: string;
-  title: string;
-  description: string;
-  category: Category;
-  priority: Priority;
-  status: Status;
-  reporter_id: string;
-  reporter_name: string;
-  assignee_id: string | null;
-  assignee_name: string | null;
-  affected_service: string | null;
-  location: string | null;
-  contact_email: string | null;
-  sla_deadline: string;
-  sla_response_deadline: string;
-  created_at: string;
-  updated_at: string;
-  resolved_at: string | null;
-}
-
-export interface RequestWithActivity extends Request {
-  activities: ActivityLog[];
-  internal_notes: InternalNote[];
-}
-
-export interface RequestCreate {
-  title: string;
-  description: string;
-  category: Category;
-  priority: Priority;
-  reporter_name: string;
-  affected_service?: string | null;
-  location?: string | null;
-  contact_email?: string | null;
-}
-
-export interface RequestUpdate {
-  title?: string;
-  description?: string;
-  category?: Category;
-  priority?: Priority;
-  affected_service?: string | null;
-  location?: string | null;
-  contact_email?: string | null;
-}
-
-export interface RequestAssign {
+export interface AssignRequest {
   assignee_id: string;
   due_date_override?: string | null;
 }
 
-export interface RequestStatusUpdate {
+export interface StatusUpdateRequest {
   status: Status;
 }
 
-// Dashboard types
 export interface DashboardSummary {
   total_tickets: number;
   open_tickets: number;
@@ -156,6 +152,9 @@ export interface SLAHealth {
   within_sla_percent: number;
   at_risk_percent: number;
   breached_percent: number;
+  within_sla_count: number;
+  at_risk_count: number;
+  breached_count: number;
 }
 
 export interface BreachedTicket {
@@ -166,155 +165,65 @@ export interface BreachedTicket {
   overdue_hours: number;
 }
 
-export interface TicketsByStatus {
-  open: number;
-  in_progress: number;
-  resolved: number;
-  closed: number;
-}
-
-export interface TicketsByPriority {
-  critical: number;
-  high: number;
-  medium: number;
-  low: number;
+export interface EmployeeWorkload {
+  employee_id: string;
+  employee_name: string;
+  open_tickets: number;
+  in_progress_tickets: number;
+  resolved_tickets: number;
+  availability: Availability;
 }
 
 export interface CategoryCount {
   category: Category;
   count: number;
-  label: string;
 }
 
-export interface EmployeeWorkload {
-  id: string;
-  name: string;
-  initials: string;
-  open_tickets: number;
-  in_progress_tickets: number;
-  resolved_tickets: number;
-  status: Availability;
+export interface PriorityCount {
+  priority: Priority;
+  count: number;
 }
 
 export interface DashboardData {
   summary: DashboardSummary;
-  tickets_by_status: TicketsByStatus;
-  tickets_by_priority: TicketsByPriority;
-  top_categories: CategoryCount[];
-  employee_workload: EmployeeWorkload[];
   sla_health: SLAHealth;
   breached_tickets: BreachedTicket[];
+  employee_workload: EmployeeWorkload[];
+  tickets_by_category: CategoryCount[];
+  tickets_by_priority: PriorityCount[];
 }
 
-// Reports types
 export interface MonthlyReport {
   month: string;
   year: number;
   total_tickets: number;
-  resolved: number;
+  resolved_tickets: number;
   sla_met_percent: number;
   avg_resolve_time_hours: number;
-  reopened: number;
+  reopened_count: number;
   csat_score: number;
-}
-
-export interface DailyTicketVolume {
-  day: number;
-  count: number;
-  has_spike: boolean;
-}
-
-export interface CategoryBreakdown {
-  category: Category;
-  label: string;
-  count: number;
+  daily_volume: { date: string; count: number }[];
+  tickets_by_category: CategoryCount[];
 }
 
 export interface EmployeePerformance {
-  id: string;
-  name: string;
-  initials: string;
-  resolved: number;
+  employee_id: string;
+  employee_name: string;
+  resolved_count: number;
   sla_percent: number;
-  avg_time_hours: number;
+  avg_resolve_time_hours: number;
 }
 
-export interface WeeklyResolutionTime {
-  week: string;
-  avg_hours: number;
-}
-
-export interface SLAComplianceByPriority {
+export interface SLACompliance {
   priority: Priority;
   target_hours: number;
-  actual_hours: number;
-  is_met: boolean;
+  actual_avg_hours: number;
+  compliance_percent: number;
 }
 
 export interface ReportData {
-  monthly_summary: MonthlyReport;
-  daily_volume: DailyTicketVolume[];
-  category_breakdown: CategoryBreakdown[];
+  monthly_report: MonthlyReport;
   employee_performance: EmployeePerformance[];
-  weekly_resolution: WeeklyResolutionTime[];
-  sla_compliance: SLAComplianceByPriority[];
-  overall_sla_percent: number;
-  csat_score: number;
-  comparison_improvement: number | null;
+  sla_compliance: SLACompliance[];
+  previous_period_comparison: number | null;
 }
-
-// API filter types
-export interface RequestFilters {
-  status?: Status;
-  priority?: Priority;
-  category?: Category;
-  assignee_id?: string;
-  search?: string;
-}
-
-// Helper constants
-export const CATEGORY_LABELS: Record<Category, string> = {
-  infrastructure: 'Infrastructure',
-  email_comms: 'Email / Comms',
-  network: 'Network',
-  hardware: 'Hardware',
-  onboarding: 'Onboarding',
-  software: 'Software',
-  facilities: 'Facilities',
-};
-
-export const PRIORITY_LABELS: Record<Priority, string> = {
-  critical: 'Critical',
-  high: 'High',
-  medium: 'Medium',
-  low: 'Low',
-};
-
-export const STATUS_LABELS: Record<Status, string> = {
-  open: 'Open',
-  in_progress: 'In Progress',
-  resolved: 'Resolved',
-  closed: 'Closed',
-};
-
-export const ROLE_LABELS: Record<EmployeeRole, string> = {
-  junior_engineer: 'Junior Engineer',
-  mid_engineer: 'Mid Engineer',
-  senior_engineer: 'Senior Engineer',
-  admin: 'Admin',
-};
-
-export const AVAILABILITY_LABELS: Record<Availability, string> = {
-  available: 'Available',
-  busy: 'Busy',
-  on_leave: 'On leave',
-  unavailable: 'Unavailable',
-};
-
-// SLA config
-export const SLA_CONFIG: Record<Priority, { response: number; resolution: number }> = {
-  critical: { response: 4, resolution: 8 },
-  high: { response: 8, resolution: 24 },
-  medium: { response: 24, resolution: 72 },
-  low: { response: 72, resolution: 168 },
-};

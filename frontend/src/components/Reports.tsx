@@ -1,384 +1,408 @@
-import { useState, useEffect } from 'react';
-import { Download, Calendar, TrendingDown, Star } from 'lucide-react';
-import { getReports } from '../api-client';
-import type { ReportData } from '../types';
+import { useState, useEffect } from "react";
+import { Download, Calendar, Star, TrendingDown } from "lucide-react";
+import { getReports } from "../api-client";
+import type { ReportData, Priority } from "../types";
 
-function Reports() {
+const AVATAR_COLORS: Record<string, string> = {
+  JD: "var(--avatar-purple)",
+  KP: "var(--avatar-teal)",
+  SP: "var(--avatar-pink)",
+  RT: "var(--color-high)",
+  AN: "var(--color-primary)",
+};
+
+function getInitials(name: string): string {
+  const parts = name.split(" ");
+  if (parts.length >= 2) {
+    return parts[0][0] + parts[parts.length - 1][0];
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+function getAvatarColor(initials: string): string {
+  return AVATAR_COLORS[initials] || "var(--avatar-purple)";
+}
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
+function getPriorityTarget(priority: Priority): string {
+  const targets: Record<Priority, string> = {
+    critical: "4h",
+    high: "8h",
+    medium: "24h",
+    low: "72h",
+  };
+  return targets[priority];
+}
+
+export default function Reports() {
   const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedMonth, setSelectedMonth] = useState(7);
   const [selectedYear, setSelectedYear] = useState(2026);
 
   useEffect(() => {
-    loadReports();
+    setLoading(true);
+    getReports(selectedMonth, selectedYear)
+      .then(setData)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, [selectedMonth, selectedYear]);
-
-  const loadReports = async () => {
-    try {
-      const reportData = await getReports(selectedMonth, selectedYear);
-      setData(reportData);
-    } catch (error) {
-      console.error('Failed to load reports:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getAvatarColor = (name: string): string => {
-    const colors = ['avatar-purple', 'avatar-green', 'avatar-pink', 'avatar-blue'];
-    const index = name.charCodeAt(0) % colors.length;
-    return colors[index];
-  };
-
-  const getCategoryColor = (index: number): string => {
-    const colors = ['#6366F1', '#60A5FA', '#8B5CF6', '#F97316', '#34D399', '#FBBF24'];
-    return colors[index % colors.length];
-  };
 
   if (loading) {
     return (
       <>
-        <header className="main-header">
-          <h1 className="main-header-title">Reports</h1>
+        <header className="page-header">
+          <h1 className="page-title">Reports</h1>
         </header>
-        <div style={{ padding: 'var(--spacing-2xl)', color: 'var(--color-text-muted)' }}>
-          Loading...
-        </div>
+        <div className="loading">Loading reports...</div>
       </>
     );
   }
 
-  if (!data) {
+  if (error || !data) {
     return (
       <>
-        <header className="main-header">
-          <h1 className="main-header-title">Reports</h1>
+        <header className="page-header">
+          <h1 className="page-title">Reports</h1>
         </header>
-        <div style={{ padding: 'var(--spacing-2xl)', color: 'var(--color-text-muted)' }}>
-          Failed to load report data
-        </div>
+        <div className="error">{error || "Failed to load reports"}</div>
       </>
     );
   }
 
-  const maxCategory = Math.max(...data.category_breakdown.map(c => c.count)) || 1;
+  const { monthly_report, employee_performance, sla_compliance, previous_period_comparison } = data;
+
+  // Calculate max for bar chart
+  const maxCategory = Math.max(...monthly_report.tickets_by_category.map(c => c.count), 1);
 
   return (
     <>
-      <header className="main-header">
-        <h1 className="main-header-title">Reports</h1>
-        <div className="main-header-actions">
-          <div className="month-selector">
-            <Calendar className="icon-sm" />
-            <select
-              value={`${selectedMonth}-${selectedYear}`}
-              onChange={(e) => {
-                const [m, y] = e.target.value.split('-');
-                setSelectedMonth(parseInt(m));
-                setSelectedYear(parseInt(y));
-              }}
-              style={{ border: 'none', background: 'transparent', fontSize: 'var(--font-size-md)' }}
-            >
-              <option value="7-2026">Jul 2026</option>
-              <option value="6-2026">Jun 2026</option>
-              <option value="5-2026">May 2026</option>
-            </select>
-          </div>
+      <header className="page-header">
+        <h1 className="page-title">Reports</h1>
+        <div className="page-actions">
+          <select
+            className="form-select"
+            value={`${selectedMonth}-${selectedYear}`}
+            onChange={(e) => {
+              const [m, y] = e.target.value.split("-");
+              setSelectedMonth(parseInt(m));
+              setSelectedYear(parseInt(y));
+            }}
+            style={{ minWidth: "120px" }}
+          >
+            {MONTHS.map((month, idx) => (
+              <option key={month} value={`${idx + 1}-2026`}>
+                {month.slice(0, 3)} 2026
+              </option>
+            ))}
+          </select>
           <button className="btn btn-secondary">
-            <Download className="icon-sm" />
-            Export
+            <Download size={14} />
+            Export ↓
           </button>
           <button className="btn btn-primary">
+            <Calendar size={14} />
             Schedule report
           </button>
         </div>
       </header>
 
-      <div className="reports-grid">
-        {/* KPI Cards */}
-        <div className="report-kpis">
-          <div className="kpi-card">
-            <div className="kpi-card-label">Total this month</div>
-            <div className="kpi-card-value" style={{ fontSize: '26px' }}>{data.monthly_summary.total_tickets}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">Resolved</div>
-            <div className="kpi-card-value success" style={{ fontSize: '26px' }}>{data.monthly_summary.resolved}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">SLA met</div>
-            <div className="kpi-card-value primary" style={{ fontSize: '26px' }}>{data.monthly_summary.sla_met_percent}%</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">Avg resolve time</div>
-            <div className="kpi-card-value" style={{ fontSize: '26px' }}>{data.monthly_summary.avg_resolve_time_hours}h</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">Reopened</div>
-            <div className="kpi-card-value" style={{ fontSize: '26px', color: 'var(--color-high)' }}>{data.monthly_summary.reopened}</div>
-          </div>
-          <div className="kpi-card">
-            <div className="kpi-card-label">CSAT score</div>
-            <div className="kpi-card-value" style={{ fontSize: '26px' }}>{data.monthly_summary.csat_score} ★</div>
-          </div>
-        </div>
-
-        <div className="dashboard-row">
-          {/* Ticket volume chart */}
-          <div className="report-card" style={{ gridColumn: 'span 1' }}>
-            <div className="report-card-title">Ticket volume — {data.monthly_summary.month} {data.monthly_summary.year}</div>
-            <div style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-text-light)', marginBottom: 'var(--spacing-lg)' }}>
-              Daily ticket count
+      <div className="page-body" style={{ overflow: "auto" }}>
+        <div className="reports-content">
+          {/* KPI Cards */}
+          <div className="report-kpis">
+            <div className="kpi-card">
+              <div className="kpi-label">Total this month</div>
+              <div className="kpi-value">{monthly_report.total_tickets}</div>
             </div>
-            <div className="chart-area" style={{ position: 'relative' }}>
-              {data.daily_volume.slice(0, 21).map((day) => (
-                <div
-                  key={day.day}
-                  style={{
-                    width: '20px',
-                    height: `${Math.max(20, (day.count / 20) * 140)}px`,
-                    background: day.has_spike ? 'rgba(239, 68, 68, 0.8)' : 'rgba(99, 102, 241, 0.7)',
-                    borderRadius: '2px 2px 0 0',
-                    position: 'relative',
-                  }}
-                >
-                  {day.has_spike && (
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: '-20px',
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        fontSize: '10px',
-                        color: 'var(--color-critical)',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      ↑ spike
-                    </span>
-                  )}
-                </div>
-              ))}
+            <div className="kpi-card">
+              <div className="kpi-label">Resolved</div>
+              <div className="kpi-value success">{monthly_report.resolved_tickets}</div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'var(--spacing-sm)', fontSize: '9px', color: 'var(--color-text-light)' }}>
-              <span>1</span>
-              <span>7</span>
-              <span>14</span>
-              <span>19</span>
-              <span>21</span>
+            <div className="kpi-card">
+              <div className="kpi-label">SLA met</div>
+              <div className="kpi-value primary">{monthly_report.sla_met_percent}%</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Avg resolve time</div>
+              <div className="kpi-value">{monthly_report.avg_resolve_time_hours}h</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Reopened</div>
+              <div className="kpi-value warning">{monthly_report.reopened_count}</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">CSAT score</div>
+              <div className="kpi-value" style={{ display: "flex", alignItems: "center", gap: "var(--space-1)" }}>
+                {monthly_report.csat_score}
+                <Star size={16} fill="var(--color-warning)" stroke="var(--color-warning)" />
+              </div>
             </div>
           </div>
 
-          {/* Category breakdown */}
-          <div className="report-card">
-            <div className="report-card-title">Tickets by category</div>
-            <div className="category-breakdown">
-              {data.category_breakdown.map((cat, idx) => (
-                <div key={cat.category} className="category-breakdown-row">
-                  <span className="category-breakdown-label">{cat.label}</span>
-                  <div className="category-breakdown-bar">
-                    <div
-                      className="category-breakdown-fill"
-                      style={{
-                        width: `${(cat.count / maxCategory) * 100}%`,
-                        background: getCategoryColor(idx),
-                      }}
-                    />
-                  </div>
-                  <span className="category-breakdown-count">{cat.count}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--spacing-lg)' }}>
-          {/* Employee performance */}
-          <div className="report-card">
-            <div className="report-card-title">Employee performance</div>
-            <table className="workload-table" style={{ width: '100%' }}>
-              <thead>
-                <tr>
-                  <th>EMPLOYEE</th>
-                  <th>RESOLVED</th>
-                  <th>SLA%</th>
-                  <th>AVG</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.employee_performance.map((emp) => (
-                  <tr key={emp.id}>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)' }}>
-                        <div className={`avatar ${getAvatarColor(emp.name)}`}>
-                          {emp.initials}
-                        </div>
-                        <span>{emp.name}</span>
-                      </div>
-                    </td>
-                    <td>
-                      <span
+          {/* Charts Row */}
+          <div className="dashboard-grid">
+            {/* Ticket Volume */}
+            <div className="report-section" style={{ marginBottom: 0 }}>
+              <h3 className="report-section-title">
+                Ticket volume — {monthly_report.month} {monthly_report.year}
+              </h3>
+              <div style={{ fontSize: "var(--font-size-md)", color: "var(--color-text-muted)", marginBottom: "var(--space-3)" }}>
+                Daily ticket count
+              </div>
+              
+              {/* Simple bar chart representation */}
+              <div style={{ display: "flex", alignItems: "flex-end", gap: "2px", height: "150px", paddingBottom: "var(--space-4)" }}>
+                {monthly_report.daily_volume.slice(0, 21).map((day, idx) => {
+                  const height = Math.max((day.count / 10) * 100, 5);
+                  const isSpike = day.count > 5;
+                  return (
+                    <div key={day.date} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                      <div
                         style={{
-                          fontWeight: 'var(--font-weight-bold)',
-                          color: emp.resolved >= 30 ? 'var(--color-open)' :
-                            emp.resolved >= 20 ? 'var(--color-medium)' : 'var(--color-border)',
+                          width: "100%",
+                          height: `${height}%`,
+                          background: isSpike ? "var(--color-primary)" : "var(--color-primary-bg)",
+                          borderRadius: "2px 2px 0 0",
+                          position: "relative",
                         }}
                       >
-                        {emp.resolved}
-                      </span>
-                    </td>
-                    <td style={{ color: emp.sla_percent >= 90 ? 'var(--color-open-text)' : emp.sla_percent >= 80 ? 'var(--color-high-text)' : 'var(--color-text-light)' }}>
-                      {emp.sla_percent}%
-                    </td>
-                    <td>{emp.avg_time_hours}h</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Average resolution time */}
-          <div className="report-card">
-            <div className="report-card-title">Avg resolution time</div>
-            <div style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-text-light)', marginBottom: 'var(--spacing-xl)' }}>
-              Hours — weekly trend
+                        {isSpike && idx === 18 && (
+                          <div style={{
+                            position: "absolute",
+                            top: "-20px",
+                            left: "50%",
+                            transform: "translateX(-50%)",
+                            fontSize: "var(--font-size-base)",
+                            color: "var(--color-primary)",
+                            whiteSpace: "nowrap"
+                          }}>
+                            ↑ spike
+                          </div>
+                        )}
+                      </div>
+                      {(idx === 0 || idx === 6 || idx === 13 || idx === 18 || idx === 20) && (
+                        <div style={{ fontSize: "var(--font-size-base)", color: "var(--color-text-muted)", marginTop: "var(--space-1)" }}>
+                          {idx + 1}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Simple line chart representation */}
-            <div
-              style={{
-                height: '180px',
-                position: 'relative',
-                borderLeft: '1px solid var(--color-border)',
-                borderBottom: '1px solid var(--color-border)',
-                marginLeft: '30px',
-              }}
-            >
-              {/* Y-axis labels */}
-              <span style={{ position: 'absolute', left: '-30px', top: '-5px', fontSize: '10px', color: 'var(--color-text-light)' }}>6h</span>
-              <span style={{ position: 'absolute', left: '-30px', top: '40px', fontSize: '10px', color: 'var(--color-text-light)' }}>5h</span>
-              <span style={{ position: 'absolute', left: '-30px', top: '85px', fontSize: '10px', color: 'var(--color-text-light)' }}>4h</span>
-              <span style={{ position: 'absolute', left: '-30px', top: '130px', fontSize: '10px', color: 'var(--color-text-light)' }}>3h</span>
-
-              {/* Line chart points */}
-              {data.weekly_resolution.map((week, idx) => {
-                const x = (idx / (data.weekly_resolution.length - 1)) * 280 + 20;
-                const y = 180 - ((week.avg_hours - 3) / 3 * 180);
-                return (
-                  <div
-                    key={week.week}
-                    style={{
-                      position: 'absolute',
-                      left: `${x}px`,
-                      top: `${y}px`,
-                      width: '8px',
-                      height: '8px',
-                      background: 'var(--color-primary)',
-                      borderRadius: '50%',
-                      transform: 'translate(-50%, -50%)',
-                    }}
-                  />
-                );
-              })}
-
-              {/* X-axis labels */}
-              <div style={{ position: 'absolute', bottom: '-25px', left: '0', right: '0', display: 'flex', justifyContent: 'space-between', padding: '0 10px' }}>
-                {data.weekly_resolution.map(week => (
-                  <span key={week.week} style={{ fontSize: '10px', color: 'var(--color-text-light)' }}>{week.week}</span>
+            {/* Tickets by Category */}
+            <div className="report-section" style={{ marginBottom: 0 }}>
+              <h3 className="report-section-title">Tickets by category</h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+                {monthly_report.tickets_by_category.map((item) => (
+                  <div key={item.category} style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                    <div style={{ width: "100px", fontSize: "var(--font-size-md)", color: "var(--color-text-secondary)" }}>
+                      {item.category.split("/")[0].trim()}
+                    </div>
+                    <div style={{ flex: 1, background: "var(--color-bg-page)", borderRadius: "var(--radius-sm)", height: "20px", overflow: "hidden" }}>
+                      <div
+                        style={{
+                          width: `${(item.count / maxCategory) * 100}%`,
+                          height: "100%",
+                          background: "var(--color-primary)",
+                          borderRadius: "var(--radius-sm)",
+                        }}
+                      />
+                    </div>
+                    <div style={{ width: "30px", fontSize: "var(--font-size-md)", fontWeight: "var(--font-weight-medium)", textAlign: "right" }}>
+                      {item.count}
+                    </div>
+                  </div>
                 ))}
               </div>
+            </div>
+          </div>
 
-              {/* Values */}
-              <span style={{ position: 'absolute', left: '20px', top: '110px', fontSize: '10px', color: 'var(--color-primary)' }}>4.1h</span>
-              <span style={{ position: 'absolute', right: '20px', top: '30px', fontSize: '10px', color: 'var(--color-primary)' }}>3.2h</span>
+          {/* Second Row */}
+          <div className="dashboard-grid">
+            {/* Employee Performance */}
+            <div className="report-section" style={{ marginBottom: 0 }}>
+              <h3 className="report-section-title">Employee performance</h3>
+              <table className="workload-table">
+                <thead>
+                  <tr>
+                    <th>EMPLOYEE</th>
+                    <th>RESOLVED</th>
+                    <th>SLA%</th>
+                    <th>AVG</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {employee_performance.map((emp) => {
+                    const initials = getInitials(emp.employee_name);
+                    return (
+                      <tr key={emp.employee_id}>
+                        <td>
+                          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                            <div
+                              className="assignee-avatar"
+                              style={{ backgroundColor: getAvatarColor(initials) }}
+                            >
+                              {initials}
+                            </div>
+                            <span>
+                              {emp.employee_name.split(" ")[0]} {emp.employee_name.split(" ")[1]?.[0]}.
+                            </span>
+                          </div>
+                        </td>
+                        <td style={{ fontWeight: "var(--font-weight-medium)" }}>{emp.resolved_count}</td>
+                        <td style={{ color: emp.sla_percent >= 90 ? "var(--color-success)" : emp.sla_percent >= 80 ? "var(--color-warning)" : "var(--color-error)" }}>
+                          {emp.sla_percent}%
+                        </td>
+                        <td>{emp.avg_resolve_time_hours}h</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
 
-            {/* Improvement indicator */}
-            {data.comparison_improvement && (
-              <div
-                style={{
-                  marginTop: 'var(--spacing-xl)',
-                  background: 'var(--color-primary-bg)',
-                  padding: 'var(--spacing-sm) var(--spacing-md)',
-                  borderRadius: 'var(--radius-md)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 'var(--spacing-xs)',
-                }}
-              >
-                <TrendingDown className="icon-sm" style={{ color: 'var(--color-resolved-text)' }} />
-                <span style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-resolved-text)' }}>
-                  {data.comparison_improvement}% improvement vs Jun 2026
+            {/* Resolution Time Trend */}
+            <div className="report-section" style={{ marginBottom: 0 }}>
+              <h3 className="report-section-title">Avg resolution time</h3>
+              <div style={{ fontSize: "var(--font-size-md)", color: "var(--color-text-muted)", marginBottom: "var(--space-3)" }}>
+                Hours — weekly trend
+              </div>
+              
+              {/* Simple line chart representation */}
+              <div style={{ 
+                display: "flex", 
+                alignItems: "flex-end", 
+                justifyContent: "space-around",
+                height: "100px", 
+                paddingBottom: "var(--space-4)",
+                borderBottom: "1px solid var(--color-border)",
+                marginBottom: "var(--space-3)"
+              }}>
+                {[4.1, 3.8, 3.5, 3.2].map((value, idx) => (
+                  <div key={idx} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--space-2)" }}>
+                    <div style={{ 
+                      width: "12px", 
+                      height: `${(value / 6) * 100}%`, 
+                      background: "var(--color-primary)",
+                      borderRadius: "var(--radius-sm)"
+                    }} />
+                    <div style={{ fontSize: "var(--font-size-base)", color: "var(--color-text-muted)" }}>
+                      W{idx + 1}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div>
+                  <span style={{ fontSize: "var(--font-size-4xl)", fontWeight: "var(--font-weight-bold)" }}>
+                    {monthly_report.avg_resolve_time_hours}h
+                  </span>
+                </div>
+                {previous_period_comparison && (
+                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-1)", color: "var(--color-success)" }}>
+                    <TrendingDown size={16} />
+                    <span style={{ fontSize: "var(--font-size-md)" }}>
+                      {Math.abs(previous_period_comparison)}% improvement vs Jun 2026
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Third Row */}
+          <div className="dashboard-grid">
+            {/* SLA Compliance */}
+            <div className="report-section" style={{ marginBottom: 0 }}>
+              <h3 className="report-section-title">SLA compliance</h3>
+              <table className="workload-table">
+                <thead>
+                  <tr>
+                    <th>PRIORITY</th>
+                    <th>TARGET</th>
+                    <th>ACTUAL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sla_compliance.map((item) => {
+                    const isOverTarget = item.actual_avg_hours > item.target_hours;
+                    return (
+                      <tr key={item.priority}>
+                        <td>
+                          <span className={`badge badge-${item.priority}`}>
+                            {item.priority.charAt(0).toUpperCase() + item.priority.slice(1)}
+                          </span>
+                        </td>
+                        <td>{getPriorityTarget(item.priority)}</td>
+                        <td style={{ color: isOverTarget ? "var(--color-error)" : "var(--color-success)" }}>
+                          {item.actual_avg_hours}h
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              
+              <div style={{ 
+                marginTop: "var(--space-4)", 
+                padding: "var(--space-3)", 
+                background: "var(--color-primary-bg)", 
+                borderRadius: "var(--radius-md)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}>
+                <span style={{ fontSize: "var(--font-size-md)", color: "var(--color-text-secondary)" }}>
+                  Overall SLA compliance
+                </span>
+                <span style={{ fontSize: "var(--font-size-3xl)", fontWeight: "var(--font-weight-bold)", color: "var(--color-primary)" }}>
+                  {monthly_report.sla_met_percent}%
                 </span>
               </div>
-            )}
-          </div>
-
-          {/* SLA compliance */}
-          <div className="report-card">
-            <div className="report-card-title">SLA compliance</div>
-            <table className="sla-table" style={{ width: '100%' }}>
-              <thead>
-                <tr>
-                  <th>PRIORITY</th>
-                  <th>TARGET</th>
-                  <th>ACTUAL</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.sla_compliance.map((sla) => (
-                  <tr
-                    key={sla.priority}
-                    style={{
-                      background: !sla.is_met && sla.priority === 'critical' ? '#FFF1F2' : 'transparent',
-                    }}
-                  >
-                    <td>
-                      <span className={`badge badge-${sla.priority}`}>
-                        {sla.priority.charAt(0).toUpperCase() + sla.priority.slice(1)}
-                      </span>
-                    </td>
-                    <td>{sla.target_hours}h</td>
-                    <td className={sla.is_met ? 'met' : 'not-met'}>
-                      {sla.actual_hours}h
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* Overall SLA */}
-            <div className="overall-stat" style={{ marginTop: 'var(--spacing-lg)' }}>
-              <div className="overall-stat-value">{data.overall_sla_percent}%</div>
-              <div className="overall-stat-label">Overall SLA compliance</div>
             </div>
 
-            {/* CSAT */}
-            <div
-              style={{
-                marginTop: 'var(--spacing-md)',
-                background: '#F0FDF4',
-                padding: 'var(--spacing-md)',
-                borderRadius: 'var(--radius-md)',
-                textAlign: 'center',
-              }}
-            >
-              <div style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-open-text)' }}>
-                Customer satisfaction
-              </div>
-              <div
-                style={{
-                  fontSize: '18px',
-                  fontWeight: 'var(--font-weight-bold)',
-                  color: 'var(--color-open-text)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 'var(--spacing-xs)',
-                }}
-              >
-                {data.csat_score} / 5.0 <Star className="icon-sm" style={{ fill: 'var(--color-open-text)' }} />
+            {/* Customer Satisfaction */}
+            <div className="report-section" style={{ marginBottom: 0 }}>
+              <h3 className="report-section-title">Customer satisfaction</h3>
+              <div style={{ 
+                display: "flex", 
+                flexDirection: "column", 
+                alignItems: "center", 
+                justifyContent: "center",
+                padding: "var(--space-8)",
+                background: "var(--color-bg-page)",
+                borderRadius: "var(--radius-md)"
+              }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", marginBottom: "var(--space-2)" }}>
+                  <span style={{ fontSize: "48px", fontWeight: "var(--font-weight-bold)", color: "var(--color-text-primary)" }}>
+                    {monthly_report.csat_score}
+                  </span>
+                  <span style={{ fontSize: "var(--font-size-3xl)", color: "var(--color-text-muted)" }}>
+                    / 5.0
+                  </span>
+                  <Star size={32} fill="var(--color-warning)" stroke="var(--color-warning)" />
+                </div>
+                
+                {/* Star rating display */}
+                <div style={{ display: "flex", gap: "var(--space-1)" }}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      size={24}
+                      fill={star <= Math.round(monthly_report.csat_score) ? "var(--color-warning)" : "var(--color-border)"}
+                      stroke={star <= Math.round(monthly_report.csat_score) ? "var(--color-warning)" : "var(--color-border)"}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -387,5 +411,3 @@ function Reports() {
     </>
   );
 }
-
-export default Reports;

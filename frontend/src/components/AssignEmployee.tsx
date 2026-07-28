@@ -1,422 +1,498 @@
-import { useState, useEffect } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Search, Check } from 'lucide-react';
-import { getRequest, getAvailableEmployees, assignRequest, updateRequestStatus, addInternalNote } from '../api-client';
-import type { RequestWithActivity, EmployeeWithMetrics, Status } from '../types';
-import { CATEGORY_LABELS, PRIORITY_LABELS, STATUS_LABELS, ROLE_LABELS } from '../types';
+import { useState, useEffect } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import { Search, Check, AlertTriangle, Clock, User } from "lucide-react";
+import {
+  getRequest,
+  getEmployees,
+  assignRequest,
+  updateRequestStatus,
+  getRequestActivity,
+  addInternalNote,
+  getInternalNotes,
+} from "../api-client";
+import type {
+  Request,
+  EmployeeWithMetrics,
+  ActivityLog,
+  InternalNote,
+  Status,
+} from "../types";
 
-function AssignEmployee() {
+const AVATAR_COLORS: Record<string, string> = {
+  JD: "var(--avatar-purple)",
+  KP: "var(--avatar-teal)",
+  SP: "var(--avatar-pink)",
+  RT: "var(--color-high)",
+  AD: "var(--color-primary)",
+  SL: "var(--color-primary-light)",
+  MC: "var(--avatar-teal)",
+};
+
+function getInitials(name: string): string {
+  const parts = name.split(" ");
+  if (parts.length >= 2) {
+    return parts[0][0] + parts[parts.length - 1][0];
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+function getAvatarColor(initials: string): string {
+  return AVATAR_COLORS[initials] || "var(--avatar-purple)";
+}
+
+function formatDateTime(dateString: string): string {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function formatTime(dateString: string): string {
+  const date = new Date(dateString);
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function getSlaRemaining(deadline: string): { hours: number; text: string } {
+  const deadlineDate = new Date(deadline);
+  const now = new Date();
+  const diffMs = deadlineDate.getTime() - now.getTime();
+  const hours = Math.round(diffMs / (1000 * 60 * 60));
+  
+  if (hours < 0) {
+    return { hours, text: `${Math.abs(hours)} hours overdue` };
+  }
+  return { hours, text: `${hours} hours remaining` };
+}
+
+function getRoleLabel(role: string): string {
+  const roleMap: Record<string, string> = {
+    junior_engineer: "Junior Engineer",
+    mid_engineer: "Mid Engineer",
+    senior_engineer: "Senior Engineer",
+    admin: "Admin",
+  };
+  return roleMap[role] || role;
+}
+
+function getAvailabilityLabel(availability: string): string {
+  const availMap: Record<string, string> = {
+    available: "Available",
+    busy: "Busy",
+    on_leave: "On leave",
+    unavailable: "Unavailable",
+  };
+  return availMap[availability] || availability;
+}
+
+export default function AssignEmployee() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [request, setRequest] = useState<RequestWithActivity | null>(null);
-  const [employees, setEmployees] = useState<EmployeeWithMetrics[]>([]);
+  
+  const [request, setRequest] = useState<Request | null>(null);
+  const [allEmployees, setAllEmployees] = useState<EmployeeWithMetrics[]>([]);
+  const [activities, setActivities] = useState<ActivityLog[]>([]);
+  const [, setNotes] = useState<InternalNote[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
-  const [newStatus, setNewStatus] = useState<Status>('open');
-  const [internalNote, setInternalNote] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState<Status>("open");
+  const [newNote, setNewNote] = useState("");
+  const [assigning, setAssigning] = useState(false);
+
+  // Admin employee ID for actions
+  const [adminId, setAdminId] = useState<string>("");
 
   useEffect(() => {
-    if (id) {
-      loadData();
-    }
+    if (!id) return;
+    
+    setLoading(true);
+    Promise.all([
+      getRequest(id),
+      getEmployees(),
+      getRequestActivity(id),
+      getInternalNotes(id),
+    ])
+      .then(([requestData, employeesData, activityData, notesData]) => {
+        setRequest(requestData);
+        setSelectedStatus(requestData.status);
+        setAllEmployees(employeesData);
+        setActivities(activityData);
+        setNotes(notesData);
+        
+        // Find admin for actor_id
+        const admin = employeesData.find((e) => e.role === "admin");
+        if (admin) {
+          setAdminId(admin.id);
+        }
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, [id]);
 
-  useEffect(() => {
-    loadEmployees();
-  }, [searchQuery]);
+  const filteredEmployees = allEmployees.filter((emp) => {
+    if (emp.role === "admin") return false; // Don't show admin in assignment list
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      emp.name.toLowerCase().includes(query) ||
+      emp.skills.some((s) => s.toLowerCase().includes(query)) ||
+      emp.specialization.toLowerCase().includes(query)
+    );
+  });
 
-  const loadData = async () => {
+  const handleAssign = async (employeeId: string) => {
+    if (!id || !adminId) return;
+    
+    setAssigning(true);
     try {
-      const reqData = await getRequest(id!);
-      setRequest(reqData);
-      setNewStatus(reqData.status);
-      setSelectedEmployeeId(reqData.assignee_id);
-    } catch (error) {
-      console.error('Failed to load request:', error);
+      const updated = await assignRequest(id, { assignee_id: employeeId }, adminId);
+      setRequest(updated);
+      
+      // Refresh activity
+      const activityData = await getRequestActivity(id);
+      setActivities(activityData);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to assign employee");
     } finally {
-      setLoading(false);
+      setAssigning(false);
     }
   };
 
-  const loadEmployees = async () => {
+  const handleStatusChange = async (newStatus: Status) => {
+    if (!id || !adminId || newStatus === request?.status) return;
+    
     try {
-      const data = await getAvailableEmployees(searchQuery || undefined);
-      setEmployees(data);
-    } catch (error) {
-      console.error('Failed to load employees:', error);
+      const updated = await updateRequestStatus(id, { status: newStatus }, adminId);
+      setRequest(updated);
+      setSelectedStatus(newStatus);
+      
+      // Refresh activity
+      const activityData = await getRequestActivity(id);
+      setActivities(activityData);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to update status");
     }
   };
 
-  const handleConfirmAssignment = async () => {
-    if (!request) return;
-
-    setSubmitting(true);
+  const handleAddNote = async () => {
+    if (!id || !adminId || !newNote.trim()) return;
+    
     try {
-      // Update status if changed
-      if (newStatus !== request.status) {
-        await updateRequestStatus(request.id, { status: newStatus });
-      }
-
-      // Assign employee if selected
-      if (selectedEmployeeId && selectedEmployeeId !== request.assignee_id) {
-        await assignRequest(request.id, { assignee_id: selectedEmployeeId });
-      }
-
-      // Add internal note if provided
-      if (internalNote.trim()) {
-        await addInternalNote(request.id, { content: internalNote });
-      }
-
-      navigate('/');
-    } catch (error) {
-      console.error('Failed to update request:', error);
-      alert('Failed to update request');
-    } finally {
-      setSubmitting(false);
+      await addInternalNote(id, { content: newNote }, adminId);
+      setNewNote("");
+      
+      // Refresh notes and activity
+      const [notesData, activityData] = await Promise.all([
+        getInternalNotes(id),
+        getRequestActivity(id),
+      ]);
+      setNotes(notesData);
+      setActivities(activityData);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to add note");
     }
-  };
-
-  const getInitials = (name: string): string => {
-    const parts = name.split(' ');
-    if (parts.length >= 2) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return name.substring(0, 2).toUpperCase();
-  };
-
-  const getAvatarColor = (name: string): string => {
-    const colors = ['avatar-purple', 'avatar-green', 'avatar-pink', 'avatar-blue'];
-    const index = name.charCodeAt(0) % colors.length;
-    return colors[index];
-  };
-
-  const formatDateTime = (dateStr: string): string => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    }) + ' ' + date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    });
-  };
-
-  const formatActivityTime = (dateStr: string): string => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-    }) + ', ' + date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    });
   };
 
   if (loading) {
     return (
       <>
-        <header className="main-header">
-          <div className="main-header-breadcrumb">
-            <Link to="/" style={{ textDecoration: 'none', color: 'var(--color-text-light)' }}>
-              Requests
-            </Link>
-            <span>/</span>
-            <strong>Loading...</strong>
+        <header className="page-header">
+          <div className="page-breadcrumb">
+            <Link to="/" className="breadcrumb-link">Requests</Link>
+            <span style={{ color: "var(--color-text-muted)" }}>/</span>
+            <span className="breadcrumb-current">Loading...</span>
           </div>
         </header>
-        <div style={{ padding: 'var(--spacing-2xl)', color: 'var(--color-text-muted)' }}>
-          Loading...
-        </div>
+        <div className="loading">Loading ticket details...</div>
       </>
     );
   }
 
-  if (!request) {
+  if (error || !request) {
     return (
       <>
-        <header className="main-header">
-          <div className="main-header-breadcrumb">
-            <Link to="/" style={{ textDecoration: 'none', color: 'var(--color-text-light)' }}>
-              Requests
-            </Link>
-            <span>/</span>
-            <strong>Not Found</strong>
+        <header className="page-header">
+          <div className="page-breadcrumb">
+            <Link to="/" className="breadcrumb-link">Requests</Link>
+            <span style={{ color: "var(--color-text-muted)" }}>/</span>
+            <span className="breadcrumb-current">Error</span>
           </div>
         </header>
-        <div style={{ padding: 'var(--spacing-2xl)', color: 'var(--color-text-muted)' }}>
-          Request not found
-        </div>
+        <div className="error">{error || "Request not found"}</div>
       </>
     );
   }
 
-  const slaDeadline = new Date(request.sla_deadline);
-  const slaResponse = new Date(request.sla_response_deadline);
-  const now = new Date();
-  const hoursRemaining = Math.max(0, Math.floor((slaDeadline.getTime() - now.getTime()) / (1000 * 60 * 60)));
+  const slaInfo = getSlaRemaining(request.sla_deadline);
 
   return (
     <>
-      <header className="main-header">
-        <div className="main-header-breadcrumb">
-          <Link to="/" style={{ textDecoration: 'none', color: 'var(--color-text-light)' }}>
-            Requests
-          </Link>
-          <span>/</span>
-          <strong>{request.ticket_id} — Assign Employee</strong>
+      <header className="page-header">
+        <div className="page-breadcrumb">
+          <Link to="/" className="breadcrumb-link">Requests</Link>
+          <span style={{ color: "var(--color-text-muted)" }}>/</span>
+          <span className="breadcrumb-current">{request.ticket_id} — Assign Employee</span>
         </div>
       </header>
 
-      <div className="assign-panel">
-        {/* Left: Ticket Details */}
-        <div className="assign-details">
-          {/* Priority stripe at top */}
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '6px',
-              background: request.priority === 'critical' ? 'var(--color-critical)' :
-                request.priority === 'high' ? 'var(--color-high)' :
-                  request.priority === 'medium' ? 'var(--color-medium)' :
-                    'var(--color-low)',
-            }}
-          />
-
-          <div className="ticket-header" style={{ marginTop: 'var(--spacing-md)' }}>
-            <span className="ticket-id">{request.ticket_id}</span>
-            <span className={`badge badge-${request.priority}`}>
-              {PRIORITY_LABELS[request.priority]}
-            </span>
-            <span className={`badge badge-${request.status.replace('_', '-')}`}>
-              {STATUS_LABELS[request.status]}
-            </span>
-          </div>
-
-          <h2 className="ticket-title">{request.title}</h2>
-
-          <div className="ticket-meta">
-            <div className="ticket-meta-item">
-              <span className="ticket-meta-label">Reported by</span>
-              <span className="ticket-meta-value">{request.reporter_name}</span>
-            </div>
-            <div className="ticket-meta-item">
-              <span className="ticket-meta-label">Category</span>
-              <span className="ticket-meta-value">{CATEGORY_LABELS[request.category]}</span>
-            </div>
-            <div className="ticket-meta-item">
-              <span className="ticket-meta-label">Created</span>
-              <span className="ticket-meta-value">{formatDateTime(request.created_at)}</span>
-            </div>
-            <div className="ticket-meta-item">
-              <span className="ticket-meta-label">SLA deadline</span>
-              <span className="ticket-meta-value" style={{ color: 'var(--color-critical)' }}>
-                {formatDateTime(request.sla_deadline)}
+      <div className="page-body" style={{ display: "flex", overflow: "hidden", gap: 0 }}>
+        {/* Left Panel - Ticket Details */}
+        <div style={{ flex: "1 1 55%", overflow: "auto", borderRight: "1px solid var(--color-border)" }}>
+          <div className="ticket-detail-panel" style={{ border: "none", margin: 0 }}>
+            <div className="ticket-detail-header">
+              <span className="ticket-detail-id">{request.ticket_id}</span>
+              <span className={`badge badge-${request.priority}`}>
+                {request.priority.charAt(0).toUpperCase() + request.priority.slice(1)}
+              </span>
+              <span className={`badge badge-${request.status.replace("_", "-")}`}>
+                {request.status === "in_progress" ? "In Progress" : 
+                  request.status.charAt(0).toUpperCase() + request.status.slice(1)}
               </span>
             </div>
-            {request.affected_service && (
-              <div className="ticket-meta-item">
-                <span className="ticket-meta-label">Affected service</span>
-                <span className="ticket-meta-value">{request.affected_service}</span>
-              </div>
-            )}
-            {request.location && (
-              <div className="ticket-meta-item">
-                <span className="ticket-meta-label">Location</span>
-                <span className="ticket-meta-value">{request.location}</span>
-              </div>
-            )}
-          </div>
 
-          <div className="ticket-description">
-            <div className="ticket-description-title">Description</div>
-            <div className="ticket-description-text">{request.description}</div>
-          </div>
+            <div style={{ padding: "var(--space-4) var(--space-5)" }}>
+              <h2 className="ticket-detail-title" style={{ marginBottom: "var(--space-4)" }}>
+                {request.title}
+              </h2>
 
-          {/* Update status */}
-          <div style={{ marginBottom: 'var(--spacing-xl)' }}>
-            <label className="form-label">Update status</label>
-            <select
-              className="form-input form-select"
-              style={{ width: '240px' }}
-              value={newStatus}
-              onChange={(e) => setNewStatus(e.target.value as Status)}
-            >
-              <option value="open">Open</option>
-              <option value="in_progress">In Progress</option>
-              <option value="resolved">Resolved</option>
-              <option value="closed">Closed</option>
-            </select>
-          </div>
-
-          {/* Internal note */}
-          <div style={{ marginBottom: 'var(--spacing-xl)' }}>
-            <label className="form-label">Internal note</label>
-            <textarea
-              className="form-input form-textarea"
-              placeholder="Add a note visible only to the team…"
-              value={internalNote}
-              onChange={(e) => setInternalNote(e.target.value)}
-              style={{ height: '80px' }}
-            />
-          </div>
-
-          {/* Activity log */}
-          <div className="ticket-section-title">Activity</div>
-          <div
-            style={{
-              background: 'var(--color-bg)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-md)',
-              padding: 'var(--spacing-md)',
-              maxHeight: '200px',
-              overflowY: 'auto',
-            }}
-          >
-            <div className="activity-list">
-              {request.activities.map((activity) => (
-                <div key={activity.id} className="activity-item">
-                  <div className="activity-text">{activity.description}</div>
-                  <div className="activity-time">{formatActivityTime(activity.created_at)}</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)", marginBottom: "var(--space-4)" }}>
+                <div className="ticket-info-section">
+                  <div className="ticket-info-label">Reported by</div>
+                  <div className="ticket-info-value">{request.reporter_name}</div>
                 </div>
-              ))}
+                <div className="ticket-info-section">
+                  <div className="ticket-info-label">Category</div>
+                  <div className="ticket-info-value">{request.category}</div>
+                </div>
+                <div className="ticket-info-section">
+                  <div className="ticket-info-label">Created</div>
+                  <div className="ticket-info-value">{formatDateTime(request.created_at)}</div>
+                </div>
+                <div className="ticket-info-section">
+                  <div className="ticket-info-label">SLA deadline</div>
+                  <div className="ticket-info-value" style={{ color: slaInfo.hours < 2 ? "var(--color-error)" : undefined }}>
+                    {formatDateTime(request.sla_deadline)}
+                  </div>
+                </div>
+                {request.affected_service && (
+                  <div className="ticket-info-section">
+                    <div className="ticket-info-label">Affected service</div>
+                    <div className="ticket-info-value">{request.affected_service}</div>
+                  </div>
+                )}
+                {request.location && (
+                  <div className="ticket-info-section">
+                    <div className="ticket-info-label">Location</div>
+                    <div className="ticket-info-value">{request.location}</div>
+                  </div>
+                )}
+              </div>
+
+              <div className="ticket-info-section" style={{ marginBottom: "var(--space-4)" }}>
+                <div className="ticket-info-label">Description</div>
+                <p className="ticket-description">{request.description}</p>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)", marginBottom: "var(--space-4)" }}>
+                <div className="form-group">
+                  <label className="form-label">Update status</label>
+                  <select
+                    className="form-select"
+                    value={selectedStatus}
+                    onChange={(e) => handleStatusChange(e.target.value as Status)}
+                  >
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: "var(--space-4)" }}>
+                <label className="form-label">Internal note</label>
+                <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Add a note visible only to the team…"
+                    value={newNote}
+                    onChange={(e) => setNewNote(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleAddNote()}
+                  />
+                  <button className="btn btn-secondary btn-sm" onClick={handleAddNote}>
+                    Add
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="activity-log">
+              <h3 className="activity-title">Activity</h3>
+              {activities.length === 0 ? (
+                <p style={{ color: "var(--color-text-muted)", fontSize: "var(--font-size-md)" }}>
+                  No activity yet
+                </p>
+              ) : (
+                activities.map((activity) => (
+                  <div key={activity.id} className="activity-item">
+                    <div className="activity-icon">
+                      {activity.action_type === "assigned" ? (
+                        <User size={14} style={{ color: "var(--color-primary)" }} />
+                      ) : activity.action_type === "status_changed" ? (
+                        <Clock size={14} style={{ color: "var(--color-primary)" }} />
+                      ) : (
+                        <Check size={14} style={{ color: "var(--color-primary)" }} />
+                      )}
+                    </div>
+                    <div className="activity-content">
+                      <div className="activity-description">{activity.description}</div>
+                      <div className="activity-time">{formatDateTime(activity.created_at)}</div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>
 
-        {/* Right: Employee Assignment */}
-        <div className="assign-sidebar">
-          <div className="employee-list-title">Assign Employee</div>
+        {/* Right Panel - Employee Assignment */}
+        <div style={{ flex: "1 1 45%", overflow: "auto", background: "var(--color-bg-page)" }}>
+          <div style={{ padding: "var(--space-4) var(--space-5)" }}>
+            <h3 style={{ fontSize: "var(--font-size-2xl)", fontWeight: "var(--font-weight-bold)", marginBottom: "var(--space-4)" }}>
+              Assign Employee
+            </h3>
 
-          {/* Search */}
-          <div className="search-input" style={{ marginBottom: 'var(--spacing-lg)', width: '100%' }}>
-            <Search className="icon-sm" style={{ color: 'var(--color-text-light)' }} />
-            <input
-              type="text"
-              placeholder="🔍 Search by name or skill…"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+            <div style={{ marginBottom: "var(--space-4)" }}>
+              <label className="form-label">Search employee</label>
+              <div className="search-input" style={{ background: "var(--color-bg-white)" }}>
+                <Search size={14} />
+                <input
+                  type="text"
+                  placeholder="Search by name or skill…"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </div>
 
-          {/* Employee list */}
-          <div className="employee-list">
-            {employees.map((emp) => {
-              const isAssigned = emp.id === selectedEmployeeId;
-              const isOnLeave = emp.availability === 'on_leave' || emp.availability === 'unavailable';
-
-              return (
-                <div
-                  key={emp.id}
-                  className={`employee-card ${isAssigned ? 'assigned' : ''}`}
-                  style={{ opacity: isOnLeave ? 0.7 : 1 }}
-                >
-                  <div className={`employee-card-avatar ${getAvatarColor(emp.name)}`}>
-                    {getInitials(emp.name)}
-                  </div>
-                  <div className="employee-card-info">
-                    <div className="employee-card-name">{emp.name}</div>
-                    <div className="employee-card-role">
-                      {emp.specialization} · {ROLE_LABELS[emp.role].replace(' Engineer', '')}
+            <div className="employee-list" style={{ background: "var(--color-bg-white)", border: "1px solid var(--color-border)", borderRadius: "var(--radius-md)" }}>
+              {filteredEmployees.map((employee) => {
+                const initials = getInitials(employee.name);
+                const isAssigned = request.assignee_id === employee.id;
+                const isUnavailable = employee.availability === "on_leave" || employee.availability === "unavailable";
+                
+                return (
+                  <div
+                    key={employee.id}
+                    className={`employee-item ${isUnavailable ? "unavailable" : ""} ${isAssigned ? "assigned" : ""}`}
+                  >
+                    <div
+                      className="assignee-avatar"
+                      style={{ 
+                        backgroundColor: getAvatarColor(initials),
+                        width: "32px",
+                        height: "32px",
+                        fontSize: "10px"
+                      }}
+                    >
+                      {initials}
                     </div>
-                    <div className="employee-card-stats">
-                      {isOnLeave && emp.leave_end ? (
-                        `On leave until ${new Date(emp.leave_end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                    <div className="employee-details">
+                      <div className="employee-name-large">{employee.name}</div>
+                      <div className="employee-skills">
+                        {employee.specialization} · {getRoleLabel(employee.role)}
+                      </div>
+                      <div className="employee-skills">
+                        {isUnavailable && employee.leave_end ? (
+                          `On leave until ${new Date(employee.leave_end).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+                        ) : (
+                          `${employee.active_tickets} active tickets · Avg resolve: ${employee.avg_resolve_time_hours}h`
+                        )}
+                      </div>
+                    </div>
+                    <div className="employee-status">
+                      {isAssigned ? (
+                        <span style={{ color: "var(--color-success)", fontSize: "var(--font-size-md)" }}>
+                          ✓ Assigned
+                        </span>
+                      ) : isUnavailable ? (
+                        <span className={`availability-badge ${employee.availability}`}>
+                          {getAvailabilityLabel(employee.availability)}
+                        </span>
                       ) : (
-                        `${emp.active_tickets} active tickets · Avg resolve: ${emp.avg_resolve_time_hours}h`
+                        <button
+                          className="btn btn-primary btn-sm"
+                          onClick={() => handleAssign(employee.id)}
+                          disabled={assigning}
+                        >
+                          Assign
+                        </button>
+                      )}
+                      {!isAssigned && !isUnavailable && (
+                        <span className={`availability-badge ${employee.availability}`} style={{ marginTop: "var(--space-1)", display: "block" }}>
+                          {getAvailabilityLabel(employee.availability)}
+                        </span>
                       )}
                     </div>
                   </div>
-                  <div className="employee-card-action">
-                    {isAssigned ? (
-                      <button
-                        className="btn btn-primary btn-sm"
-                        style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
-                      >
-                        <Check className="icon-sm" /> Assigned
-                      </button>
-                    ) : isOnLeave ? (
-                      <button className="btn btn-secondary btn-sm" disabled>
-                        Unavailable
-                      </button>
-                    ) : (
-                      <button
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => setSelectedEmployeeId(emp.id)}
-                      >
-                        Assign
-                      </button>
-                    )}
-                    <span className={`availability-badge ${emp.availability.replace('_', '-')}`}>
-                      {emp.availability === 'available' ? 'Available' :
-                        emp.availability === 'busy' ? 'Busy' :
-                          emp.availability === 'on_leave' ? 'On leave' : 'Unavailable'}
-                    </span>
+                );
+              })}
+            </div>
+
+            {/* SLA Reminder */}
+            <div style={{ 
+              marginTop: "var(--space-4)",
+              padding: "var(--space-3) var(--space-4)",
+              background: "var(--color-critical-bg)",
+              border: "1px solid var(--color-critical)",
+              borderRadius: "var(--radius-md)"
+            }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: "var(--space-2)" }}>
+                <AlertTriangle size={16} style={{ color: "var(--color-critical)", flexShrink: 0, marginTop: "2px" }} />
+                <div>
+                  <div style={{ fontWeight: "var(--font-weight-medium)", color: "var(--color-critical-text)", marginBottom: "var(--space-1)" }}>
+                    SLA reminder
+                  </div>
+                  <div style={{ fontSize: "var(--font-size-md)", color: "var(--color-critical-text)" }}>
+                    This is a {request.priority.charAt(0).toUpperCase() + request.priority.slice(1)} ticket. 
+                    Response required by {formatTime(request.sla_response_deadline)} today.
+                  </div>
+                  <div style={{ fontSize: "var(--font-size-md)", color: "var(--color-critical-text)" }}>
+                    Resolution deadline: {formatTime(request.sla_deadline)} — {slaInfo.text}.
                   </div>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* SLA Reminder */}
-          {request.priority === 'critical' && (
-            <div className="sla-reminder">
-              <div className="sla-reminder-title">SLA reminder</div>
-              <div className="sla-reminder-text">
-                This is a Critical ticket. Response required by {
-                  slaResponse.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-                } today.
-                <br />
-                Resolution deadline: {
-                  slaDeadline.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-                } — {hoursRemaining} hours remaining.
               </div>
             </div>
-          )}
 
-          {/* Override due date */}
-          <div style={{ marginTop: 'var(--spacing-lg)' }}>
-            <label className="form-label">
-              Override due date <span style={{ color: 'var(--color-text-light)' }}>(optional)</span>
-            </label>
-            <input
-              type="text"
-              className="form-input"
-              defaultValue={formatDateTime(request.sla_deadline)}
-              style={{ width: '260px' }}
-            />
-          </div>
-
-          {/* Action buttons */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginTop: 'var(--spacing-xl)',
-              paddingTop: 'var(--spacing-lg)',
-              borderTop: '1px solid var(--color-border)',
-            }}
-          >
-            <Link to="/" className="btn btn-secondary">Cancel</Link>
-            <button
-              className="btn btn-primary"
-              onClick={handleConfirmAssignment}
-              disabled={submitting}
-            >
-              {submitting ? 'Saving...' : 'Confirm assignment'}
-            </button>
+            {/* Actions */}
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "var(--space-5)" }}>
+              <Link to="/" className="btn btn-secondary">
+                Cancel
+              </Link>
+              <button 
+                className="btn btn-primary"
+                onClick={() => navigate("/")}
+              >
+                Confirm assignment
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </>
   );
 }
-
-export default AssignEmployee;
