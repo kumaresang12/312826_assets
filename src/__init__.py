@@ -1,0 +1,1 @@
+# KB Draft Generator API package
