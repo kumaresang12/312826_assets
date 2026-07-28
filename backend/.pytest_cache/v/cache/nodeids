@@ -1,0 +1,21 @@
+[
+  "tests/test_api.py::test_add_internal_note",
+  "tests/test_api.py::test_assign_request",
+  "tests/test_api.py::test_create_request",
+  "tests/test_api.py::test_filter_requests_by_priority",
+  "tests/test_api.py::test_filter_requests_by_status",
+  "tests/test_api.py::test_get_dashboard",
+  "tests/test_api.py::test_get_employee_detail",
+  "tests/test_api.py::test_get_employee_not_found",
+  "tests/test_api.py::test_get_reports",
+  "tests/test_api.py::test_get_request_detail",
+  "tests/test_api.py::test_get_request_not_found",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_list_available_employees",
+  "tests/test_api.py::test_list_employees",
+  "tests/test_api.py::test_list_employees_with_search",
+  "tests/test_api.py::test_list_requests",
+  "tests/test_api.py::test_list_requests_with_status_filter",
+  "tests/test_api.py::test_search_employees",
+  "tests/test_api.py::test_update_request_status"
+]
