@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/api-client.ts","./src/main.tsx","./src/types.ts","./src/components/Avatar.tsx","./src/components/ConfirmModal.tsx","./src/components/Layout.tsx","./src/components/ProjectFormPage.tsx","./src/components/ProjectsPage.tsx","./src/components/StatusBadge.tsx","./src/components/UserFormPage.tsx","./src/components/UsersPage.tsx"],"version":"5.6.3"}

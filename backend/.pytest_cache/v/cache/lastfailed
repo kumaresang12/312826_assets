@@ -1,0 +1,13 @@
+{
+  "tests/test_api.py::test_health_check": true,
+  "tests/test_api.py::test_list_projects": true,
+  "tests/test_api.py::test_get_project_stats": true,
+  "tests/test_api.py::test_list_users": true,
+  "tests/test_api.py::test_get_user_stats": true,
+  "tests/test_api.py::test_create_project": true,
+  "tests/test_api.py::test_create_and_update_project": true,
+  "tests/test_api.py::test_create_user": true,
+  "tests/test_api.py::test_create_user_duplicate_email": true,
+  "tests/test_api.py::test_search_projects": true,
+  "tests/test_api.py::test_search_users": true
+}
