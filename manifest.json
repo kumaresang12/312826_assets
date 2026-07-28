@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-22601945",
+  "agent_id": "22601945-0992-48b9-a437-f97787b1dfd4",
+  "agent_name": "SupportMate",
+  "display_name": "SupportMate",
+  "description": "An AI customer support assistant that answers common questions, helps troubleshoot issues, explains products, and escalates complex cases when needed.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 43747,
+  "created_at": "2026-07-28T03:55:16.316578+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
