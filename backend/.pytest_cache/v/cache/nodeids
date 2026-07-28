@@ -1,0 +1,20 @@
+[
+  "tests/test_api.py::test_analytics_distribution",
+  "tests/test_api.py::test_analytics_summary",
+  "tests/test_api.py::test_analytics_trends",
+  "tests/test_api.py::test_analytics_trends_by_period",
+  "tests/test_api.py::test_create_feedback",
+  "tests/test_api.py::test_create_feedback_invalid_rating",
+  "tests/test_api.py::test_create_feedback_without_comment",
+  "tests/test_api.py::test_delete_feedback",
+  "tests/test_api.py::test_delete_feedback_not_found",
+  "tests/test_api.py::test_export_csv",
+  "tests/test_api.py::test_feedback_filter_by_rating",
+  "tests/test_api.py::test_feedback_pagination",
+  "tests/test_api.py::test_get_feedback_list",
+  "tests/test_api.py::test_get_feedback_not_found",
+  "tests/test_api.py::test_get_single_feedback",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_liveness_check",
+  "tests/test_api.py::test_readiness_check"
+]
