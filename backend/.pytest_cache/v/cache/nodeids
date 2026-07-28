@@ -1,0 +1,15 @@
+[
+  "tests/test_api.py::test_create_item_success",
+  "tests/test_api.py::test_delete_item_success",
+  "tests/test_api.py::test_get_item_not_found",
+  "tests/test_api.py::test_get_profile_success",
+  "tests/test_api.py::test_get_profile_unauthorized",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_list_items_success",
+  "tests/test_api.py::test_list_items_unauthorized",
+  "tests/test_api.py::test_login_invalid_credentials",
+  "tests/test_api.py::test_login_success",
+  "tests/test_api.py::test_register_success",
+  "tests/test_api.py::test_register_weak_password",
+  "tests/test_api.py::test_update_item_success"
+]
