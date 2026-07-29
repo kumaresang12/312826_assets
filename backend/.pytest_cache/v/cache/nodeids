@@ -1,0 +1,14 @@
+[
+  "tests/test_api.py::test_bulk_attendance",
+  "tests/test_api.py::test_cannot_mark_future_attendance",
+  "tests/test_api.py::test_create_attendance",
+  "tests/test_api.py::test_create_student",
+  "tests/test_api.py::test_create_student_duplicate_id",
+  "tests/test_api.py::test_delete_student",
+  "tests/test_api.py::test_get_attendance_by_date",
+  "tests/test_api.py::test_get_student_attendance_history",
+  "tests/test_api.py::test_get_student_not_found",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_list_students",
+  "tests/test_api.py::test_update_student"
+]
