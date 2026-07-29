@@ -1,0 +1,21 @@
+[
+  "tests/test_api.py::test_analytics_by_class[asyncio]",
+  "tests/test_api.py::test_analytics_low_attendance[asyncio]",
+  "tests/test_api.py::test_analytics_summary[asyncio]",
+  "tests/test_api.py::test_analytics_trends[asyncio]",
+  "tests/test_api.py::test_create_class[asyncio]",
+  "tests/test_api.py::test_create_student[asyncio]",
+  "tests/test_api.py::test_export_csv[asyncio]",
+  "tests/test_api.py::test_get_attendance_for_class[asyncio]",
+  "tests/test_api.py::test_get_class_students[asyncio]",
+  "tests/test_api.py::test_get_classes_admin[asyncio]",
+  "tests/test_api.py::test_get_me_authenticated[asyncio]",
+  "tests/test_api.py::test_get_me_unauthenticated[asyncio]",
+  "tests/test_api.py::test_get_students_admin[asyncio]",
+  "tests/test_api.py::test_get_students_unauthorized[asyncio]",
+  "tests/test_api.py::test_get_teacher_classes[asyncio]",
+  "tests/test_api.py::test_health_check[asyncio]",
+  "tests/test_api.py::test_login_failure[asyncio]",
+  "tests/test_api.py::test_login_success[asyncio]",
+  "tests/test_api.py::test_student_not_found[asyncio]"
+]
