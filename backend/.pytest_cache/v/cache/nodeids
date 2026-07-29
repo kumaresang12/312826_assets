@@ -1,0 +1,23 @@
+[
+  "tests/test_api.py::test_create_application",
+  "tests/test_api.py::test_emi_calculator",
+  "tests/test_api.py::test_get_application_not_found",
+  "tests/test_api.py::test_get_applications",
+  "tests/test_api.py::test_get_audit_logs",
+  "tests/test_api.py::test_get_collection_report",
+  "tests/test_api.py::test_get_customer_not_found",
+  "tests/test_api.py::test_get_customers",
+  "tests/test_api.py::test_get_dashboard_metrics",
+  "tests/test_api.py::test_get_loan_not_found",
+  "tests/test_api.py::test_get_loan_products",
+  "tests/test_api.py::test_get_loans",
+  "tests/test_api.py::test_get_npa_report",
+  "tests/test_api.py::test_get_payments",
+  "tests/test_api.py::test_get_pending_approvals",
+  "tests/test_api.py::test_get_product_not_found",
+  "tests/test_api.py::test_get_risk_rules",
+  "tests/test_api.py::test_get_user_not_found",
+  "tests/test_api.py::test_get_users",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_login"
+]
