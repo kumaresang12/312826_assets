@@ -8,7 +8,7 @@ import {
   BookOpen,
   UserPlus,
 } from "lucide-react";
-import type { Class, ClassCreate, ClassUpdate, Student, User } from "../types";
+import type { Class, ClassCreate, ClassUpdate, Student } from "../types";
 import {
   getClasses,
   createClass,
