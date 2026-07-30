@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-1e040430",
+  "agent_id": "1e040430-45ae-4e63-9bce-ede7a226d4e8",
+  "agent_name": "vanakam",
+  "display_name": "vanakam",
+  "description": "hello greet me ",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 51645,
+  "created_at": "2026-07-30T09:06:09.520192+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://demo01.riai-le.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "43364720-4305-4288-b592-5e9f2441ce8c"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
