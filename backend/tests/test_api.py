@@ -1,9 +1,8 @@
 """Tests for the Service Request Tracker API."""
-
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.main import app
+from src.main import BASE_PATH, app
 
 
 @pytest.fixture
@@ -20,9 +19,14 @@ async def client():
         yield ac
 
 
+def api_url(path: str) -> str:
+    """Build the correct API URL with BASE_PATH."""
+    return f"{BASE_PATH}{path}"
+
+
 @pytest.mark.anyio
 async def test_health_check(client: AsyncClient):
-    response = await client.get("/api/health")
+    response = await client.get(api_url("/api/health"))
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "healthy"
@@ -32,7 +36,7 @@ async def test_health_check(client: AsyncClient):
 @pytest.mark.anyio
 async def test_login_success(client: AsyncClient):
     response = await client.post(
-        "/api/auth/login",
+        api_url("/api/auth/login"),
         json={
             "email": "admin@company.com",
             "password": "admin123",
@@ -49,7 +53,7 @@ async def test_login_success(client: AsyncClient):
 @pytest.mark.anyio
 async def test_login_invalid_credentials(client: AsyncClient):
     response = await client.post(
-        "/api/auth/login",
+        api_url("/api/auth/login"),
         json={
             "email": "admin@company.com",
             "password": "wrongpassword",
@@ -62,7 +66,7 @@ async def test_login_invalid_credentials(client: AsyncClient):
 @pytest.mark.anyio
 async def test_login_wrong_role(client: AsyncClient):
     response = await client.post(
-        "/api/auth/login",
+        api_url("/api/auth/login"),
         json={
             "email": "admin@company.com",
             "password": "admin123",
@@ -74,7 +78,7 @@ async def test_login_wrong_role(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_users(client: AsyncClient):
-    response = await client.get("/api/users")
+    response = await client.get(api_url("/api/users"))
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
@@ -86,7 +90,7 @@ async def test_get_users(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_users_filter_by_role(client: AsyncClient):
-    response = await client.get("/api/users?role=agent")
+    response = await client.get(api_url("/api/users?role=agent"))
     assert response.status_code == 200
     data = response.json()
     assert all(u["role"] == "agent" for u in data)
@@ -94,13 +98,13 @@ async def test_get_users_filter_by_role(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_user_not_found(client: AsyncClient):
-    response = await client.get("/api/users/nonexistent-id")
+    response = await client.get(api_url("/api/users/nonexistent-id"))
     assert response.status_code == 404
 
 
 @pytest.mark.anyio
 async def test_get_agents(client: AsyncClient):
-    response = await client.get("/api/agents")
+    response = await client.get(api_url("/api/agents"))
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
@@ -111,7 +115,7 @@ async def test_get_agents(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_categories(client: AsyncClient):
-    response = await client.get("/api/categories")
+    response = await client.get(api_url("/api/categories"))
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
@@ -125,14 +129,14 @@ async def test_get_categories(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_category_not_found(client: AsyncClient):
-    response = await client.get("/api/categories/nonexistent-id")
+    response = await client.get(api_url("/api/categories/nonexistent-id"))
     assert response.status_code == 404
 
 
 @pytest.mark.anyio
 async def test_create_category(client: AsyncClient):
     response = await client.post(
-        "/api/categories",
+        api_url("/api/categories"),
         json={
             "name": "Test Category",
             "description": "A test category",
@@ -147,7 +151,7 @@ async def test_create_category(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_sla_rules(client: AsyncClient):
-    response = await client.get("/api/sla-rules")
+    response = await client.get(api_url("/api/sla-rules"))
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
@@ -161,7 +165,7 @@ async def test_get_sla_rules(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_requests(client: AsyncClient):
-    response = await client.get("/api/requests")
+    response = await client.get(api_url("/api/requests"))
     assert response.status_code == 200
     data = response.json()
     assert "items" in data
@@ -173,7 +177,7 @@ async def test_get_requests(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_requests_with_pagination(client: AsyncClient):
-    response = await client.get("/api/requests?page=1&page_size=5")
+    response = await client.get(api_url("/api/requests?page=1&page_size=5"))
     assert response.status_code == 200
     data = response.json()
     assert len(data["items"]) <= 5
@@ -183,7 +187,7 @@ async def test_get_requests_with_pagination(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_requests_with_status_filter(client: AsyncClient):
-    response = await client.get("/api/requests?status=in_progress")
+    response = await client.get(api_url("/api/requests?status=in_progress"))
     assert response.status_code == 200
     data = response.json()
     for item in data["items"]:
@@ -193,17 +197,17 @@ async def test_get_requests_with_status_filter(client: AsyncClient):
 @pytest.mark.anyio
 async def test_create_request(client: AsyncClient):
     # First get a category
-    cat_response = await client.get("/api/categories")
+    cat_response = await client.get(api_url("/api/categories"))
     categories = cat_response.json()
     category_id = categories[0]["id"]
     
     # Get a user to create the request
-    users_response = await client.get("/api/users")
+    users_response = await client.get(api_url("/api/users"))
     users = users_response.json()
     user_id = users[0]["id"]
     
     response = await client.post(
-        f"/api/requests?user_id={user_id}",
+        api_url(f"/api/requests?user_id={user_id}"),
         json={
             "title": "Test Request",
             "category_id": category_id,
@@ -222,11 +226,11 @@ async def test_create_request(client: AsyncClient):
 @pytest.mark.anyio
 async def test_get_request_detail(client: AsyncClient):
     # Get existing requests
-    response = await client.get("/api/requests")
+    response = await client.get(api_url("/api/requests"))
     items = response.json()["items"]
     if items:
         request_id = items[0]["id"]
-        detail_response = await client.get(f"/api/requests/{request_id}")
+        detail_response = await client.get(api_url(f"/api/requests/{request_id}"))
         assert detail_response.status_code == 200
         data = detail_response.json()
         assert "comments" in data
@@ -236,24 +240,24 @@ async def test_get_request_detail(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_request_not_found(client: AsyncClient):
-    response = await client.get("/api/requests/nonexistent-id")
+    response = await client.get(api_url("/api/requests/nonexistent-id"))
     assert response.status_code == 404
 
 
 @pytest.mark.anyio
 async def test_update_request_status(client: AsyncClient):
     # Get existing requests
-    response = await client.get("/api/requests")
+    response = await client.get(api_url("/api/requests"))
     items = response.json()["items"]
     
     # Get an admin user
-    users_response = await client.get("/api/users?role=admin")
+    users_response = await client.get(api_url("/api/users?role=admin"))
     admin = users_response.json()[0]
     
     if items:
         request_id = items[0]["id"]
         update_response = await client.patch(
-            f"/api/requests/{request_id}?user_id={admin['id']}",
+            api_url(f"/api/requests/{request_id}?user_id={admin['id']}"),
             json={"status": "open"},
         )
         assert update_response.status_code == 200
@@ -264,17 +268,17 @@ async def test_update_request_status(client: AsyncClient):
 @pytest.mark.anyio
 async def test_add_comment(client: AsyncClient):
     # Get existing requests
-    response = await client.get("/api/requests")
+    response = await client.get(api_url("/api/requests"))
     items = response.json()["items"]
     
     # Get a user
-    users_response = await client.get("/api/users")
+    users_response = await client.get(api_url("/api/users"))
     user = users_response.json()[0]
     
     if items:
         request_id = items[0]["id"]
         comment_response = await client.post(
-            f"/api/requests/{request_id}/comments?user_id={user['id']}",
+            api_url(f"/api/requests/{request_id}/comments?user_id={user['id']}"),
             json={
                 "content": "This is a test comment",
                 "comment_type": "public",
@@ -288,7 +292,7 @@ async def test_add_comment(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_dashboard_metrics(client: AsyncClient):
-    response = await client.get("/api/dashboard/metrics")
+    response = await client.get(api_url("/api/dashboard/metrics"))
     assert response.status_code == 200
     data = response.json()
     assert "total_requests" in data
@@ -300,7 +304,7 @@ async def test_get_dashboard_metrics(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_status_distribution(client: AsyncClient):
-    response = await client.get("/api/dashboard/status-distribution")
+    response = await client.get(api_url("/api/dashboard/status-distribution"))
     assert response.status_code == 200
     data = response.json()
     # Should have distribution for all statuses
@@ -309,7 +313,7 @@ async def test_get_status_distribution(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_recent_requests(client: AsyncClient):
-    response = await client.get("/api/dashboard/recent-requests?limit=5")
+    response = await client.get(api_url("/api/dashboard/recent-requests?limit=5"))
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
@@ -318,7 +322,7 @@ async def test_get_recent_requests(client: AsyncClient):
 
 @pytest.mark.anyio
 async def test_get_organization_settings(client: AsyncClient):
-    response = await client.get("/api/settings/organization")
+    response = await client.get(api_url("/api/settings/organization"))
     assert response.status_code == 200
     data = response.json()
     assert "name" in data
@@ -329,17 +333,17 @@ async def test_get_organization_settings(client: AsyncClient):
 @pytest.mark.anyio
 async def test_bulk_status_update(client: AsyncClient):
     # Get existing requests
-    response = await client.get("/api/requests")
+    response = await client.get(api_url("/api/requests"))
     items = response.json()["items"]
     
     # Get an admin user
-    users_response = await client.get("/api/users?role=admin")
+    users_response = await client.get(api_url("/api/users?role=admin"))
     admin = users_response.json()[0]
     
     if len(items) >= 2:
         request_ids = [items[0]["id"], items[1]["id"]]
         bulk_response = await client.post(
-            f"/api/requests/bulk/status?user_id={admin['id']}",
+            api_url(f"/api/requests/bulk/status?user_id={admin['id']}"),
             json={
                 "request_ids": request_ids,
                 "status": "pending",

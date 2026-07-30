@@ -23,5 +23,12 @@
   "tests/test_api.py::test_login_invalid_credentials",
   "tests/test_api.py::test_login_success",
   "tests/test_api.py::test_login_wrong_role",
-  "tests/test_api.py::test_update_request_status"
+  "tests/test_api.py::test_update_request_status",
+  "tests/test_debug.py::test_direct_router_import",
+  "tests/test_debug.py::test_fresh_app",
+  "tests/test_debug.py::test_fresh_app_request",
+  "tests/test_debug.py::test_health_with_client",
+  "tests/test_debug.py::test_main_app_request",
+  "tests/test_debug.py::test_router_direct",
+  "tests/test_debug.py::test_routes_registered"
 ]
