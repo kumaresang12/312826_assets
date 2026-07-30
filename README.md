@@ -1,28 +1,89 @@
-# 312826_riai-assets
+# EVA Student Profile Registration API
 
-This repository is part of the ReInvention.AI platform.
+API for EVA organization student profile registration and management.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Submit new student profile registrations
+- List all student profiles with search, filtering, sorting, and pagination
+- Get individual student profile details
+- Update existing student profiles
+- Delete student profiles
+- View registration statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-## Continuous Integration (CI) Pipeline
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Run the server:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+Build and run with Docker:
+
+```bash
+docker build -t eva-student-registration .
+docker run -p 8000:8000 eva-student-registration
+```
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/health` | Health check |
+| POST | `/api/v1/submit` | Submit a new student profile |
+| GET | `/api/v1/student-profiles` | List all student profiles |
+| GET | `/api/v1/student-profiles/stats` | Get registration statistics |
+| GET | `/api/v1/student-profiles/{id}` | Get a student profile by ID |
+| PUT | `/api/v1/student-profiles/{id}` | Update a student profile |
+| DELETE | `/api/v1/student-profiles/{id}` | Delete a student profile |
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Query Parameters for List Endpoint
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| search | string | Search by full name or email |
+| city | string | Filter by city (exact match) |
+| state_province | string | Filter by state/province (exact match) |
+| sort_by | string | Sort field: full_name, email, city, submitted_at |
+| order | string | Sort order: asc, desc |
+| page | integer | Page number (default: 1) |
+| page_size | integer | Items per page (default: 20, max: 100) |
+
+## Sample Request
+
+```bash
+curl -X POST http://localhost:8000/api/v1/submit \
+  -H "Content-Type: application/json" \
+  -d '{
+    "full_name": "John Doe",
+    "email": "john.doe@example.com",
+    "phone": "+1-555-000-0000",
+    "date_of_birth": "2000-01-15",
+    "street_address": "123 Main Street",
+    "city": "New York",
+    "state_province": "New York",
+    "postal_code": "10001"
+  }'
