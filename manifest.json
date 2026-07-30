@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-0bfc38c4",
+  "agent_id": "0bfc38c4-2352-4a5b-acbd-54f23861a302",
+  "agent_name": "vanakam",
+  "display_name": "vanakam",
+  "description": "greets",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 39569,
+  "created_at": "2026-07-30T06:18:28.894507+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
