@@ -1,0 +1,1 @@
+"""AJU Student Onboarding Platform API"""
