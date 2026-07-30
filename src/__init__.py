@@ -1,0 +1,1 @@
+# AJU Student Registration API
