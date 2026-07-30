@@ -141,6 +141,11 @@ class ServiceRequestUpdate(BaseModel):
     due_date: Optional[datetime] = None
 
 
+class BulkUpdateRequest(BaseModel):
+    req_ids: list[str]
+    updates: ServiceRequestUpdate
+
+
 class ServiceRequestListResponse(BaseModel):
     items: list[ServiceRequest]
     total: int

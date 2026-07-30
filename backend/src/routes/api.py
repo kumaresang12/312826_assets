@@ -10,6 +10,7 @@ from src.schemas import (
     User, UserCreate, UserRole,
     Category, CategoryCreate, CategoryUpdate,
     ServiceRequest, ServiceRequestCreate, ServiceRequestUpdate, ServiceRequestListResponse, RequestStatus, RequestPriority,
+    BulkUpdateRequest,
     Comment, CommentCreate,
     ActivityLog,
     DashboardStats,
@@ -207,7 +208,7 @@ async def patch_request(req_id: str, updates: ServiceRequestUpdate, actor_id: Op
 
 
 @router.post("/api/requests/bulk-update")
-async def bulk_update(req_ids: list[str], updates: ServiceRequestUpdate, actor_id: Optional[str] = None):
+async def bulk_update(data: BulkUpdateRequest, actor_id: Optional[str] = None):
     """Bulk update multiple service requests."""
     if actor_id:
         actor = get_user_by_id(actor_id)
@@ -215,7 +216,7 @@ async def bulk_update(req_ids: list[str], updates: ServiceRequestUpdate, actor_i
         users = get_users()
         actor = next((u for u in users if u.role == UserRole.AGENT), users[0])
     
-    updated = bulk_update_requests(req_ids, updates, actor)
+    updated = bulk_update_requests(data.req_ids, data.updates, actor)
     return {"updated": len(updated), "items": updated}
 
 
