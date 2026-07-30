@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-bdddbd0b",
+  "agent_id": "bdddbd0b-4cd1-4ed2-97f4-94c8d5c00060",
+  "agent_name": "Rest",
+  "display_name": "Rest",
+  "description": "Uytrs",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 57105,
+  "created_at": "2026-07-30T13:20:42.042798+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
