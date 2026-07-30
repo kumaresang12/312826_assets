@@ -1,0 +1,21 @@
+[
+  "tests/test_api.py::test_activity_log",
+  "tests/test_api.py::test_add_comment",
+  "tests/test_api.py::test_create_request",
+  "tests/test_api.py::test_dashboard_stats",
+  "tests/test_api.py::test_get_request",
+  "tests/test_api.py::test_get_request_not_found",
+  "tests/test_api.py::test_get_user_not_found",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_list_categories",
+  "tests/test_api.py::test_list_comments",
+  "tests/test_api.py::test_list_requests",
+  "tests/test_api.py::test_list_requests_with_filters",
+  "tests/test_api.py::test_list_users",
+  "tests/test_api.py::test_list_users_by_role",
+  "tests/test_api.py::test_login",
+  "tests/test_api.py::test_reports",
+  "tests/test_api.py::test_settings",
+  "tests/test_api.py::test_update_general_settings",
+  "tests/test_api.py::test_update_request"
+]

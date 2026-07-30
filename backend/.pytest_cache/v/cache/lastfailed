@@ -1,0 +1,19 @@
+{
+  "tests/test_api.py::test_health_check": true,
+  "tests/test_api.py::test_login": true,
+  "tests/test_api.py::test_list_users": true,
+  "tests/test_api.py::test_list_users_by_role": true,
+  "tests/test_api.py::test_list_categories": true,
+  "tests/test_api.py::test_list_requests": true,
+  "tests/test_api.py::test_list_requests_with_filters": true,
+  "tests/test_api.py::test_create_request": true,
+  "tests/test_api.py::test_get_request": true,
+  "tests/test_api.py::test_update_request": true,
+  "tests/test_api.py::test_add_comment": true,
+  "tests/test_api.py::test_list_comments": true,
+  "tests/test_api.py::test_activity_log": true,
+  "tests/test_api.py::test_dashboard_stats": true,
+  "tests/test_api.py::test_reports": true,
+  "tests/test_api.py::test_settings": true,
+  "tests/test_api.py::test_update_general_settings": true
+}
