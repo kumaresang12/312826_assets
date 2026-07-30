@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-2d1a3462",
+  "agent_id": "2d1a3462-6543-4f85-805c-d5746fdb51e1",
+  "agent_name": "wertyui",
+  "display_name": "wertyui",
+  "description": "sdfghj",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 39241,
+  "created_at": "2026-07-30T14:10:53.167447+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
