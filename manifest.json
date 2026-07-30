@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-5e717146",
+  "agent_id": "5e717146-df59-45df-83c0-b07aaf0a055f",
+  "agent_name": "yes",
+  "display_name": "yes",
+  "description": "yes",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 42899,
+  "created_at": "2026-07-30T13:48:56.737885+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
