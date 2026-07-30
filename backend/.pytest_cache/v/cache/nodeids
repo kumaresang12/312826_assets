@@ -1,0 +1,10 @@
+[
+  "tests/test_api.py::test_get_current_user",
+  "tests/test_api.py::test_get_worklist",
+  "tests/test_api.py::test_get_worklist_item_not_found",
+  "tests/test_api.py::test_get_worklist_with_pagination",
+  "tests/test_api.py::test_get_worklist_with_search",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_update_status",
+  "tests/test_api.py::test_update_status_not_found"
+]
