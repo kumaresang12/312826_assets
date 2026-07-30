@@ -1,28 +1,83 @@
-# 312826_riai-assets
+# ADRIAN Student Registration Platform API
 
-This repository is part of the ReInvention.AI platform.
+Backend API for ADRIAN student registration platform with public registration, admin management, and analytics.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Public student registration with validation
+- Admin student management (CRUD operations)
+- Status management (approve/reject registrations)
+- Dashboard statistics
+- Activity logging for audit trail
+- CSV export functionality
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t adrian-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 adrian-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check API health status
+
+### Students
+- `POST /api/v1/students/register` - Public student registration
+- `GET /api/v1/students` - List students with filtering and pagination
+- `GET /api/v1/students/{student_id}` - Get student details
+- `PUT /api/v1/students/{student_id}` - Update student information
+- `DELETE /api/v1/students/{student_id}` - Delete a student
+- `PATCH /api/v1/students/{student_id}/status` - Update student status
+- `GET /api/v1/students/export` - Export students to CSV
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+### Activity Logs
+- `GET /api/v1/activity-logs` - List activity logs
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses in-memory storage for simplicity. Data persists for the lifetime of the process but is not persisted to disk.
+
+## Validation Rules
+
+- **Name**: 2-100 characters, letters and spaces only
+- **Email**: Valid email format, must be unique
+- **Phone**: 10-15 digits with optional + prefix
+- **Date of Birth**: Must result in age between 13 and 100 years
+
+## Status Values
+
+- `pending` - Initial status for new registrations
+- `approved` - Student registration approved
+- `rejected` - Student registration rejected
