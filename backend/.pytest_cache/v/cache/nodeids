@@ -1,0 +1,16 @@
+[
+  "tests/test_api.py::test_auth_status",
+  "tests/test_api.py::test_create_category",
+  "tests/test_api.py::test_create_user",
+  "tests/test_api.py::test_dashboard_stats",
+  "tests/test_api.py::test_get_request_not_found",
+  "tests/test_api.py::test_get_user_not_found",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_list_categories",
+  "tests/test_api.py::test_list_requests",
+  "tests/test_api.py::test_list_sla_rules",
+  "tests/test_api.py::test_list_users",
+  "tests/test_api.py::test_login_invalid_credentials",
+  "tests/test_api.py::test_login_success",
+  "tests/test_api.py::test_notification_config"
+]
