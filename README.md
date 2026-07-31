@@ -1,28 +1,120 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration progress, component status, and test coverage.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Component Management**: Track components being migrated from Angular to React
+- **Test Results**: Record and monitor test coverage and results
+- **Defect Tracking**: Log and manage defects found during migration
+- **Dashboard Statistics**: View overall migration progress and health metrics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Using Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Components
+- `GET /api/v1/components` - List all components (with filtering and pagination)
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{component_id}` - Get component details
+- `PUT /api/v1/components/{component_id}` - Update a component
+- `DELETE /api/v1/components/{component_id}` - Delete a component
+
+### Test Results
+- `GET /api/v1/test-results` - List test results (with filtering and pagination)
+- `POST /api/v1/test-results` - Create a new test result
+- `GET /api/v1/test-results/{test_result_id}` - Get test result details
+- `DELETE /api/v1/test-results/{test_result_id}` - Delete a test result
+
+### Defects
+- `GET /api/v1/defects` - List defects (with filtering and pagination)
+- `POST /api/v1/defects` - Create a new defect
+- `GET /api/v1/defects/{defect_id}` - Get defect details
+- `PUT /api/v1/defects/{defect_id}` - Update a defect
+- `DELETE /api/v1/defects/{defect_id}` - Delete a defect
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Model
+
+### Component
+- Tracks individual components being migrated
+- Fields: name, description, angular_path, react_path, wave, status, complexity, assignee, notes
+
+### Test Result
+- Records test execution results for components
+- Fields: component_id, test_type, tests_total, tests_passed, tests_failed, coverage, passed, run_at, notes
+
+### Defect
+- Tracks defects found during migration
+- Fields: title, description, component_id, severity, status, assignee, steps_to_reproduce, expected_behavior, actual_behavior, resolution
+
+## Enums
+
+### Component Status
+- `pending` - Not yet started
+- `in_progress` - Currently being migrated
+- `migrated` - Migration complete
+- `tested` - Testing complete
+- `deployed` - Deployed to production
+
+### Migration Wave
+- `foundation` - Foundation components
+- `core_migration` - Core migration phase
+- `feature_parity` - Feature parity phase
+- `optimization` - Optimization phase
+- `launch_prep` - Launch preparation
+
+### Test Type
+- `unit` - Unit tests
+- `integration` - Integration tests
+- `e2e` - End-to-end tests
+- `visual` - Visual regression tests
+- `accessibility` - Accessibility tests
+
+### Defect Severity
+- `critical` - Critical severity
+- `major` - Major severity
+- `minor` - Minor severity
+- `trivial` - Trivial severity
+
+### Defect Status
+- `open` - Open defect
+- `in_progress` - Being worked on
+- `resolved` - Resolution implemented
+- `closed` - Verified and closed
