@@ -1,28 +1,90 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular-to-React migration progress, module status, and team assignments.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Module Management**: Track migration modules with phases, priorities, and progress
+- **Team Management**: Manage team members with roles, skills, and availability
+- **Task Tracking**: Create and track migration tasks with assignments and due dates
+- **Dashboard Statistics**: Get aggregated migration progress and metrics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Using Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Modules
+- `GET /api/v1/modules` - List all modules (with filtering and pagination)
+- `POST /api/v1/modules` - Create a new module
+- `GET /api/v1/modules/{module_id}` - Get module details
+- `PUT /api/v1/modules/{module_id}` - Update a module
+- `DELETE /api/v1/modules/{module_id}` - Delete a module
+
+### Team Members
+- `GET /api/v1/team-members` - List all team members
+- `POST /api/v1/team-members` - Create a new team member
+- `GET /api/v1/team-members/{member_id}` - Get team member details
+- `PUT /api/v1/team-members/{member_id}` - Update a team member
+- `DELETE /api/v1/team-members/{member_id}` - Delete a team member
+
+### Tasks
+- `GET /api/v1/tasks` - List all tasks
+- `POST /api/v1/tasks` - Create a new task
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PUT /api/v1/tasks/{task_id}` - Update a task
+- `DELETE /api/v1/tasks/{task_id}` - Delete a task
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get migration statistics
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Model
+
+### Module
+- Represents a migration module/component
+- Tracks phase (1-4), priority (1-10), status, and progress
+- Supports test coverage tracking
+
+### Team Member
+- Represents a team member working on the migration
+- Roles: architect, tech_lead, frontend_engineer, qa_lead, consultant
+- Tracks availability and allocation percentage
+
+### Task
+- Represents individual migration tasks
+- Linked to modules and optionally to assignees
+- Tracks status, priority, due dates, and effort estimates
