@@ -1,28 +1,81 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular-to-React migration phases, features, and quality metrics.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Track migration phases with progress and target metrics
+- Manage features to migrate with complexity and status tracking
+- Record quality metrics over time (Lighthouse scores, test coverage, accessibility)
+- Dashboard summary with aggregated statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Phases
+- `GET /api/v1/phases` - List all migration phases
+- `POST /api/v1/phases` - Create a new phase
+- `GET /api/v1/phases/{phase_id}` - Get phase details
+- `PUT /api/v1/phases/{phase_id}` - Update a phase
+- `DELETE /api/v1/phases/{phase_id}` - Delete a phase
+
+### Features
+- `GET /api/v1/features` - List features (with pagination and filters)
+- `POST /api/v1/features` - Create a new feature
+- `GET /api/v1/features/{feature_id}` - Get feature details
+- `PUT /api/v1/features/{feature_id}` - Update a feature
+- `DELETE /api/v1/features/{feature_id}` - Delete a feature
+
+### Quality Metrics
+- `GET /api/v1/quality-metrics` - List quality metrics (with pagination and filters)
+- `POST /api/v1/quality-metrics` - Record a new quality metric
+- `GET /api/v1/quality-metrics/{metric_id}` - Get metric details
+- `PUT /api/v1/quality-metrics/{metric_id}` - Update a metric
+- `DELETE /api/v1/quality-metrics/{metric_id}` - Delete a metric
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get aggregated dashboard statistics
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (e.g., `/app`)
+
+## Data Storage
+
+This application uses in-memory storage. Data will be reset when the application restarts. Sample data is automatically seeded on startup.
