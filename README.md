@@ -1,28 +1,91 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration progress, components, and quality metrics.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Track migration components with status, wave, and complexity
+- Record test runs with coverage metrics
+- Manage defects linked to components
+- Dashboard statistics for migration progress overview
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Components
+- `GET /api/v1/components` - List components with filtering and pagination
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{id}` - Get component by ID
+- `PUT /api/v1/components/{id}` - Update a component
+- `DELETE /api/v1/components/{id}` - Delete a component
+
+### Test Runs
+- `GET /api/v1/test-runs` - List test runs with filtering and pagination
+- `POST /api/v1/test-runs` - Create a new test run
+- `GET /api/v1/test-runs/{id}` - Get test run by ID
+- `PUT /api/v1/test-runs/{id}` - Update a test run
+- `DELETE /api/v1/test-runs/{id}` - Delete a test run
+
+### Defects
+- `GET /api/v1/defects` - List defects with filtering and pagination
+- `POST /api/v1/defects` - Create a new defect
+- `GET /api/v1/defects/{id}` - Get defect by ID
+- `PUT /api/v1/defects/{id}` - Update a defect
+- `DELETE /api/v1/defects/{id}` - Delete a defect
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get aggregated migration statistics
+
+## Data Model
+
+### Component
+- Tracks Angular components being migrated to React
+- Fields: name, description, angular_path, react_path, status, wave, complexity, assigned_developer, estimated_hours, actual_hours, notes
+
+### Test Run
+- Records test execution results for components
+- Fields: component_id, test_type, result, coverage_percent, tests_passed, tests_failed, tests_skipped, duration_seconds, run_date, error_log
+
+### Defect
+- Tracks bugs and issues found during migration
+- Fields: component_id, title, description, severity (p0-p3), status, assigned_to, root_cause, resolution
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for reverse proxy setups
