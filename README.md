@@ -1,28 +1,92 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular-to-React migration progress, modules, and team assignments.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Teams**: Manage migration teams with member counts and leads
+- **Modules**: Track migration modules with progress, status, and due dates
+- **Defects**: Log and track defects found during migration
+- **Dashboard**: Get summary statistics on migration progress
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-## Continuous Integration (CI) Pipeline
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Run the server:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+### Using Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Teams
+- `GET /api/v1/teams` - List all teams (with pagination and search)
+- `POST /api/v1/teams` - Create a new team
+- `GET /api/v1/teams/{team_id}` - Get team by ID
+- `PUT /api/v1/teams/{team_id}` - Update team
+- `DELETE /api/v1/teams/{team_id}` - Delete team
+
+### Modules
+- `GET /api/v1/modules` - List all modules (with filtering, sorting, pagination)
+- `POST /api/v1/modules` - Create a new module
+- `GET /api/v1/modules/{module_id}` - Get module by ID
+- `PUT /api/v1/modules/{module_id}` - Update module
+- `DELETE /api/v1/modules/{module_id}` - Delete module
+
+### Defects
+- `GET /api/v1/defects` - List all defects (with filtering, sorting, pagination)
+- `POST /api/v1/defects` - Create a new defect
+- `GET /api/v1/defects/{defect_id}` - Get defect by ID
+- `PUT /api/v1/defects/{defect_id}` - Update defect
+- `DELETE /api/v1/defects/{defect_id}` - Delete defect
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary
+
+## Module Status Values
+- `not_started` - Module not yet started
+- `in_progress` - Module actively being worked on
+- `testing` - Module in testing phase
+- `completed` - Module migration completed
+- `blocked` - Module blocked by dependencies
+
+## Defect Severity Levels
+- `p0` - Critical (production down)
+- `p1` - High (major feature broken)
+- `p2` - Medium (minor feature broken)
+- `p3` - Low (cosmetic issues)
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
