@@ -1,28 +1,91 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration progress, phases, components, and team metrics.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Phase Management**: Track migration phases with status, dates, and progress
+- **Component Tracking**: Monitor individual component migration status and complexity
+- **Issue Management**: Track bugs and blockers with severity levels
+- **Dashboard Metrics**: Real-time aggregated statistics on migration progress
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Phases
+- `GET /api/v1/phases` - List all phases (filter by status, sort by phase_number/start_date/progress_percent)
+- `POST /api/v1/phases` - Create a new phase
+- `GET /api/v1/phases/{phase_id}` - Get phase details
+- `PUT /api/v1/phases/{phase_id}` - Update a phase
+- `DELETE /api/v1/phases/{phase_id}` - Delete a phase
+
+### Components
+- `GET /api/v1/components` - List components (filter by phase_id, status, complexity; paginated)
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{component_id}` - Get component details
+- `PUT /api/v1/components/{component_id}` - Update a component
+- `DELETE /api/v1/components/{component_id}` - Delete a component
+
+### Issues
+- `GET /api/v1/issues` - List issues (filter by component_id, phase_id, severity, status; paginated)
+- `POST /api/v1/issues` - Create a new issue
+- `GET /api/v1/issues/{issue_id}` - Get issue details
+- `PUT /api/v1/issues/{issue_id}` - Update an issue
+- `DELETE /api/v1/issues/{issue_id}` - Delete an issue
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary metrics
+
+## Data Model
+
+### Phase
+- Tracks migration phases with planned/actual dates
+- Status: `not_started`, `in_progress`, `completed`, `blocked`
+- Progress percentage (0-100)
+
+### Component
+- Tracks Angular components being migrated to React
+- Complexity: `low`, `medium`, `high`, `critical`
+- Status: `pending`, `in_progress`, `migrated`, `testing`, `verified`
+- Includes estimated/actual hours and test coverage
+
+### Issue
+- Tracks migration-related bugs and blockers
+- Severity: `p0` (critical), `p1` (high), `p2` (medium), `p3` (low)
+- Status: `open`, `in_progress`, `resolved`, `closed`, `wont_fix`
+- Auto-generated issue numbers (ISS-001, ISS-002, etc.)
+
+## Interactive Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
