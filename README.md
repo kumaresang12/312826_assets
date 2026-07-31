@@ -1,28 +1,89 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration progress, components, and team assignments.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Track components being migrated from Angular to React
+- Manage team members and their assignments
+- Create and track migration tasks
+- Dashboard with migration statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-## Continuous Integration (CI) Pipeline
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Run the application:
+```bash
+python app.py
+```
+
+The API will be available at http://localhost:8000
+
+### Using Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Components
+- `GET /api/v1/components` - List all components (with filtering and pagination)
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{id}` - Get component by ID
+- `PUT /api/v1/components/{id}` - Update a component
+- `DELETE /api/v1/components/{id}` - Delete a component
+
+### Team Members
+- `GET /api/v1/team-members` - List all team members
+- `POST /api/v1/team-members` - Create a new team member
+- `GET /api/v1/team-members/{id}` - Get team member by ID
+- `PUT /api/v1/team-members/{id}` - Update a team member
+- `DELETE /api/v1/team-members/{id}` - Delete a team member
+
+### Migration Tasks
+- `GET /api/v1/migration-tasks` - List all migration tasks
+- `POST /api/v1/migration-tasks` - Create a new migration task
+- `GET /api/v1/migration-tasks/{id}` - Get migration task by ID
+- `PUT /api/v1/migration-tasks/{id}` - Update a migration task
+- `DELETE /api/v1/migration-tasks/{id}` - Delete a migration task
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get migration dashboard statistics
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path prefix for all routes | (empty) |
+
+## Data Storage
+
+This application uses an in-memory store for data persistence. Data will be reset when the application restarts. Sample data is automatically seeded on startup.
