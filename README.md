@@ -1,28 +1,92 @@
-# 312826_riai-assets
+# Hospital Management System API
 
-This repository is part of the ReInvention.AI platform.
+API for managing patients, clinical encounters, and prescriptions in a hospital setting.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Patient Management**: Register, update, and manage patient records with MRN auto-generation
+- **Clinical Encounters**: Document patient visits with vitals, SOAP notes, and ICD-10 codes
+- **Prescriptions**: Create and manage prescriptions linked to encounters
+- **Dashboard**: View aggregate statistics and recent activity
+- **Audit Logging**: Track all CRUD operations for compliance
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+4. View API documentation at `http://localhost:8000/docs`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t hospital-management-system .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 hospital-management-system
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Patients
+- `GET /api/v1/patients` - List patients with filtering and pagination
+- `POST /api/v1/patients` - Register a new patient
+- `GET /api/v1/patients/{patient_id}` - Get patient details
+- `PUT /api/v1/patients/{patient_id}` - Update patient information
+- `DELETE /api/v1/patients/{patient_id}` - Delete patient record
+- `GET /api/v1/patients/{patient_id}/encounters` - List patient's encounters
+
+### Encounters
+- `GET /api/v1/encounters` - List encounters with filtering
+- `POST /api/v1/encounters` - Create a new encounter
+- `GET /api/v1/encounters/{encounter_id}` - Get encounter details
+- `PUT /api/v1/encounters/{encounter_id}` - Update encounter
+- `DELETE /api/v1/encounters/{encounter_id}` - Delete encounter
+- `GET /api/v1/encounters/{encounter_id}/prescriptions` - List encounter prescriptions
+
+### Prescriptions
+- `GET /api/v1/prescriptions` - List prescriptions with filtering
+- `POST /api/v1/prescriptions` - Create a new prescription
+- `GET /api/v1/prescriptions/{prescription_id}` - Get prescription details
+- `PUT /api/v1/prescriptions/{prescription_id}` - Update prescription
+- `DELETE /api/v1/prescriptions/{prescription_id}` - Delete prescription
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+### Audit Logs
+- `GET /api/v1/audit-logs` - List audit logs with filtering
+
+## Data Storage
+
+This application uses an in-memory data store. Data will be reset when the application restarts. The application is pre-seeded with sample data on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (default: empty)
+
+## Status Transitions
+
+### Encounter Status
+- Draft → In Progress → Completed → Signed
+- Backward transitions are not allowed
+
+### Prescription Status
+- Active → Completed, Cancelled, or Expired
+- No other transitions allowed once changed from Active
