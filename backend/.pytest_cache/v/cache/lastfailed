@@ -1,0 +1,4 @@
+{
+  "tests/test_api.py::test_register_success": true,
+  "tests/test_api.py::test_list_groups": true
+}
