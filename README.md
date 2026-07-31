@@ -1,28 +1,86 @@
-# 312826_riai-assets
+# Calculator API
 
-This repository is part of the ReInvention.AI platform.
+API for arithmetic calculator with calculation history and memory storage.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Perform arithmetic calculations (add, subtract, multiply, divide)
+- Store calculation history with filtering and pagination
+- Memory slots for storing and recalling numeric values
+- Scientific notation for very large/small numbers
+- Division by zero error handling
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t calculator-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 calculator-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Calculations
+- `GET /api/v1/calculations` - List calculation history (with filtering and pagination)
+- `POST /api/v1/calculations` - Create a new calculation
+- `GET /api/v1/calculations/{id}` - Get a specific calculation
+- `DELETE /api/v1/calculations/{id}` - Delete a calculation
+- `DELETE /api/v1/calculations` - Clear all calculation history
+
+### Memory
+- `GET /api/v1/memories` - List all memory slots
+- `POST /api/v1/memories` - Store a value in memory
+- `GET /api/v1/memories/{id}` - Get a specific memory value
+- `PUT /api/v1/memories/{id}` - Update a memory value
+- `DELETE /api/v1/memories/{id}` - Delete a memory value
+- `DELETE /api/v1/memories` - Clear all memory slots
+
+## Example Usage
+
+### Create a Calculation
+```bash
+curl -X POST http://localhost:8000/api/v1/calculations \
+  -H "Content-Type: application/json" \
+  -d '{"expression": "10 + 5", "operand1": 10, "operation": "add", "operand2": 5}'
+```
+
+### Store a Value in Memory
+```bash
+curl -X POST http://localhost:8000/api/v1/memories \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Result", "value": 42.5}'
+```
+
+### List Calculations with Filtering
+```bash
+curl "http://localhost:8000/api/v1/calculations?operation=add&sort_by=created_at&order=desc&page=1&page_size=10"
+```
+
+## API Documentation
+
+Once the server is running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
