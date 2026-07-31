@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-b066791d",
+  "agent_id": "b066791d-e64d-4e3d-bf1b-e526a7c59774",
+  "agent_name": "WritePro AI",
+  "display_name": "WritePro AI",
+  "description": "A professional AI writing assistant that creates, edits, rewrites, and improves content for emails, blogs, reports, marketing copy, social media, technical documentation, business communications, and creative writing. It adapts its tone, style, and structure to match the target audience while ensuring clarity, accuracy, and originality.",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 58379,
+  "created_at": "2026-07-31T06:34:49.008528+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
