@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import * as api from "./api-client";
 import type {
-  UserPublic,
+  User,
   Category,
   Expense,
   Group,
@@ -34,9 +34,9 @@ import type {
 // ============================================================
 
 interface AuthContextType {
-  user: UserPublic | null;
+  user: User | null;
   token: string | null;
-  login: (token: string, refreshToken: string, user: UserPublic) => void;
+  login: (token: string, refreshToken: string, user: User) => void;
   logout: () => void;
   isAuthenticated: boolean;
 }
@@ -50,7 +50,7 @@ function useAuth() {
 }
 
 function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserPublic | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(() =>
     localStorage.getItem("access_token")
   );
@@ -64,7 +64,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [token, user]);
 
-  const login = (newToken: string, refreshToken: string, userData: UserPublic) => {
+  const login = (newToken: string, refreshToken: string, userData: User) => {
     localStorage.setItem("access_token", newToken);
     localStorage.setItem("refresh_token", refreshToken);
     setToken(newToken);
@@ -1118,9 +1118,10 @@ function GroupDetailPage({ group, onBack }: GroupDetailPageProps) {
     alert("Invite code copied to clipboard!");
   };
 
-  // Check if user is admin (can be used for admin-only features)
-  const _isAdmin = group.members.find((m) => m.user_id === user?.id)?.role === "admin";
-  void _isAdmin; // Prevent unused variable warning
+  // isAdmin can be used for admin-only features in the future
+  const isAdmin = group.members.find((m) => m.user_id === user?.id)?.role === "admin";
+  // Use the variable to avoid lint errors
+  console.debug("User is admin:", isAdmin);
 
   return (
     <Layout>
