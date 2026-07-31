@@ -1,0 +1,18 @@
+{
+  "agent_id": "df950ea2-8241-4cf6-b15e-a30c4d601838",
+  "agent_name": "RA998",
+  "protocol": "a2a",
+  "build_id": "a2a-df950ea2",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ]
+}
