@@ -1,28 +1,102 @@
-# 312826_riai-assets
+# Currency Converter API
 
-This repository is part of the ReInvention.AI platform.
+Backend API for currency conversion mobile application with offline-first architecture.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Currency Management**: List and retrieve supported currencies with filtering and search
+- **Exchange Rates**: Get current rates with freshness metadata, refresh rates, and view history
+- **Conversions**: Perform currency conversions with rate tracking and history
+- **Settings**: Configure default currencies, cache expiry, and display preferences
+- **Favorite Pairs**: Save frequently used currency pairs for quick access
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+Build and run with Docker:
+
+```bash
+docker build -t currency-converter-api .
+docker run -p 8000:8000 currency-converter-api
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation:
+
+- **Swagger UI**: http://localhost:8000/docs
+- **ReDoc**: http://localhost:8000/redoc
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - API health status
+
+### Currencies
+- `GET /api/v1/currencies` - List all currencies (with optional filters)
+- `GET /api/v1/currencies/{currency_id}` - Get currency by ID
+
+### Exchange Rates
+- `GET /api/v1/exchange-rates` - Get current rates with freshness metadata
+- `POST /api/v1/exchange-rates/refresh` - Force refresh rates
+- `GET /api/v1/exchange-rates/history` - Get historical rate snapshots
+
+### Conversions
+- `GET /api/v1/conversions` - List conversion history
+- `POST /api/v1/conversions` - Perform a conversion
+- `GET /api/v1/conversions/{conversion_id}` - Get conversion details
+- `DELETE /api/v1/conversions/{conversion_id}` - Delete conversion
+
+### Settings
+- `GET /api/v1/settings` - Get current settings
+- `PUT /api/v1/settings` - Update settings
+
+### Favorite Pairs
+- `GET /api/v1/favorite-pairs` - List favorite currency pairs
+- `POST /api/v1/favorite-pairs` - Add a favorite pair
+- `DELETE /api/v1/favorite-pairs/{pair_id}` - Remove a favorite pair
+
+## Rate Freshness
+
+Exchange rates include freshness metadata:
+- **fresh**: Less than 4 hours old
+- **stale**: 4-24 hours old
+- **critically_stale**: More than 24 hours old
+
+## Environment Variables
+
+- `APP_BASE_PATH`: Optional base path prefix for all routes (default: empty)
+
+## Data Storage
+
+This API uses in-memory storage for demonstration purposes. Data is seeded with sample currencies, exchange rates, and favorite pairs on startup.
+
+## Supported Currencies
+
+Pre-seeded currencies include:
+- USD (US Dollar)
+- EUR (Euro)
+- GBP (British Pound)
+- JPY (Japanese Yen)
+- CAD (Canadian Dollar)
+- AUD (Australian Dollar)
+- CHF (Swiss Franc)
+- CNY (Chinese Yuan)
+- INR (Indian Rupee)
+- MXN (Mexican Peso)
+- BRL (Brazilian Real)
