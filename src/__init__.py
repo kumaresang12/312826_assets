@@ -1,0 +1,1 @@
+"""AJU Shopping Site API package."""
