@@ -1,28 +1,126 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration projects, managing applications, migration tasks, and test results.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Applications**: Track applications being migrated with status, progress, and performance metrics
+- **Tasks**: Manage migration tasks with priorities, assignments, and due dates
+- **Test Results**: Record and analyze test results across different test types
+- **Dashboard**: Get summary statistics for migration progress
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Applications
+- `GET /api/v1/applications` - List all applications
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{id}` - Get application details
+- `PUT /api/v1/applications/{id}` - Update an application
+- `DELETE /api/v1/applications/{id}` - Delete an application
+
+### Tasks
+- `GET /api/v1/tasks` - List all tasks
+- `POST /api/v1/tasks` - Create a new task
+- `GET /api/v1/tasks/{id}` - Get task details
+- `PUT /api/v1/tasks/{id}` - Update a task
+- `DELETE /api/v1/tasks/{id}` - Delete a task
+
+### Test Results
+- `GET /api/v1/test-results` - List all test results
+- `POST /api/v1/test-results` - Record a new test result
+- `GET /api/v1/test-results/{id}` - Get test result details
+- `DELETE /api/v1/test-results/{id}` - Delete a test result
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary
+
+## Query Parameters
+
+### Applications List
+- `search` - Search by application name
+- `status` - Filter by status (not_started, in_progress, testing, deployed, completed)
+- `wave` - Filter by migration wave (1-5)
+- `sort_by` - Sort field (name, status, wave, progress, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page (max 100)
+
+### Tasks List
+- `search` - Search by task title
+- `application_id` - Filter by application
+- `status` - Filter by status (pending, in_progress, blocked, completed, cancelled)
+- `priority` - Filter by priority (low, medium, high, critical)
+- `assignee` - Filter by assignee name
+- `sort_by` - Sort field (title, status, priority, due_date, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page (max 100)
+
+### Test Results List
+- `application_id` - Filter by application
+- `test_type` - Filter by type (unit, integration, e2e, performance, accessibility)
+- `status` - Filter by status (passed, failed, skipped)
+- `sort_by` - Sort field (test_type, status, coverage, executed_at, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page (max 100)
+
+## Data Model
+
+### Application Status Values
+- `not_started` - Migration not yet begun
+- `in_progress` - Actively being migrated
+- `testing` - In testing phase
+- `deployed` - Deployed to production
+- `completed` - Migration fully complete
+
+### Task Status Values
+- `pending` - Not started
+- `in_progress` - Actively being worked on
+- `blocked` - Blocked by dependencies
+- `completed` - Done
+- `cancelled` - No longer needed
+
+### Task Priority Values
+- `low` - Low priority
+- `medium` - Normal priority
+- `high` - High priority
+- `critical` - Critical priority
+
+### Test Types
+- `unit` - Unit tests
+- `integration` - Integration tests
+- `e2e` - End-to-end tests
+- `performance` - Performance tests
+- `accessibility` - Accessibility tests
