@@ -1,28 +1,116 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular-to-React migration project progress, modules, and team performance.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Modules**: Track migration modules with status, progress, and quality metrics
+- **Tasks**: Manage tasks with priorities, assignments, and due dates
+- **Team Members**: Manage team members across migration and BAU teams
+- **Dashboard**: Get aggregated statistics and metrics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+Or with uvicorn directly:
+```bash
+uvicorn src.main:app --reload
+```
+
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Modules
+- `GET /api/v1/modules` - List all modules (with filtering, sorting, pagination)
+- `POST /api/v1/modules` - Create a new module
+- `GET /api/v1/modules/{module_id}` - Get a specific module
+- `PUT /api/v1/modules/{module_id}` - Update a module
+- `DELETE /api/v1/modules/{module_id}` - Delete a module
+
+### Tasks
+- `GET /api/v1/tasks` - List all tasks (with filtering, sorting, pagination)
+- `POST /api/v1/tasks` - Create a new task
+- `GET /api/v1/tasks/{task_id}` - Get a specific task
+- `PUT /api/v1/tasks/{task_id}` - Update a task
+- `DELETE /api/v1/tasks/{task_id}` - Delete a task
+
+### Team Members
+- `GET /api/v1/team-members` - List all team members
+- `POST /api/v1/team-members` - Create a new team member
+- `GET /api/v1/team-members/{member_id}` - Get a specific team member
+- `PUT /api/v1/team-members/{member_id}` - Update a team member
+- `DELETE /api/v1/team-members/{member_id}` - Delete a team member
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Query Parameters
+
+### Modules
+- `search` - Search by module name
+- `status` - Filter by status (not_started, in_progress, testing, deployed, rolled_back)
+- `epic` - Filter by epic (M1, M2, M3, M4)
+- `sort_by` - Sort field (name, status, progress_percent, target_date, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+### Tasks
+- `search` - Search by task title
+- `module_id` - Filter by module
+- `status` - Filter by status (todo, in_progress, in_review, completed, blocked)
+- `priority` - Filter by priority (low, medium, high, critical)
+- `assignee_id` - Filter by assignee
+- `sort_by` - Sort field (title, status, priority, due_date, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page
+
+### Team Members
+- `search` - Search by name or email
+- `role` - Filter by role (developer, tech_lead, qa_engineer, project_manager, architect)
+- `team` - Filter by team (migration, bau)
+- `sort_by` - Sort field (name, role, team, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This API uses an in-memory data store. Data will be reset when the application restarts. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for reverse proxy deployments
