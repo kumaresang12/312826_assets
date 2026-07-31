@@ -1,0 +1,17 @@
+{
+  "agent_id": "4cb8f1c9-3944-47d8-b574-2c47ef127073",
+  "agent_name": "Code error detection 31-June",
+  "protocol": "a2a",
+  "build_id": "a2a-4cb8f1c9",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
