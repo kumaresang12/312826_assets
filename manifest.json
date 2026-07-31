@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-3ac10323",
+  "agent_id": "3ac10323-8eda-4b57-ab0a-5106bc4bda60",
+  "agent_name": "Currency converter",
+  "display_name": "Currency converter",
+  "description": "Currency converter",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 44057,
+  "created_at": "2026-07-31T10:40:15.753439+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}

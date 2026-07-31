@@ -1,0 +1,1 @@
+Create a agent to submit a leave request, route it to the manager for approval, update the leave balance, and notify the employee of the outcome
