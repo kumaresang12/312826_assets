@@ -1,28 +1,96 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration progress, applications, and quality metrics.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Track applications being migrated from Angular to React
+- Manage migration waves and categorize applications
+- Track defects found during migration
+- Monitor quality gates and milestones
+- Dashboard with summary statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-## Continuous Integration (CI) Pipeline
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Run the application:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+Build and run with Docker:
+
+```bash
+docker build -t migration-tracker-api .
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Applications
+- `GET /api/v1/applications` - List all applications (with filtering, sorting, pagination)
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{id}` - Get application details
+- `PUT /api/v1/applications/{id}` - Update an application
+- `DELETE /api/v1/applications/{id}` - Delete an application
+
+### Defects
+- `GET /api/v1/defects` - List all defects (with filtering, sorting, pagination)
+- `POST /api/v1/defects` - Create a new defect
+- `GET /api/v1/defects/{id}` - Get defect details
+- `PUT /api/v1/defects/{id}` - Update a defect
+- `DELETE /api/v1/defects/{id}` - Delete a defect
+
+### Quality Gates
+- `GET /api/v1/quality-gates` - List all quality gates (with filtering, sorting, pagination)
+- `POST /api/v1/quality-gates` - Create a new quality gate
+- `GET /api/v1/quality-gates/{id}` - Get quality gate details
+- `PUT /api/v1/quality-gates/{id}` - Update a quality gate
+- `DELETE /api/v1/quality-gates/{id}` - Delete a quality gate
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary statistics
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Model
+
+### Application
+- Tracks applications being migrated
+- Fields: name, description, wave, category, status, progress_percentage, test coverages, bundle_size, tech_lead
+
+### Defect
+- Tracks issues found during migration
+- Linked to applications
+- Fields: title, description, priority, status, assigned_to, resolution_notes
+
+### Quality Gate
+- Tracks migration milestones
+- Fields: gate_number, name, description, target_month, status, criteria, notes
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path prefix for all routes (e.g., `/app`)
