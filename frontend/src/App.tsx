@@ -1,0 +1,24 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Layout from './components/Layout';
+import ComponentsPage from './pages/ComponentsPage';
+import ComponentDetailPage from './pages/ComponentDetailPage';
+import DefectsPage from './pages/DefectsPage';
+import DefectDetailPage from './pages/DefectDetailPage';
+
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function App() {
+  return (
+    <BrowserRouter basename={basename}>
+      <Routes>
+        <Route path="/" element={<Navigate to="/components" replace />} />
+        <Route path="/components" element={<Layout><ComponentsPage /></Layout>} />
+        <Route path="/components/:id" element={<Layout><ComponentDetailPage /></Layout>} />
+        <Route path="/defects" element={<Layout><DefectsPage /></Layout>} />
+        <Route path="/defects/:id" element={<Layout><DefectDetailPage /></Layout>} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
