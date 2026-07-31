@@ -1,28 +1,113 @@
-# 312826_riai-assets
+# Time Zone Conversion API
 
-This repository is part of the ReInvention.AI platform.
+RESTful API for time zone conversions with OAuth 2.0 authentication, rate limiting, and comprehensive timezone support.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Client Management**: Register and manage API clients with different tiers (free, standard, premium)
+- **Time Zone Conversion**: Convert datetimes between IANA time zones
+- **Batch Conversion**: Convert up to 100 datetimes in a single request
+- **Timezone Information**: List all available timezones with current offset and DST status
+- **Current Time**: Get current time in any timezone
+- **Audit Logging**: Track all API usage and authentication events
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t timezone-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 timezone-api
+```
+
+## API Endpoints
+
+### Health
+- `GET /api/v1/health` - Health check
+
+### Clients
+- `GET /api/v1/clients` - List all clients
+- `POST /api/v1/clients` - Create a new client
+- `GET /api/v1/clients/{client_id}` - Get client details
+- `PUT /api/v1/clients/{client_id}` - Update client
+- `DELETE /api/v1/clients/{client_id}` - Delete client
+- `POST /api/v1/clients/{client_id}/regenerate-secret` - Regenerate client secret
+
+### Time Zone Conversion
+- `POST /api/v1/convert` - Convert a datetime between timezones
+- `POST /api/v1/convert/batch` - Batch convert multiple datetimes
+
+### Timezones
+- `GET /api/v1/timezones` - List all available timezones
+- `GET /api/v1/timezones/{tz_name}` - Get timezone details
+- `GET /api/v1/current?timezone={tz_name}` - Get current time in timezone
+
+### Audit Logs
+- `GET /api/v1/audit-logs` - List audit logs
+- `GET /api/v1/audit-logs/{log_id}` - Get audit log details
+
+## Rate Limits
+
+| Tier | Rate Limit (per hour) |
+|------|----------------------|
+| Free | 1,000 |
+| Standard | 10,000 |
+| Premium | 100,000 |
+
+## Example Usage
+
+### Convert Timezone
+```bash
+curl -X POST http://localhost:8000/api/v1/convert \
+  -H "Content-Type: application/json" \
+  -d '{
+    "datetime": "2024-01-15T10:30:00",
+    "source_timezone": "America/New_York",
+    "target_timezone": "Europe/London"
+  }'
+```
+
+### Get Current Time
+```bash
+curl "http://localhost:8000/api/v1/current?timezone=Asia/Tokyo"
+```
+
+### Create Client
+```bash
+curl -X POST http://localhost:8000/api/v1/clients \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "My Application",
+    "tier": "standard",
+    "contact_email": "dev@example.com"
+  }'
+```
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path prefix for all routes | (empty) |
+
+## License
+
+MIT
