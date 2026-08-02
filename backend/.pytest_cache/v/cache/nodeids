@@ -1,0 +1,16 @@
+[
+  "tests/test_api.py::test_assign_case",
+  "tests/test_api.py::test_create_case",
+  "tests/test_api.py::test_dashboard_metrics",
+  "tests/test_api.py::test_dashboard_sla_health",
+  "tests/test_api.py::test_dashboard_status_board",
+  "tests/test_api.py::test_get_case_detail",
+  "tests/test_api.py::test_get_case_not_found",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_list_cases",
+  "tests/test_api.py::test_list_employees",
+  "tests/test_api.py::test_monthly_report",
+  "tests/test_api.py::test_update_case_status",
+  "tests/test_api.py::test_update_worklist_task_status",
+  "tests/test_api.py::test_worklist"
+]
