@@ -31,7 +31,7 @@ load_dotenv(Path(__file__).parent / ".env", override=True)
 
 from agent import run_agent
 
-app = FastAPI(title="test", description="Canvas agent: execute cron job", version="1.0.0")
+app = FastAPI(title="test", description="Canvas agent: to help customers to fulfill their requirements", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 _bearer = HTTPBearer(auto_error=False)
