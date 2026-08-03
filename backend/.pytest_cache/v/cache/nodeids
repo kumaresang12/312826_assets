@@ -1,0 +1,20 @@
+[
+  "tests/test_api.py::test_create_expense",
+  "tests/test_api.py::test_create_recurring_expense",
+  "tests/test_api.py::test_delete_expense",
+  "tests/test_api.py::test_get_analytics_summary",
+  "tests/test_api.py::test_get_analytics_trends",
+  "tests/test_api.py::test_get_categories",
+  "tests/test_api.py::test_get_categories_unauthorized",
+  "tests/test_api.py::test_get_expense_not_found",
+  "tests/test_api.py::test_get_expenses",
+  "tests/test_api.py::test_get_recurring_expenses",
+  "tests/test_api.py::test_get_reminders",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_login_invalid_credentials",
+  "tests/test_api.py::test_login_success",
+  "tests/test_api.py::test_logout",
+  "tests/test_api.py::test_register_duplicate_email",
+  "tests/test_api.py::test_register_user",
+  "tests/test_api.py::test_update_expense"
+]
