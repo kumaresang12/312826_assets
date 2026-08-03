@@ -1,28 +1,109 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration phases, modules, and test coverage.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Phases**: Track migration phases with planned/actual dates and status
+- **Modules**: Manage individual modules being migrated with priority and test coverage
+- **Test Runs**: Record test execution results for each module
+- **Dashboard**: View aggregated statistics across the migration project
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-## Continuous Integration (CI) Pipeline
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Run the server:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+Build and run with Docker:
+
+```bash
+docker build -t migration-tracker .
+docker run -p 8000:8000 migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Phases
+- `GET /api/v1/phases` - List all phases
+- `POST /api/v1/phases` - Create a new phase
+- `GET /api/v1/phases/{phase_id}` - Get phase details
+- `PUT /api/v1/phases/{phase_id}` - Update a phase
+- `DELETE /api/v1/phases/{phase_id}` - Delete a phase
+
+### Modules
+- `GET /api/v1/modules` - List all modules (with pagination)
+- `POST /api/v1/modules` - Create a new module
+- `GET /api/v1/modules/{module_id}` - Get module details
+- `PUT /api/v1/modules/{module_id}` - Update a module
+- `DELETE /api/v1/modules/{module_id}` - Delete a module
+
+### Test Runs
+- `GET /api/v1/test-runs` - List all test runs (with pagination)
+- `POST /api/v1/test-runs` - Record a new test run
+- `GET /api/v1/test-runs/{test_run_id}` - Get test run details
+- `DELETE /api/v1/test-runs/{test_run_id}` - Delete a test run
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration statistics
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Model
+
+### Phase Status Values
+- `not_started`
+- `in_progress`
+- `completed`
+- `blocked`
+
+### Module Status Values
+- `pending`
+- `migrating`
+- `testing`
+- `completed`
+- `rolled_back`
+
+### Module Priority Values
+- `low`
+- `medium`
+- `high`
+- `critical`
+
+### Test Types
+- `unit`
+- `integration`
+- `e2e`
+- `visual`
+- `accessibility`
+- `performance`
+
+### Test Run Results
+- `passed` - All tests passed (failed_tests = 0)
+- `failed` - One or more tests failed
+- `skipped` - All tests were skipped
