@@ -1,28 +1,95 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration projects, including applications, migration waves, and defects.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Wave Management**: Create and manage migration waves with start/end dates and status tracking
+- **Application Tracking**: Track individual applications through the migration process with priority, status, and completion percentage
+- **Defect Management**: Log and track defects discovered during migration with severity and resolution tracking
+- **Dashboard Statistics**: Get aggregated statistics for overall migration progress
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check API health status
+
+### Waves
+- `GET /api/v1/waves` - List all migration waves (paginated, filterable)
+- `POST /api/v1/waves` - Create a new wave
+- `GET /api/v1/waves/{wave_id}` - Get wave details
+- `PUT /api/v1/waves/{wave_id}` - Update a wave
+- `DELETE /api/v1/waves/{wave_id}` - Delete a wave
+
+### Applications
+- `GET /api/v1/applications` - List all applications (paginated, filterable)
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{application_id}` - Get application details
+- `PUT /api/v1/applications/{application_id}` - Update an application
+- `DELETE /api/v1/applications/{application_id}` - Delete an application
+
+### Defects
+- `GET /api/v1/defects` - List all defects (paginated, filterable)
+- `POST /api/v1/defects` - Create a new defect
+- `GET /api/v1/defects/{defect_id}` - Get defect details
+- `PUT /api/v1/defects/{defect_id}` - Update a defect
+- `DELETE /api/v1/defects/{defect_id}` - Delete a defect
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get aggregated migration statistics
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Query Parameters
+
+### List Endpoints Support:
+- `search` - Text search on name/title fields
+- `status` - Filter by status
+- `priority` - Filter by priority (applications)
+- `severity` - Filter by severity (defects)
+- `wave_id` - Filter by wave (applications)
+- `application_id` - Filter by application (defects)
+- `sort_by` - Sort field
+- `order` - Sort order (asc/desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+## Data Storage
+
+This application uses in-memory storage. Data will be reset when the application restarts. Sample seed data is automatically loaded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for deployment behind a reverse proxy
