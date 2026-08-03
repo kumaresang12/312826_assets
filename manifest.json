@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-5ca077da",
+  "agent_id": "5ca077da-583e-48cd-bb6d-ad4adba4dc6e",
+  "agent_name": "RA",
+  "display_name": "RA",
+  "description": "NA",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 53797,
+  "created_at": "2026-08-03T15:03:35.016866+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
