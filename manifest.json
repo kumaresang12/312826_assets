@@ -1,0 +1,25 @@
+{
+  "build_id": "build-http-689efa4c",
+  "agent_id": "689efa4c-62d5-4fcf-aeb8-27c927e267e9",
+  "agent_name": "Agent time",
+  "display_name": "Agent time",
+  "description": "agent",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 49047,
+  "created_at": "2026-08-03T11:51:16.041568+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
