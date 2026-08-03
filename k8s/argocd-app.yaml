@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/Accenture-NEU/312826_assets.git
     targetRevision: feat/RIAI-0000-argo-cd-test
-    path: apps/hello-world
+    path: k8s
   destination:
     server: https://kubernetes.default.svc
     namespace: hello-world
