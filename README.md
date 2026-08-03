@@ -1,28 +1,99 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration progress, phases, and tasks.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Phases**: Track migration phases with progress percentages and status
+- **Tasks**: Manage individual migration tasks with assignees, priorities, and due dates
+- **Risks (RAID Log)**: Track risks, assumptions, issues, and dependencies
+- **Dashboard**: Get summary metrics for overall migration progress
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000/api/v1`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Phases
+- `GET /api/v1/phases` - List all phases
+- `POST /api/v1/phases` - Create a new phase
+- `GET /api/v1/phases/{phase_id}` - Get phase details
+- `PUT /api/v1/phases/{phase_id}` - Update a phase
+- `DELETE /api/v1/phases/{phase_id}` - Delete a phase
+
+### Tasks
+- `GET /api/v1/tasks` - List tasks (with filtering and pagination)
+- `POST /api/v1/tasks` - Create a new task
+- `GET /api/v1/tasks/{task_id}` - Get task details
+- `PUT /api/v1/tasks/{task_id}` - Update a task
+- `DELETE /api/v1/tasks/{task_id}` - Delete a task
+
+### Risks (RAID Log)
+- `GET /api/v1/risks` - List risks (with filtering and pagination)
+- `POST /api/v1/risks` - Create a new risk entry
+- `GET /api/v1/risks/{risk_id}` - Get risk details
+- `PUT /api/v1/risks/{risk_id}` - Update a risk
+- `DELETE /api/v1/risks/{risk_id}` - Delete a risk
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get dashboard summary metrics
+
+## Query Parameters
+
+### Tasks Filtering
+- `phase_id` - Filter by phase UUID
+- `status` - Filter by status (todo, in_progress, review, completed, blocked)
+- `priority` - Filter by priority (low, medium, high, critical)
+- `assignee` - Filter by assignee name
+- `search` - Search in title and description
+- `sort_by` - Sort field (title, priority, status, due_date, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+### Risks Filtering
+- `type` - Filter by type (risk, assumption, issue, dependency)
+- `severity` - Filter by severity (low, medium, high, critical)
+- `status` - Filter by status (open, mitigated, closed, accepted)
+- `search` - Search in title and description
+- `sort_by` - Sort field (title, severity, status, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+## Data Storage
+
+This application uses in-memory storage. Data persists only for the lifetime of the process. Sample data is automatically seeded on startup.
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
