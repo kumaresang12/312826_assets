@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-2b78806c",
+  "agent_id": "2b78806c-7d5e-48c3-824f-094222d3c179",
+  "agent_name": "data analyst",
+  "display_name": "data analyst",
+  "description": "to help client do thier day to day tasks",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 42519,
+  "created_at": "2026-08-03T10:35:21.763466+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
