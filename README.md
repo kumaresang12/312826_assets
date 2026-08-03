@@ -1,28 +1,118 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration projects, managing application waves, and monitoring defects during hypercare.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Application Management**: Track applications being migrated from Angular to React
+- **Wave Planning**: Organize migrations into waves (1-10)
+- **Defect Tracking**: Log and monitor defects found during migration and hypercare
+- **Test Case Management**: Create and track test cases for migrated applications
+- **Dashboard Summary**: Get aggregated statistics across all tracked items
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Applications
+- `GET /api/v1/applications` - List all applications (with filtering, sorting, pagination)
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{id}` - Get application details
+- `PUT /api/v1/applications/{id}` - Update an application
+- `DELETE /api/v1/applications/{id}` - Delete an application
+
+### Defects
+- `GET /api/v1/defects` - List all defects (with filtering, sorting, pagination)
+- `POST /api/v1/defects` - Create a new defect
+- `GET /api/v1/defects/{id}` - Get defect details
+- `PUT /api/v1/defects/{id}` - Update a defect
+- `DELETE /api/v1/defects/{id}` - Delete a defect
+
+### Test Cases
+- `GET /api/v1/test-cases` - List all test cases (with filtering, sorting, pagination)
+- `POST /api/v1/test-cases` - Create a new test case
+- `GET /api/v1/test-cases/{id}` - Get test case details
+- `PUT /api/v1/test-cases/{id}` - Update a test case
+- `DELETE /api/v1/test-cases/{id}` - Delete a test case
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get aggregated statistics
+
+## Query Parameters
+
+### List Endpoints
+
+| Parameter | Description |
+|-----------|-------------|
+| `search` | Search by name/title (case-insensitive) |
+| `status` | Filter by status |
+| `severity` | Filter by severity (defects only) |
+| `wave` | Filter by wave number (applications only) |
+| `application_id` | Filter by application (defects/test cases) |
+| `result` | Filter by result (test cases only) |
+| `sort_by` | Sort field |
+| `order` | Sort order (asc/desc) |
+| `page` | Page number (default: 1) |
+| `page_size` | Items per page (default: 20, max: 100) |
+
+## Status Values
+
+### Application Status
+- `pending` - Not yet started
+- `in_progress` - Migration in progress
+- `testing` - In testing phase
+- `completed` - Migration completed
+- `warranty` - In warranty/hypercare period
+
+### Defect Severity
+- `critical` - Critical issue
+- `high` - High priority
+- `medium` - Medium priority
+- `low` - Low priority
+
+### Defect Status
+- `open` - Newly reported
+- `in_progress` - Being worked on
+- `resolved` - Fixed, awaiting verification
+- `closed` - Verified and closed
+
+### Test Case Result
+- `pending` - Not yet executed
+- `passed` - Test passed
+- `failed` - Test failed
+- `skipped` - Test skipped
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
