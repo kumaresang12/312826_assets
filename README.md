@@ -1,28 +1,91 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular-to-React migration waves, modules, and deployment status.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Modules**: Track migration modules with wave assignments and quality targets
+- **Deployments**: Manage staged rollouts with status tracking and rollback support
+- **Quality Metrics**: Monitor test coverage, bundle size, and performance metrics
+- **Dashboard**: Aggregated statistics for migration progress
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the server
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`.
+
+### Docker
+
+```bash
+# Build the image
+docker build -t migration-tracker-api .
+
+# Run the container
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Modules
+- `GET /api/v1/modules` - List all modules (with filtering, sorting, pagination)
+- `POST /api/v1/modules` - Create a new module
+- `GET /api/v1/modules/{id}` - Get module by ID
+- `PUT /api/v1/modules/{id}` - Update a module
+- `DELETE /api/v1/modules/{id}` - Delete a module
+
+### Deployments
+- `GET /api/v1/deployments` - List all deployments
+- `POST /api/v1/deployments` - Create a new deployment
+- `GET /api/v1/deployments/{id}` - Get deployment by ID
+- `PUT /api/v1/deployments/{id}` - Update a deployment
+- `DELETE /api/v1/deployments/{id}` - Delete a deployment
+- `POST /api/v1/deployments/{id}/rollback` - Trigger rollback
+
+### Quality Metrics
+- `GET /api/v1/quality-metrics` - List quality metrics
+- `POST /api/v1/quality-metrics` - Record a quality metric
+- `GET /api/v1/quality-metrics/{id}` - Get metric by ID
+- `DELETE /api/v1/quality-metrics/{id}` - Delete a metric
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Migration summary statistics
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Module Status Flow
+
+```
+pending → in_progress → testing → deployed → stable
+                                      ↓
+                                  deployed (can move back from stable)
+```
+
+## Deployment Status Flow
+
+```
+pending → rolling_out → validating → completed
+                    ↓            ↓
+              rolled_back     failed
+```
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_BASE_PATH` | Base path for all routes (for reverse proxy) | `` |
