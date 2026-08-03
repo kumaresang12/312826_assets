@@ -1,28 +1,81 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular to React migration waves, components, and test coverage.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Waves Management**: Create, update, delete, and track migration waves
+- **Components Tracking**: Track individual component migration status and test coverage
+- **Defect Management**: Log and track defects found during migration
+- **Dashboard**: Get aggregated statistics and progress metrics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Waves
+- `GET /api/v1/waves` - List all waves (supports filtering by status, risk_level)
+- `POST /api/v1/waves` - Create a new wave
+- `GET /api/v1/waves/{wave_id}` - Get wave details
+- `PUT /api/v1/waves/{wave_id}` - Update a wave
+- `DELETE /api/v1/waves/{wave_id}` - Delete a wave
+
+### Components
+- `GET /api/v1/components` - List components (supports pagination, filtering, search)
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{component_id}` - Get component details
+- `PUT /api/v1/components/{component_id}` - Update a component
+- `DELETE /api/v1/components/{component_id}` - Delete a component
+
+### Defects
+- `GET /api/v1/defects` - List defects (supports pagination, filtering, search)
+- `POST /api/v1/defects` - Create a new defect
+- `GET /api/v1/defects/{defect_id}` - Get defect details
+- `PUT /api/v1/defects/{defect_id}` - Update a defect
+- `DELETE /api/v1/defects/{defect_id}` - Delete a defect
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Storage
+
+This application uses in-memory storage. Data will be reset when the application restarts. Sample data is automatically seeded on startup.
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for the application (useful for reverse proxy setups)
