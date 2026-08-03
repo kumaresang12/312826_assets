@@ -1,28 +1,105 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular-to-React migration progress, component migrations, and quality metrics.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Track migration components with status, phase, and complexity
+- Record test runs with coverage and pass/fail metrics
+- Store quality metrics (Lighthouse scores, bundle sizes, coverage, performance)
+- Dashboard summary for migration progress overview
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Components
+- `GET /api/v1/components` - List all components (with filtering and pagination)
+- `POST /api/v1/components` - Create a new component
+- `GET /api/v1/components/{id}` - Get component by ID
+- `PUT /api/v1/components/{id}` - Update component
+- `DELETE /api/v1/components/{id}` - Delete component
+
+### Test Runs
+- `GET /api/v1/test-runs` - List all test runs (with filtering and pagination)
+- `POST /api/v1/test-runs` - Create a new test run
+- `GET /api/v1/test-runs/{id}` - Get test run by ID
+- `PUT /api/v1/test-runs/{id}` - Update test run
+- `DELETE /api/v1/test-runs/{id}` - Delete test run
+
+### Quality Metrics
+- `GET /api/v1/quality-metrics` - List all quality metrics (with filtering and pagination)
+- `POST /api/v1/quality-metrics` - Create a new quality metric
+- `GET /api/v1/quality-metrics/{id}` - Get quality metric by ID
+- `DELETE /api/v1/quality-metrics/{id}` - Delete quality metric
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get migration dashboard summary statistics
+
+## Query Parameters
+
+### Components
+- `search` - Search by component name
+- `status` - Filter by status (pending, in_progress, migrated, verified)
+- `phase` - Filter by phase (phase_1, phase_2, phase_3, phase_4)
+- `complexity` - Filter by complexity (low, medium, high)
+- `sort_by` - Sort field (name, status, phase, complexity, created_at)
+- `order` - Sort order (asc, desc)
+- `page` - Page number (default: 1)
+- `page_size` - Items per page (default: 20, max: 100)
+
+### Test Runs
+- `component_id` - Filter by component
+- `status` - Filter by status (pending, running, passed, failed)
+- `test_type` - Filter by test type (unit, integration, e2e)
+- `sort_by` - Sort field (run_date, status, coverage_percent)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page
+
+### Quality Metrics
+- `component_id` - Filter by component
+- `metric_type` - Filter by type (lighthouse, bundle_size, coverage, performance)
+- `sort_by` - Sort field (recorded_at, metric_type, value)
+- `order` - Sort order (asc, desc)
+- `page` - Page number
+- `page_size` - Items per page
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Base path for the application (optional, for reverse proxy setups)
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
