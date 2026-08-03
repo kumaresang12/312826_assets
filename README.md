@@ -1,28 +1,121 @@
-# 312826_riai-assets
+# PACE Onboarding Platform API
 
-This repository is part of the ReInvention.AI platform.
+API for student registration, document uploads, program selection, and admin management.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **User Authentication**: Student and admin registration, login, email verification
+- **Student Profiles**: Complete profile management with educational background
+- **Program Management**: Browse available programs with filtering and search
+- **Application System**: Create, update, submit applications with status tracking
+- **Document Upload**: Secure document upload and verification system
+- **Admin Dashboard**: Application review, decision making, and analytics
+- **Analytics**: Comprehensive reporting on applications and programs
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Build and run the container:
+```bash
+docker build -t pace-onboarding .
+docker run -p 8000:8000 pace-onboarding
+```
 
-## Continuous Integration (CI) Pipeline
+### Local Development
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+2. Start the development server:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+Once running, visit:
+- **Interactive API docs**: http://localhost:8000/docs
+- **ReDoc documentation**: http://localhost:8000/redoc
+- **Health check**: http://localhost:8000/api/v1/health
+
+## Architecture
+
+- **FastAPI**: Modern Python web framework
+- **In-Memory Storage**: Dictionary-based data persistence
+- **Pydantic**: Data validation and serialization
+- **JWT Authentication**: Secure token-based auth (planned)
+
+## Sample Data
+
+The application starts with pre-seeded sample data:
+- Admin user: `admin@pace.edu` / `admin123`
+- Student users: `john.doe@student.pace.edu` / `student123`
+- Sample programs in various categories
+- Example applications and documents
+
+## API Endpoints
+
+### Authentication
+- `POST /api/v1/auth/register` - Register new user
+- `POST /api/v1/auth/login` - User login
+- `POST /api/v1/auth/verify-email` - Verify email address
+
+### Student Operations
+- `GET/POST/PUT /api/v1/students/profile` - Profile management
+- `GET/POST /api/v1/students/applications` - Application management
+- `POST /api/v1/students/applications/{id}/submit` - Submit application
+- `GET/POST /api/v1/students/documents` - Document upload/management
+
+### Programs
+- `GET /api/v1/programs` - Browse available programs
+- `GET /api/v1/programs/{id}` - Get program details
+
+### Admin Operations
+- `GET /api/v1/admin/applications` - Review applications
+- `POST /api/v1/admin/applications/{id}/decision` - Make decisions
+- `GET/POST/PUT/DELETE /api/v1/admin/programs` - Program management
+- `GET /api/v1/admin/analytics` - Application analytics
+
+## Data Models
+
+### Core Entities
+- **User**: Authentication and basic user info
+- **StudentProfile**: Detailed student information
+- **Program**: Available academic programs
+- **Application**: Student program applications
+- **Document**: Uploaded supporting documents
+
+### Business Rules
+- Students can only edit draft applications
+- Required documents must be uploaded before submission
+- Applications have status workflow: draft → submitted → under_review → approved/rejected
+- Programs must have unique names within categories
+- Email verification required before profile creation
+
+## Development
+
+The application uses an in-memory dictionary for data storage, making it perfect for development and testing. All data is seeded automatically on startup.
+
+For production deployment, consider:
+- Database integration (PostgreSQL recommended)
+- JWT authentication implementation
+- File storage service (S3, etc.)
+- Email service integration
+- Proper environment variable management
+
+## Environment Variables
+
+Copy `.env.example` to `.env` and configure:
+- `APP_BASE_PATH`: Base path for the application
+- JWT settings for authentication
+- Email settings for notifications
+- File upload constraints
+
+## License
+
+MIT License - see LICENSE file for details.
