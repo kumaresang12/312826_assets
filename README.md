@@ -1,28 +1,124 @@
-# 312826_riai-assets
+# Currency Converter API
 
-This repository is part of the ReInvention.AI platform.
+Production-ready currency conversion application with exchange rates and history tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Real-time Currency Conversion**: Convert between 15+ supported currencies
+- **Conversion History**: Track and filter past conversions with pagination
+- **Favorite Currency Pairs**: Save frequently used currency pairs
+- **Exchange Rate API**: Get current rates for any base currency
+- **RESTful API**: Complete OpenAPI 3.0 specification
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Supported Currencies
 
-## Development Guidelines
+USD, EUR, GBP, JPY, CAD, AUD, CHF, CNY, INR, BRL, KRW, MXN, SGD, NZD, ZAR
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+## Quick Start
 
-## Continuous Integration (CI) Pipeline
+### Using Docker
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Build and run
+docker build -t currency-converter-api .
+docker run -p 8000:8000 currency-converter-api
+```
+
+### Using Python
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Currency Conversion
+- `POST /api/v1/convert` - Convert amount between currencies
+- `GET /api/v1/conversions` - Get conversion history (with filtering)
+- `DELETE /api/v1/conversions/{id}` - Delete conversion record
+
+### Exchange Rates
+- `GET /api/v1/rates` - Get exchange rates for base currency
+
+### Currency Management
+- `GET /api/v1/currencies` - List supported currencies
+
+### Favorites
+- `GET /api/v1/favorites` - Get favorite currency pairs
+- `POST /api/v1/favorites` - Add favorite currency pair
+- `DELETE /api/v1/favorites/{id}` - Remove favorite pair
+
+## API Documentation
+
+Visit `http://localhost:8000/docs` for interactive API documentation (Swagger UI).
+
+## Example Usage
+
+### Convert Currency
+```bash
+curl -X POST "http://localhost:8000/api/v1/convert" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 100.00,
+    "from_currency": "USD",
+    "to_currency": "EUR"
+  }'
+```
+
+### Get Exchange Rates
+```bash
+curl "http://localhost:8000/api/v1/rates?base_currency=USD"
+```
+
+### Add Favorite Pair
+```bash
+curl -X POST "http://localhost:8000/api/v1/favorites" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from_currency": "USD",
+    "to_currency": "EUR",
+    "label": "Dollar to Euro"
+  }'
+```
+
+## Architecture
+
+- **FastAPI**: Modern Python web framework with automatic API documentation
+- **Pydantic**: Data validation and serialization
+- **In-memory Storage**: Fast, lightweight data storage for development
+- **Production Ready**: Includes Docker configuration and proper error handling
+
+## Development
+
+The application uses in-memory storage with pre-seeded sample data. In production, replace with a proper database like PostgreSQL.
+
+### Project Structure
+```
+src/
+├── main.py          # FastAPI application and startup
+├── schemas.py       # Pydantic models for validation
+├── routes/
+│   └── api.py       # API route handlers
+├── services/
+│   └── core.py      # Business logic and data operations
+├── database.py      # In-memory store configuration
+└── models.py        # Data model definitions
+```
+
+## Configuration
+
+Environment variables can be configured in `.env` file:
+- `APP_BASE_PATH`: Base path for API routes (default: empty)
+
+## License
+
+MIT License - see LICENSE file for details.
