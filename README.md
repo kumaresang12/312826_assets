@@ -1,28 +1,94 @@
-# 312826_riai-assets
+# Migration Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for tracking Angular-to-React migration phases, modules, and defects.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Track migration modules with status, phase, and traffic percentage
+- Log and manage defects associated with modules
+- Record quality metrics (test coverage, Lighthouse scores, bundle size, etc.)
+- Dashboard summary with aggregated statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the server:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t migration-tracker-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 migration-tracker-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check API health status
+
+### Modules
+- `GET /api/v1/modules` - List all modules (supports filtering, sorting, pagination)
+- `POST /api/v1/modules` - Create a new module
+- `GET /api/v1/modules/{module_id}` - Get module by ID
+- `PUT /api/v1/modules/{module_id}` - Update a module
+- `DELETE /api/v1/modules/{module_id}` - Delete a module
+
+### Defects
+- `GET /api/v1/defects` - List all defects (supports filtering, sorting, pagination)
+- `POST /api/v1/defects` - Create a new defect
+- `GET /api/v1/defects/{defect_id}` - Get defect by ID
+- `PUT /api/v1/defects/{defect_id}` - Update a defect
+- `DELETE /api/v1/defects/{defect_id}` - Delete a defect
+
+### Quality Metrics
+- `GET /api/v1/quality-metrics` - List all quality metrics
+- `POST /api/v1/quality-metrics` - Record a quality metric
+- `GET /api/v1/quality-metrics/{metric_id}` - Get metric by ID
+- `DELETE /api/v1/quality-metrics/{metric_id}` - Delete a metric
+
+### Dashboard
+- `GET /api/v1/dashboard/summary` - Get aggregated statistics
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Data Model
+
+### Module
+- Tracks a migration module with phase (phase_0 to phase_4) and status
+- Supports traffic percentage for gradual rollout
+- Auto-calculates defect count
+
+### Defect
+- Associated with a module
+- Priority levels: P0 (critical) to P3 (low)
+- Status: open, in_progress, resolved, closed
+- Auto-generated defect numbers (DEF-001, DEF-002, etc.)
+
+### Quality Metric
+- Records various metrics per module
+- Types: test_coverage, lighthouse_score, bundle_size, fcp, tti
+- Auto-computes whether threshold is passed based on metric type
+
+## Environment Variables
+
+- `APP_BASE_PATH` - Optional base path for reverse proxy setups
