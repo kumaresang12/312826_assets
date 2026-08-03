@@ -1,0 +1,36 @@
+{
+  "build_id": "build-http-32712aec",
+  "agent_id": "32712aec-366e-45c6-bd35-5ef87eb53cbf",
+  "agent_name": "Test Agent",
+  "display_name": "Test Agent",
+  "description": "Test",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 51177,
+  "created_at": "2026-08-03T14:28:39.775581+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": {
+    "base_url": "https://rtrsbx01.reinventionai.accenture.com/riai/enterprise-memory",
+    "tenant_id": "emtenant1",
+    "classification_context": "sop",
+    "language": "en",
+    "similarity_percentage": 60,
+    "chunk_limit": 10,
+    "ingestion_ids": [
+      "ee4ff574-e25b-419f-a099-a101fa77e250"
+    ],
+    "em_token_audience": "enterprise-memory-backend-core"
+  }
+}
