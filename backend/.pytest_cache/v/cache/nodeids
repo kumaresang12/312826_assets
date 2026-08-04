@@ -1,0 +1,9 @@
+[
+  "tests/test_api.py::test_convert_amount_too_large",
+  "tests/test_api.py::test_convert_aud_to_inr",
+  "tests/test_api.py::test_convert_inr_to_aud",
+  "tests/test_api.py::test_convert_invalid_amount",
+  "tests/test_api.py::test_convert_same_currency",
+  "tests/test_api.py::test_get_rate",
+  "tests/test_api.py::test_health_check"
+]
