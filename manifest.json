@@ -1,0 +1,18 @@
+{
+  "agent_id": "622c785a-3018-4e16-b78f-ad43ef78104e",
+  "agent_name": "asdfghjkl",
+  "protocol": "a2a",
+  "build_id": "a2a-622c785a",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
