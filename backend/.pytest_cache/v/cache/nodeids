@@ -1,0 +1,17 @@
+[
+  "tests/test_api.py::test_classroom_access_denied",
+  "tests/test_api.py::test_classroom_not_found",
+  "tests/test_api.py::test_get_attendance",
+  "tests/test_api.py::test_get_attendance_history",
+  "tests/test_api.py::test_get_classroom_detail",
+  "tests/test_api.py::test_get_classroom_students",
+  "tests/test_api.py::test_get_my_classrooms",
+  "tests/test_api.py::test_get_session",
+  "tests/test_api.py::test_get_teacher_me",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_login_invalid_credentials",
+  "tests/test_api.py::test_login_success",
+  "tests/test_api.py::test_logout",
+  "tests/test_api.py::test_submit_attendance",
+  "tests/test_api.py::test_unauthorized_access"
+]
