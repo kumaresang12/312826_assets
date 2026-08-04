@@ -7,8 +7,8 @@
   "protocol": "http",
   "sdk_provider": null,
   "model": "bedrock-claude-sonnet-4-5",
-  "port": 55347,
-  "created_at": "2026-08-02T12:33:44.584517+00:00",
+  "port": 38775,
+  "created_at": "2026-08-04T10:39:50.132927+00:00",
   "status": "built",
   "files": [
     "instructions.md",
@@ -30,7 +30,8 @@
     "chunk_limit": 10,
     "ingestion_ids": [
       "5ca014c6-819a-4faa-8be5-3669f59dc019",
-      "efb72fa5-c91f-498f-a3ca-8c44895a51ce"
+      "efb72fa5-c91f-498f-a3ca-8c44895a51ce",
+      "b62703c5-326e-42da-8eea-c3ae6e5ae9c3"
     ],
     "em_token_audience": "enterprise-memory-backend-core"
   }
