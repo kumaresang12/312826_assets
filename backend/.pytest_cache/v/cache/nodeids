@@ -1,0 +1,10 @@
+[
+  "tests/test_api.py::test_execute_action_invalid_task",
+  "tests/test_api.py::test_execute_task_action",
+  "tests/test_api.py::test_get_filters",
+  "tests/test_api.py::test_get_user_profile",
+  "tests/test_api.py::test_get_worklist",
+  "tests/test_api.py::test_get_worklist_with_pagination",
+  "tests/test_api.py::test_get_worklist_with_search",
+  "tests/test_api.py::test_health_check"
+]
