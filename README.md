@@ -1,28 +1,108 @@
-# 312826_riai-assets
+# Customer Onboarding API
 
-This repository is part of the ReInvention.AI platform.
+Web onboarding application with dual OTP verification, customer ID generation, and welcome messaging.
 
----
+## Features
 
-### Principles for each of these repositories:
+- Multi-step onboarding flow with progress tracking
+- Dual OTP verification (email and SMS)
+- Configurable customer ID generation (sequential or alphanumeric)
+- Welcome message delivery on completion
+- Customer profile management with search and filtering
+- Configurable system settings
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the application
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+```bash
+# Build the image
+docker build -t customer-onboarding-api .
+
+# Run the container
+docker run -p 8000:8000 customer-onboarding-api
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Onboarding
+- `POST /api/v1/onboarding/start` - Start new onboarding session
+- `GET /api/v1/onboarding/{session_id}` - Get session details
+- `PUT /api/v1/onboarding/{session_id}` - Update session with form data
+- `POST /api/v1/onboarding/{session_id}/send-email-otp` - Send email OTP
+- `POST /api/v1/onboarding/{session_id}/verify-email-otp` - Verify email OTP
+- `POST /api/v1/onboarding/{session_id}/send-sms-otp` - Send SMS OTP
+- `POST /api/v1/onboarding/{session_id}/verify-sms-otp` - Verify SMS OTP
+- `POST /api/v1/onboarding/{session_id}/complete` - Complete onboarding
+
+### Customers
+- `GET /api/v1/customers` - List customers with filtering and pagination
+- `GET /api/v1/customers/{customer_id}` - Get customer details
+- `PUT /api/v1/customers/{customer_id}` - Update customer
+- `DELETE /api/v1/customers/{customer_id}` - Delete customer
+- `POST /api/v1/customers/{customer_id}/resend-welcome` - Resend welcome messages
+
+### Settings
+- `GET /api/v1/settings` - Get system settings
+- `PUT /api/v1/settings` - Update system settings
+
+### Reference Data
+- `GET /api/v1/countries` - List available countries
+
+## Onboarding Flow
+
+1. **Start Session** - Create a new onboarding session
+2. **Personal Info (Step 1)** - Provide first name, last name, date of birth
+3. **Contact Details (Step 2)** - Provide email and mobile number
+4. **Address (Step 3)** - Provide address details
+5. **Email Verification (Step 4)** - Verify email via OTP
+6. **SMS Verification** - Verify mobile via OTP
+7. **Complete** - Finalize onboarding and create customer profile
+
+## Configuration
+
+System settings can be modified via the `/api/v1/settings` endpoint:
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `id_generation_method` | sequential | Customer ID generation method |
+| `id_prefix` | CUS | Prefix for alphanumeric IDs |
+| `otp_expiry_minutes` | 10 | OTP validity duration |
+| `otp_max_attempts` | 3 | Max OTP verification attempts |
+| `otp_resend_cooldown_seconds` | 60 | Cooldown between OTP resends |
+| `max_resends` | 2 | Maximum OTP resends per session |
+| `account_lock_duration_minutes` | 30 | Lock duration after max failed attempts |
+
+## Sample Data
+
+The application comes pre-seeded with:
+- 4 sample customer profiles
+- 15 countries for dropdown selection
+- Default system settings
+
+## Notes
+
+- OTPs are printed to console in debug mode for testing
+- Session expires 30 minutes after creation
+- All data is stored in-memory (resets on restart)
