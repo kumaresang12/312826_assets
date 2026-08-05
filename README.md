@@ -1,28 +1,93 @@
-# 312826_riai-assets
+# IT Procurement Workflow API
 
-This repository is part of the ReInvention.AI platform.
+API for managing IT procurement requests, approvals, and purchase orders.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Procurement Requests**: Create, update, submit, and track procurement requests
+- **Approval Workflow**: Multi-level approval routing based on request amount
+- **Purchase Orders**: Generate and manage purchase orders for approved requests
+- **Vendor Management**: Maintain vendor database with contact information
+- **Dashboard**: Real-time statistics and overdue approval tracking
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t it-procurement-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 it-procurement-api
+```
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Procurement Requests
+- `GET /api/v1/procurement-requests` - List all requests (with filtering, sorting, pagination)
+- `POST /api/v1/procurement-requests` - Create a new request
+- `GET /api/v1/procurement-requests/{id}` - Get request details
+- `PUT /api/v1/procurement-requests/{id}` - Update a request (draft only)
+- `DELETE /api/v1/procurement-requests/{id}` - Delete a request (draft only)
+- `POST /api/v1/procurement-requests/{id}/submit` - Submit for approval
+
+### Approvals
+- `GET /api/v1/approvals` - List all approval tasks
+- `GET /api/v1/approvals/{id}` - Get approval details
+- `POST /api/v1/approvals/{id}/approve` - Approve a request
+- `POST /api/v1/approvals/{id}/reject` - Reject a request
+
+### Purchase Orders
+- `GET /api/v1/purchase-orders` - List all purchase orders
+- `POST /api/v1/purchase-orders` - Create a purchase order
+- `GET /api/v1/purchase-orders/{id}` - Get PO details
+- `PUT /api/v1/purchase-orders/{id}` - Update a PO (draft only)
+- `POST /api/v1/purchase-orders/{id}/send` - Send PO to vendor
+- `POST /api/v1/purchase-orders/{id}/receive` - Record delivery receipt
+
+### Vendors
+- `GET /api/v1/vendors` - List all vendors
+- `POST /api/v1/vendors` - Create a new vendor
+- `GET /api/v1/vendors/{id}` - Get vendor details
+- `PUT /api/v1/vendors/{id}` - Update a vendor
+- `DELETE /api/v1/vendors/{id}` - Delete a vendor (no POs)
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Approval Levels
+
+Approval routing is based on estimated request amount:
+- **< $5,000**: Manager approval (24h SLA)
+- **$5,000 - $25,000**: Department Head approval (48h SLA)
+- **$25,000 - $100,000**: Director approval (72h SLA)
+- **> $100,000**: Executive approval (72h SLA)
+
+## Data Storage
+
+This application uses in-memory storage. Data will be reset when the application restarts. Sample data is automatically seeded on startup.
