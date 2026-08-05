@@ -1,0 +1,19 @@
+{
+  "agent_id": "7dee4f97-a6aa-41a7-9427-1f1cff58d38f",
+  "agent_name": "Agent-em-cognee-test-v2",
+  "protocol": "a2a",
+  "build_id": "a2a-7dee4f97",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ]
+}
