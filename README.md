@@ -1,28 +1,131 @@
-# 312826_riai-assets
+# Expense Management API
 
-This repository is part of the ReInvention.AI platform.
+Employee expense submission and approval system with receipt management.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Expense Management**: Create, update, submit, approve/reject expenses
+- **Receipt Upload**: File upload with validation (JPG, PNG, PDF up to 5MB)
+- **User Management**: Employee, manager, finance admin roles
+- **Reporting**: Expense summaries by status and category
+- **Workflow**: Draft → Submit → Approve/Reject workflow
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## API Endpoints
 
-## Development Guidelines
+### Health Check
+- `GET /api/v1/health` - Service health status
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+### Expenses
+- `GET /api/v1/expenses` - List expenses with filters and pagination
+- `POST /api/v1/expenses` - Create new expense
+- `GET /api/v1/expenses/{id}` - Get expense details
+- `PUT /api/v1/expenses/{id}` - Update expense (draft/needs_info only)
+- `DELETE /api/v1/expenses/{id}` - Delete expense (draft only)
+- `POST /api/v1/expenses/{id}/submit` - Submit for approval
+- `POST /api/v1/expenses/{id}/approve` - Approve expense
+- `POST /api/v1/expenses/{id}/reject` - Reject expense
 
-## Continuous Integration (CI) Pipeline
+### Receipts
+- `POST /api/v1/receipts` - Upload receipt file
+- `GET /api/v1/receipts/{id}` - Get receipt details
+- `DELETE /api/v1/receipts/{id}` - Delete receipt
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+### Users
+- `GET /api/v1/users` - List users with filters
+- `GET /api/v1/users/{id}` - Get user details
+
+### Reports
+- `GET /api/v1/reports/summary` - Expense summary report
+
+## Quick Start
+
+### Development
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the server
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+- **API Documentation**: `http://localhost:8000/docs`
+- **Health Check**: `http://localhost:8000/api/v1/health`
+
+### Docker
+
+```bash
+# Build image
+docker build -t expense-api .
+
+# Run container
+docker run -p 8000:8000 expense-api
+```
+
+## Sample Data
+
+The application starts with pre-seeded sample data:
+
+### Users
+- **Manager**: Alice Johnson (alice.johnson@company.com)
+- **Employees**: John Doe, Sarah Smith 
+- **Finance Admin**: Finance Admin
+
+### Expenses
+- Travel expense: $125.50 (submitted)
+- Meals expense: $45.75 (submitted)  
+- Supplies expense: $89.99 (draft)
+
+### Business Rules
+
+- Only **draft** and **needs_info** expenses can be edited
+- Only **submitted** expenses can be approved/rejected
+- Only **draft** expenses can be deleted
+- Employees see only their own expenses (unless manager/admin)
+- Managers can see expenses from direct reports
+- Finance admins can see all expenses
+
+### File Upload Limits
+
+- **Supported formats**: JPG, PNG, PDF
+- **Maximum size**: 5MB per file
+- **Maximum receipts per expense**: 3
+
+## Data Storage
+
+This application uses **in-memory storage** for simplicity. Data is reset when the server restarts. For production use, integrate with a proper database.
+
+## Environment Variables
+
+Create a `.env` file (optional):
+
+```
+APP_BASE_PATH=""
+ENVIRONMENT="development"
+```
+
+## API Response Format
+
+All endpoints return JSON responses. Error responses follow this format:
+
+```json
+{
+  "status_code": 422,
+  "error_type": "validation_error", 
+  "message": "Invalid input",
+  "details": {}
+}
+```
+
+Pagination responses include:
+
+```json
+{
+  "items": [...],
+  "total": 50,
+  "page": 1,
+  "page_size": 20,
+  "total_pages": 3
+}
