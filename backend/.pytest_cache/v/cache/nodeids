@@ -1,0 +1,23 @@
+[
+  "tests/test_api.py::test_available_employees",
+  "tests/test_api.py::test_create_employee",
+  "tests/test_api.py::test_create_ticket",
+  "tests/test_api.py::test_dashboard_metrics",
+  "tests/test_api.py::test_dashboard_sla_health",
+  "tests/test_api.py::test_employee_workload",
+  "tests/test_api.py::test_get_categories",
+  "tests/test_api.py::test_get_employee_not_found",
+  "tests/test_api.py::test_get_employees",
+  "tests/test_api.py::test_get_priorities",
+  "tests/test_api.py::test_get_ticket_not_found",
+  "tests/test_api.py::test_get_tickets",
+  "tests/test_api.py::test_get_users",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_monthly_report",
+  "tests/test_api.py::test_sla_compliance",
+  "tests/test_api.py::test_statuses",
+  "tests/test_api.py::test_ticket_activity",
+  "tests/test_api.py::test_tickets_by_status",
+  "tests/test_api.py::test_update_employee",
+  "tests/test_api.py::test_update_ticket"
+]
