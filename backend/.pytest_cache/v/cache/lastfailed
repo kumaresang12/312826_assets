@@ -1,0 +1,21 @@
+{
+  "tests/test_api.py::test_health_check[trio]": true,
+  "tests/test_api.py::test_login_success[trio]": true,
+  "tests/test_api.py::test_login_invalid_password[trio]": true,
+  "tests/test_api.py::test_list_users_admin[trio]": true,
+  "tests/test_api.py::test_list_users_unauthorized[trio]": true,
+  "tests/test_api.py::test_list_users_member_forbidden[trio]": true,
+  "tests/test_api.py::test_get_user_not_found[trio]": true,
+  "tests/test_api.py::test_list_books[trio]": true,
+  "tests/test_api.py::test_search_books[trio]": true,
+  "tests/test_api.py::test_get_book_not_found[trio]": true,
+  "tests/test_api.py::test_create_book_librarian[trio]": true,
+  "tests/test_api.py::test_create_book_member_forbidden[trio]": true,
+  "tests/test_api.py::test_list_members_librarian[trio]": true,
+  "tests/test_api.py::test_staff_metrics_admin[trio]": true,
+  "tests/test_api.py::test_staff_metrics_librarian_forbidden[trio]": true,
+  "tests/test_api.py::test_operational_summary_admin[trio]": true,
+  "tests/test_api.py::test_generate_report_admin[trio]": true,
+  "tests/test_api.py::test_get_categories[trio]": true,
+  "tests/test_api.py::test_lending_operations[trio]": true
+}
