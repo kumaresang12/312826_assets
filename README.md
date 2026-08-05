@@ -1,28 +1,93 @@
-# 312826_riai-assets
+# Calculator History API
 
-This repository is part of the ReInvention.AI platform.
+API for managing calculator operations and user history with formulas.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Calculations Management**: Store and retrieve calculation history with operations (add, subtract, multiply, divide)
+- **Formula Library**: Save and manage reusable mathematical formulas with variables
+- **Statistics**: Get calculation statistics including operation breakdowns and activity metrics
+- **Search & Filter**: Filter calculations by operation type, search formulas by name/description
+- **Pagination**: Paginated results for all list endpoints
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## Continuous Integration (CI) Pipeline
+2. **Run the server**:
+   ```bash
+   python app.py
+   ```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. **Access the API**:
+   - API Documentation: http://localhost:8000/docs
+   - Health Check: http://localhost:8000/api/v1/health
+
+### Docker
+
+1. **Build and run**:
+   ```bash
+   docker build -t calculator-history-api .
+   docker run -p 8000:8000 calculator-history-api
+   ```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health status
+
+### Calculations
+- `GET /api/v1/calculations` - List calculations with filtering and pagination
+- `POST /api/v1/calculations` - Create new calculation
+- `GET /api/v1/calculations/{id}` - Get specific calculation
+- `DELETE /api/v1/calculations/{id}` - Delete calculation
+- `GET /api/v1/calculations/stats` - Get calculation statistics
+
+### Formulas
+- `GET /api/v1/formulas` - List formulas with search and pagination
+- `POST /api/v1/formulas` - Create new formula
+- `GET /api/v1/formulas/{id}` - Get specific formula
+- `PUT /api/v1/formulas/{id}` - Update formula
+- `DELETE /api/v1/formulas/{id}` - Delete formula
+
+## Data Storage
+
+This application uses in-memory storage for simplicity. All data is lost when the application restarts. For production use, consider integrating with a persistent database.
+
+## Configuration
+
+Use environment variables for configuration:
+- `APP_BASE_PATH`: Base path for API routing (default: empty)
+- Copy `.env.example` to `.env` and modify as needed
+
+## Development
+
+The application follows FastAPI best practices:
+- Pydantic models for request/response validation
+- Dependency injection for data access
+- Comprehensive error handling
+- OpenAPI/Swagger documentation
+
+### Sample Data
+
+The application automatically seeds sample data on startup:
+- 5 example calculations covering all operation types
+- 4 mathematical formulas (quadratic, circle area, Pythagorean theorem, compound interest)
+
+### Architecture
+
+```
+src/
+├── main.py          # FastAPI application setup
+├── database.py      # In-memory storage management
+├── models.py        # Data model definitions
+├── schemas.py       # Pydantic request/response models
+├── routes/
+│   └── api.py       # API route handlers
+└── services/
+    └── core.py      # Business logic and data operations
