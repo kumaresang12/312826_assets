@@ -1,0 +1,18 @@
+[
+  "tests/test_api.py::test_add_note_to_application",
+  "tests/test_api.py::test_create_and_get_application",
+  "tests/test_api.py::test_create_customer",
+  "tests/test_api.py::test_create_customer_duplicate_email",
+  "tests/test_api.py::test_get_application_not_found",
+  "tests/test_api.py::test_get_application_statuses",
+  "tests/test_api.py::test_get_customer_not_found",
+  "tests/test_api.py::test_get_document_categories",
+  "tests/test_api.py::test_get_loan_types",
+  "tests/test_api.py::test_health_check",
+  "tests/test_api.py::test_list_applications",
+  "tests/test_api.py::test_list_officers",
+  "tests/test_api.py::test_loan_calculator",
+  "tests/test_api.py::test_officer_dashboard",
+  "tests/test_api.py::test_submit_application",
+  "tests/test_api.py::test_update_draft_application"
+]
