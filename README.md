@@ -1,28 +1,102 @@
-# 312826_riai-assets
+# Historical Time Calculator API
 
-This repository is part of the ReInvention.AI platform.
+API for historical time calculations including age, anniversary, and elapsed time calculations with history tracking.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Age Calculation**: Calculate precise age between two dates with years, months, days, hours, and minutes precision
+- **Anniversary Calculation**: Find anniversary dates (yearly, monthly, weekly, daily, custom) with milestone tracking
+- **Elapsed Time Calculation**: Calculate exact elapsed time with multiple precision levels and alternative formats
+- **History Tracking**: Save and retrieve calculation history
+- **Saved Dates**: Store important dates for quick access
+- **Share Links**: Generate shareable links for calculations
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Setup
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-## Continuous Integration (CI) Pipeline
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Run the application:
+```bash
+python app.py
+```
+
+The API will be available at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t historical-time-calculator .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 historical-time-calculator
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Calculations
+- `POST /api/v1/calculations/age` - Calculate precise age
+- `POST /api/v1/calculations/anniversary` - Calculate anniversary dates
+- `POST /api/v1/calculations/elapsed` - Calculate elapsed time
+
+### History
+- `GET /api/v1/history` - List calculation history
+- `POST /api/v1/history` - Save calculation to history
+- `GET /api/v1/history/{id}` - Get specific history entry
+- `DELETE /api/v1/history/{id}` - Delete history entry
+- `DELETE /api/v1/history` - Clear all history
+
+### Saved Dates
+- `GET /api/v1/saved-dates` - List saved dates
+- `POST /api/v1/saved-dates` - Create saved date
+- `GET /api/v1/saved-dates/{id}` - Get specific saved date
+- `PUT /api/v1/saved-dates/{id}` - Update saved date
+- `DELETE /api/v1/saved-dates/{id}` - Delete saved date
+
+### Share Links
+- `POST /api/v1/share` - Create shareable link
+- `GET /api/v1/share/{code}` - Get calculation parameters from share code
+
+## API Documentation
+
+Once running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Example Requests
+
+### Calculate Age
+```bash
+curl -X POST http://localhost:8000/api/v1/calculations/age \
+  -H "Content-Type: application/json" \
+  -d '{"birth_date": "1990-05-15T00:00:00Z", "include_time": false}'
+```
+
+### Calculate Anniversary
+```bash
+curl -X POST http://localhost:8000/api/v1/calculations/anniversary \
+  -H "Content-Type: application/json" \
+  -d '{"start_date": "2015-08-22T00:00:00Z", "anniversary_type": "yearly", "milestone_count": 10}'
+```
+
+### Calculate Elapsed Time
+```bash
+curl -X POST http://localhost:8000/api/v1/calculations/elapsed \
+  -H "Content-Type: application/json" \
+  -d '{"start_date": "2020-01-01T00:00:00Z", "end_date": "2024-12-27T00:00:00Z", "precision": "full"}'
