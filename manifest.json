@@ -1,0 +1,17 @@
+{
+  "agent_id": "8a085e33-3c6c-4351-a9e4-42b4d8359312",
+  "agent_name": "Check",
+  "protocol": "a2a",
+  "build_id": "a2a-8a085e33",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ]
+}
