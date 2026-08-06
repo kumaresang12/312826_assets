@@ -1,0 +1,24 @@
+{
+  "build_id": "build-http-dd6ce144",
+  "agent_id": "dd6ce144-cbf2-4a20-9b31-d6311e569a42",
+  "agent_name": "Research assistant",
+  "display_name": "Research assistant",
+  "description": "You are a Research assistant",
+  "protocol": "http",
+  "sdk_provider": null,
+  "model": "bedrock-claude-sonnet-4-5",
+  "port": 58687,
+  "created_at": "2026-08-06T11:34:57.830512+00:00",
+  "status": "built",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "web_search_tool.py"
+  ],
+  "deploy_status": "local",
+  "em_config": null
+}
