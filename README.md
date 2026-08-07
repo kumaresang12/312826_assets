@@ -1,28 +1,78 @@
-# 312826_riai-assets
+# Order Processing & Fulfillment API
 
-This repository is part of the ReInvention.AI platform.
+End-to-end order processing application with core fulfillment services.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Products**: Manage product catalog with SKU, pricing, inventory
+- **Orders**: Create and manage customer orders with line items
+- **Shipments**: Track order fulfillment and delivery
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t order-processing-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 order-processing-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Products
+- `GET /api/v1/products` - List all products
+- `POST /api/v1/products` - Create a new product
+- `GET /api/v1/products/{product_id}` - Get product by ID
+- `PUT /api/v1/products/{product_id}` - Update a product
+- `DELETE /api/v1/products/{product_id}` - Delete a product
+
+### Orders
+- `GET /api/v1/orders` - List all orders
+- `POST /api/v1/orders` - Create a new order
+- `GET /api/v1/orders/{order_id}` - Get order by ID with items
+- `PUT /api/v1/orders/{order_id}` - Update an order
+- `DELETE /api/v1/orders/{order_id}` - Delete an order (pending only)
+
+### Shipments
+- `GET /api/v1/shipments` - List all shipments
+- `POST /api/v1/shipments` - Create a new shipment
+- `GET /api/v1/shipments/{shipment_id}` - Get shipment by ID
+- `PUT /api/v1/shipments/{shipment_id}` - Update a shipment
+- `DELETE /api/v1/shipments/{shipment_id}` - Delete a shipment (preparing only)
+
+## API Documentation
+
+Interactive API documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Business Rules
+
+1. **Product SKU** must be unique across all products
+2. **Stock quantity** is decremented when order is created, restored when cancelled/deleted
+3. **Orders** can only be deleted when status is "pending"
+4. **Shipments** can only be created for orders with status "confirmed" or "processing"
+5. **Shipments** can only be deleted when status is "preparing"
+6. Status changes on shipments automatically update order status and timestamps
