@@ -1,0 +1,19 @@
+{
+  "agent_id": "b91860da-03dc-4ab2-9ac5-401452f08e11",
+  "agent_name": "Test ra-12",
+  "protocol": "a2a",
+  "build_id": "a2a-b91860da",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ]
+}
