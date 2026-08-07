@@ -1,0 +1,19 @@
+{
+  "agent_id": "dd2ecedd-bf38-4f49-ba2e-2f8219492007",
+  "agent_name": "Checkw",
+  "protocol": "a2a",
+  "build_id": "a2a-dd2ecedd",
+  "model": "bedrock-claude-sonnet-4-5",
+  "files": [
+    "instructions.md",
+    "agent.py",
+    "agent_executor.py",
+    "guardrail_client.py",
+    "server.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".env.example",
+    "em_tool.py",
+    "web_search_tool.py"
+  ]
+}
