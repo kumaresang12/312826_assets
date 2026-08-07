@@ -1,28 +1,110 @@
-# 312826_riai-assets
+# Service Request Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for managing service requests, users, and support tickets.
 
----
+## Features
 
-### Principles for each of these repositories:
+- User management with role-based access (employee, agent, admin)
+- Service request tracking with SLA monitoring
+- Comment system with public and internal notes
+- Activity logging for audit trail
+- Category management
+- Dashboard metrics and reports
+- Export functionality for requests and reports
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t service-request-tracker .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 service-request-tracker
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Default Users
+
+The application comes with seeded test data:
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@company.com | admin123 | Admin |
+| john.agent@company.com | agent123 | Agent |
+| mary.agent@company.com | agent123 | Agent |
+| bob.employee@company.com | emp123 | Employee |
+| alice.employee@company.com | emp123 | Employee |
+
+## API Endpoints
+
+### Authentication
+- `POST /api/v1/auth/login` - Login
+- `POST /api/v1/auth/logout` - Logout
+
+### Users
+- `GET /api/v1/users` - List users
+- `POST /api/v1/users` - Create user
+- `GET /api/v1/users/{id}` - Get user
+- `PUT /api/v1/users/{id}` - Update user
+- `DELETE /api/v1/users/{id}` - Delete user
+
+### Requests
+- `GET /api/v1/requests` - List requests
+- `POST /api/v1/requests` - Create request
+- `GET /api/v1/requests/{id}` - Get request details
+- `PUT /api/v1/requests/{id}` - Update request
+- `DELETE /api/v1/requests/{id}` - Delete request
+- `PUT /api/v1/requests/bulk` - Bulk update requests
+- `GET /api/v1/requests/export` - Export requests to CSV
+
+### Comments
+- `GET /api/v1/requests/{id}/comments` - Get comments
+- `POST /api/v1/requests/{id}/comments` - Add comment
+
+### Activity
+- `GET /api/v1/requests/{id}/activity` - Get activity log
+
+### Categories
+- `GET /api/v1/categories` - List categories
+- `POST /api/v1/categories` - Create category
+- `PUT /api/v1/categories/{id}` - Update category
+- `DELETE /api/v1/categories/{id}` - Delete category
+
+### Dashboard
+- `GET /api/v1/dashboard/metrics` - Get dashboard metrics
+- `GET /api/v1/dashboard/recent-requests` - Get recent requests
+
+### Reports
+- `GET /api/v1/reports/summary` - Get reports summary
+- `GET /api/v1/reports/agent-performance` - Get agent performance
+- `GET /api/v1/reports/export` - Export reports to CSV
+
+### Settings
+- `GET /api/v1/settings` - Get settings
+- `PUT /api/v1/settings` - Update settings
+
+### Health
+- `GET /api/v1/health` - Health check
