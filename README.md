@@ -1,28 +1,88 @@
-# 312826_riai-assets
+# Expense Reimbursement API
 
-This repository is part of the ReInvention.AI platform.
+API for managing expense submissions, approvals, and category administration.
 
----
+## Features
 
-### Principles for each of these repositories:
+- User authentication with login/logout and session management
+- User management with role-based access (Employee, Manager, Admin)
+- Expense category management with analytics
+- Full expense lifecycle: create, submit, approve/reject, mark as paid
+- CSV export functionality
+- Presigned URL generation for receipt uploads
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Python directly
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+# Install dependencies
+pip install -r requirements.txt
 
-## Continuous Integration (CI) Pipeline
+# Run the application
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+### Using Docker
+
+```bash
+# Build the image
+docker build -t expense-reimbursement-api .
+
+# Run the container
+docker run -p 8000:8000 expense-reimbursement-api
+```
+
+## API Endpoints
+
+### Authentication
+- `POST /api/v1/auth/login` - Authenticate user
+- `POST /api/v1/auth/logout` - Logout and invalidate session
+- `GET /api/v1/auth/me` - Get current user profile
+
+### Users
+- `GET /api/v1/users` - List all users (Admin only)
+- `POST /api/v1/users` - Create a new user (Admin only)
+- `GET /api/v1/users/{user_id}` - Get user by ID
+- `PUT /api/v1/users/{user_id}` - Update user
+
+### Categories
+- `GET /api/v1/categories` - List expense categories
+- `POST /api/v1/categories` - Create category (Admin only)
+- `GET /api/v1/categories/{category_id}` - Get category by ID
+- `PUT /api/v1/categories/{category_id}` - Update category (Admin only)
+- `GET /api/v1/categories/{category_id}/analytics` - Get category analytics
+
+### Expenses
+- `GET /api/v1/expenses` - List expenses
+- `POST /api/v1/expenses` - Create expense
+- `GET /api/v1/expenses/{expense_id}` - Get expense by ID
+- `PUT /api/v1/expenses/{expense_id}` - Update expense (Draft only)
+- `DELETE /api/v1/expenses/{expense_id}` - Delete expense (Draft only)
+- `POST /api/v1/expenses/{expense_id}/submit` - Submit for approval
+- `POST /api/v1/expenses/{expense_id}/approve` - Approve expense (Manager only)
+- `POST /api/v1/expenses/{expense_id}/reject` - Reject expense (Manager only)
+- `POST /api/v1/expenses/{expense_id}/mark-paid` - Mark as paid (Admin only)
+- `GET /api/v1/expenses/export` - Export expenses to CSV
+
+### File Uploads
+- `POST /api/v1/uploads/presigned-url` - Get presigned URL for receipt upload
+
+## Test Users
+
+The application comes with seed data including:
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@example.com | password123 | Admin |
+| manager@example.com | password123 | Manager |
+| john.doe@example.com | password123 | Employee |
+| jane.smith@example.com | password123 | Employee |
+
+## Health Check
+
+```bash
+curl http://localhost:8000/api/v1/health
+```
+
+Returns: `{"status": "healthy"}`
