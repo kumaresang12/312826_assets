@@ -1,28 +1,85 @@
-# 312826_riai-assets
+# Student Onboarding System API
 
-This repository is part of the ReInvention.AI platform.
+API for student registration, profile management, and admin review workflows.
 
----
+## Quick Start
 
-### Principles for each of these repositories:
+### Local Development
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Development Guidelines
+2. Run the application:
+```bash
+python app.py
+```
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+The API will be available at `http://localhost:8000`
 
-## Continuous Integration (CI) Pipeline
+### Docker
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+Build and run with Docker:
+
+```bash
+docker build -t student-onboarding-system .
+docker run -p 8000:8000 student-onboarding-system
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Default Credentials
+
+### Admin User
+- Email: `admin@university.edu`
+- Password: `Admin123!`
+
+### Sample Student Users
+- Email: `john.smith@student.edu` (Approved)
+- Email: `sarah.johnson@student.edu` (Pending Review)
+- Email: `michael.chen@student.edu` (Rejected)
+- Email: `emily.davis@student.edu` (Draft)
+- Password for all: `Student123!`
+
+## API Endpoints
+
+### Authentication
+- `POST /api/v1/auth/register` - Register new student
+- `POST /api/v1/auth/login` - Login
+- `POST /api/v1/auth/logout` - Logout
+- `POST /api/v1/auth/refresh-token` - Refresh access token
+
+### Student Profile
+- `GET /api/v1/profiles` - Get own profile
+- `POST /api/v1/profiles` - Create/update profile
+- `POST /api/v1/profiles/submit` - Submit for review
+- `GET /api/v1/profiles/status` - Get profile status
+
+### Admin
+- `GET /api/v1/admin/profiles` - List profiles for review
+- `GET /api/v1/admin/profiles/{id}` - Get profile details
+- `POST /api/v1/admin/profiles/{id}/approve` - Approve profile
+- `POST /api/v1/admin/profiles/{id}/reject` - Reject profile
+- `GET /api/v1/admin/audit-logs` - List audit logs
+- `GET /api/v1/admin/dashboard/stats` - Dashboard statistics
+
+### Health
+- `GET /api/v1/health` - Health check
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path for reverse proxy | (empty) |
+
+## Password Requirements
+
+- Minimum 8 characters
+- At least 1 uppercase letter
+- At least 1 number
+- At least 1 special character (!@#$%^&*)
