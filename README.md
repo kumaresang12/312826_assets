@@ -1,28 +1,99 @@
-# 312826_riai-assets
+# Student Onboarding System API
 
-This repository is part of the ReInvention.AI platform.
+API for student application capture, validation, and onboarding workflow management.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Applications Management**: Create, update, submit, and review student applications
+- **Programs Management**: Manage academic programs available for enrollment
+- **Documents Management**: Upload and manage application documents
+- **Dashboard Statistics**: View aggregated application statistics
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at http://localhost:8000
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t student-onboarding-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 student-onboarding-api
+```
+
+## API Documentation
+
+Once the application is running, access the interactive API documentation:
+
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Check service health
+
+### Applications
+- `GET /api/v1/applications` - List all applications with filters
+- `POST /api/v1/applications` - Create a new application
+- `GET /api/v1/applications/{id}` - Get application by ID
+- `PUT /api/v1/applications/{id}` - Update application
+- `DELETE /api/v1/applications/{id}` - Delete application (draft only)
+- `POST /api/v1/applications/{id}/submit` - Submit application for review
+- `POST /api/v1/applications/{id}/review` - Review application
+
+### Programs
+- `GET /api/v1/programs` - List available programs
+- `POST /api/v1/programs` - Create a new program
+- `GET /api/v1/programs/{id}` - Get program by ID
+- `PUT /api/v1/programs/{id}` - Update program
+- `DELETE /api/v1/programs/{id}` - Delete program
+
+### Documents
+- `GET /api/v1/documents` - List documents for an application
+- `POST /api/v1/documents` - Upload a document
+- `GET /api/v1/documents/{id}` - Get document by ID
+- `DELETE /api/v1/documents/{id}` - Delete document
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Application Workflow
+
+1. **DRAFT**: Initial state when application is created
+2. **SUBMITTED**: After submission with all required fields
+3. **PENDING_REVIEW**: Awaiting reviewer action
+4. **IN_REVIEW**: Currently being reviewed
+5. **APPROVED**: Application accepted
+6. **REJECTED**: Application denied
+7. **COMPLETED**: Enrollment process completed
+
+## Business Rules
+
+- Email must be unique across all applications
+- National ID must be unique when provided
+- Applicants must be between 16 and 120 years old
+- Guardian information required for applicants under 18
+- Previous institution required for transfer students
+- Documents can only be deleted when application is in DRAFT status
+- File uploads limited to 5MB, PDF/JPG/PNG only
+
+## Environment Variables
+
+- `APP_BASE_PATH`: Base path prefix for all routes (optional)
