@@ -1,0 +1,36 @@
+import React from 'react';
+export interface Column<T> {
+  key: keyof T;
+  header: string;
+  render?: (value: T[keyof T], row: T) => React.ReactNode;
+}
+interface DataTableProps<T> {
+  data: T[];
+  columns: Column<T>[];
+  actions?: (row: T) => React.ReactNode;
+  keyField: keyof T;
+}
+export default function DataTable<T>({ data, columns, actions, keyField }: DataTableProps<T>) {
+  return (
+    <table className="data-table">
+      <thead>
+        <tr>
+          {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
+          {actions && <th>Actions</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {data.map(row => (
+          <tr key={String(row[keyField])}>
+            {columns.map(col => (
+              <td key={String(col.key)}>
+                {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
+              </td>
+            ))}
+            {actions && <td className="actions-cell">{actions(row)}</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
