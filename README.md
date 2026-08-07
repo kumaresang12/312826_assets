@@ -1,28 +1,110 @@
-# 312826_riai-assets
+# Lead Management & Automation API
 
-This repository is part of the ReInvention.AI platform.
+API for lead capture, scoring, nurture campaigns, and sales routing.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Lead Management**: Capture, score, and segment leads automatically
+- **Nurture Campaigns**: Create and manage multi-track nurture campaigns
+- **Email Templates**: Manage email templates for different campaign tracks
+- **Dashboard**: Real-time statistics and lead distribution
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+docker build -t lead-management-api .
+docker run -p 8000:8000 lead-management-api
+```
 
-## Continuous Integration (CI) Pipeline
+### Using Python directly
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## API Endpoints
+
+### Leads
+- `GET /api/v1/leads` - List leads with filtering and pagination
+- `POST /api/v1/leads` - Create a new lead
+- `GET /api/v1/leads/{lead_id}` - Get lead details
+- `PUT /api/v1/leads/{lead_id}` - Update a lead
+- `DELETE /api/v1/leads/{lead_id}` - Delete a lead
+- `POST /api/v1/leads/{lead_id}/recalculate-score` - Recalculate lead score
+
+### Campaigns
+- `GET /api/v1/campaigns` - List campaigns
+- `POST /api/v1/campaigns` - Create a campaign
+- `GET /api/v1/campaigns/{campaign_id}` - Get campaign details
+- `PUT /api/v1/campaigns/{campaign_id}` - Update a campaign
+- `DELETE /api/v1/campaigns/{campaign_id}` - Delete a campaign
+- `POST /api/v1/campaigns/{campaign_id}/enroll` - Enroll a lead
+
+### Email Templates
+- `GET /api/v1/email-templates` - List templates
+- `POST /api/v1/email-templates` - Create a template
+- `GET /api/v1/email-templates/{template_id}` - Get template details
+- `PUT /api/v1/email-templates/{template_id}` - Update a template
+- `DELETE /api/v1/email-templates/{template_id}` - Delete a template
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get statistics
+- `GET /api/v1/dashboard/segment-distribution` - Get segment distribution
+- `GET /api/v1/dashboard/recent-leads` - Get recent leads
+
+### Health
+- `GET /api/v1/health` - Health check
+
+## Lead Scoring
+
+Leads are automatically scored based on:
+- **Demographic factors (40%)**: Name, job title, phone
+- **Behavioral factors (35%)**: Status, activity
+- **Firmographic factors (25%)**: Company, email domain, source
+
+## Segments
+
+| Segment | Score Range |
+|---------|-------------|
+| S1 | 90-100 |
+| S2 | 80-89 |
+| S3 | 70-79 |
+| S4 | 60-69 |
+| S5 | 50-59 |
+| S6 | 40-49 |
+| S7 | 30-39 |
+| S8 | 20-29 |
+| S9 | 10-19 |
+| S10 | 0-9 |
+
+## Lead Sources
+
+- LC-01: Website Form (Tier 1)
+- LC-02: Webinar Registration (Tier 2)
+- LC-03: Content Download (Tier 3)
+- LC-04: Partner Referral (Tier 2)
+- LC-05: Social Media (Tier 4)
+- LC-06: Direct Sales Contact (Tier 1)
+- LC-07: Event Attendee (Tier 3)
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path for API routes | (empty) |
