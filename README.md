@@ -1,28 +1,112 @@
-# 312826_riai-assets
+# Service Request Tracker API
 
-This repository is part of the ReInvention.AI platform.
+API for managing service requests, users, categories, and SLA rules.
 
----
+## Features
 
-### Principles for each of these repositories:
+- User authentication with role-based access (employee, agent, admin)
+- Service request management with full CRUD operations
+- Request categorization and sub-categories
+- SLA rules and status tracking
+- Comments with 15-minute edit/delete window
+- Activity logging for audit trail
+- Dashboard statistics and KPIs
+- Bulk operations for requests
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Using Docker
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+```bash
+docker build -t service-request-tracker .
+docker run -p 8000:8000 service-request-tracker
+```
 
-## Continuous Integration (CI) Pipeline
+### Using Python
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+## API Documentation
+
+Once running, access the interactive API documentation at:
+
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## Default Users
+
+The application seeds with the following test users:
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@company.com | admin123 | admin |
+| john.agent@company.com | agent123 | agent |
+| mary.agent@company.com | agent123 | agent |
+| bob.employee@company.com | employee123 | employee |
+| alice.employee@company.com | employee123 | employee |
+
+## API Endpoints
+
+### Authentication
+- `POST /api/v1/auth/login` - Authenticate user
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+### Requests
+- `GET /api/v1/requests` - List requests with filtering/pagination
+- `POST /api/v1/requests` - Create new request
+- `GET /api/v1/requests/{id}` - Get request details
+- `PUT /api/v1/requests/{id}` - Update request
+- `DELETE /api/v1/requests/{id}` - Delete request
+- `PATCH /api/v1/requests/bulk` - Bulk update requests
+
+### Comments
+- `GET /api/v1/requests/{id}/comments` - Get request comments
+- `POST /api/v1/requests/{id}/comments` - Add comment
+- `PUT /api/v1/comments/{id}` - Update comment (15-min window)
+- `DELETE /api/v1/comments/{id}` - Delete comment (15-min window)
+
+### Categories
+- `GET /api/v1/categories` - List categories
+- `POST /api/v1/categories` - Create category
+- `PUT /api/v1/categories/{id}` - Update category
+- `DELETE /api/v1/categories/{id}` - Delete category
+- `POST /api/v1/categories/reorder` - Reorder categories
+
+### Users
+- `GET /api/v1/users` - List users
+- `POST /api/v1/users` - Create user
+- `GET /api/v1/users/{id}` - Get user details
+- `PUT /api/v1/users/{id}` - Update user
+
+### SLA Rules
+- `GET /api/v1/sla-rules` - List SLA rules
+- `POST /api/v1/sla-rules` - Create SLA rule
+- `PUT /api/v1/sla-rules/{id}` - Update SLA rule
+- `DELETE /api/v1/sla-rules/{id}` - Delete SLA rule
+
+### Settings
+- `GET /api/v1/settings` - Get settings
+- `PUT /api/v1/settings` - Update settings
+
+### Health
+- `GET /api/v1/health` - Health check
+
+## Status Workflow
+
+Requests follow this status workflow:
+- `new` → `in_progress`
+- `in_progress` → `pending` | `resolved`
+- `pending` → `in_progress` | `resolved`
+- `resolved` → `closed`
+- `closed` (terminal state)
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path prefix for all routes | (empty) |
