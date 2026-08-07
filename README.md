@@ -1,28 +1,95 @@
-# 312826_riai-assets
+# Mortgage Workflow API
 
-This repository is part of the ReInvention.AI platform.
+Mobile-first mortgage application workflow system with document processing, credit decisioning, and approval workflows.
 
----
+## Features
 
-### Principles for each of these repositories:
+- **Application Management**: Create, update, submit, and track mortgage applications
+- **Document Processing**: Upload and validate documents with OCR simulation
+- **Task Workflow**: Role-based task assignment and completion tracking
+- **Credit Decisioning**: Automated decision classification based on DTI, credit score, and loan amount
+- **Dashboard Statistics**: Real-time metrics for application pipeline
 
-- **Source Code Only**: The repository is strictly for source code. Please avoid committing any artifacts.
-- **Branching Strategy**: We follow a structured branching model with the following branches ([DevOps principles](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles)):
-  - `dev`: For ongoing development.
-  - `release`: For preparing production-ready releases.
-  - `main`: The stable branch for production.
-  - Additional version-related branches may be introduced post-General Availability (GA).
-- **Code Ownership**: The `CODEOWNERS` file defines the responsible individuals or teams for maintaining the repository and ensuring compliance with established rules.
-- **Dynamic Application Scans**: Bruno collections are maintained in a dedicated folder to support dynamic application scanning needs.
+## Quick Start
 
-## Development Guidelines
+### Local Development
 
-- Follow the [DevOps principles of the ReInvention.AI platform](https://acn-reinvention-ai.atlassian.net/wiki/spaces/RIAI/pages/51183640/DevOps+principles).
-- Keep the repository clean and organized for efficient collaboration.
-- Leverage templates and actions from the following resources:
-  - [Architecture Blueprints](https://github.com/Accenture-NEU/312826_architecture_blueprints)
-  - [CI/CD Actions](https://github.com/Accenture-NEU/312826_ci-cd)
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-## Continuous Integration (CI) Pipeline
+2. Run the application:
+```bash
+python app.py
+```
 
-As a contributor, you are responsible for the CI pipeline. Ensure that all changes are matching the guidelines in each static branch. Inform the `neu.riai.devops` team about any newly added artifacts that require deployment pipelines into environments.
+3. Access the API at `http://localhost:8000`
+
+### Docker
+
+1. Build the image:
+```bash
+docker build -t mortgage-workflow-api .
+```
+
+2. Run the container:
+```bash
+docker run -p 8000:8000 mortgage-workflow-api
+```
+
+## API Endpoints
+
+### Health Check
+- `GET /api/v1/health` - Service health check
+
+### Applications
+- `GET /api/v1/applications` - List all applications (with filters)
+- `POST /api/v1/applications` - Create new application
+- `GET /api/v1/applications/{id}` - Get application by ID
+- `PUT /api/v1/applications/{id}` - Update application
+- `DELETE /api/v1/applications/{id}` - Delete application
+- `POST /api/v1/applications/{id}/submit` - Submit for review
+- `POST /api/v1/applications/{id}/decision` - Record underwriter decision
+
+### Documents
+- `GET /api/v1/documents` - List documents (with filters)
+- `POST /api/v1/documents` - Upload document metadata
+- `GET /api/v1/documents/{id}` - Get document by ID
+- `PUT /api/v1/documents/{id}` - Update document
+- `DELETE /api/v1/documents/{id}` - Delete document
+- `POST /api/v1/documents/{id}/validate` - Trigger OCR validation
+
+### Tasks
+- `GET /api/v1/tasks` - List tasks (with filters)
+- `POST /api/v1/tasks` - Create task
+- `GET /api/v1/tasks/{id}` - Get task by ID
+- `PUT /api/v1/tasks/{id}` - Update task
+- `POST /api/v1/tasks/{id}/complete` - Mark task complete
+
+### Dashboard
+- `GET /api/v1/dashboard/stats` - Get dashboard statistics
+
+## Business Rules
+
+### Decision Classification
+- **Auto-Approved**: DTI ≤40%, credit score ≥740, loan ≤$750K
+- **Conditional**: DTI 40-43%
+- **Manual Underwriting**: DTI 43-45%
+- **Committee Required**: DTI >45%, loan >$1M, or credit <620
+
+### Application Workflow
+1. Draft → Submit (requires documents, income, debt)
+2. Submitted → Under Review / Documents Pending
+3. Decision: Approved / Conditionally Approved / Denied / Committee Review
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| APP_BASE_PATH | Base path prefix for all routes | "" |
+
+## API Documentation
+
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
